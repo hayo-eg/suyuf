@@ -484,7 +484,7 @@ function updateUnit(u, dt){
     for(const o of G.units){
       if(o===u||o.dead) continue;
       const d=u.x-o.x, ad=Math.abs(d);
-      if(ad<38){ u.x += Math.sign(d||1)*(38-ad)*1.8*dt; }
+      if(ad<54){ u.x += Math.sign(d||1)*(54-ad)*1.9*dt; }
     }
   }
 }
