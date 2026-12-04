@@ -130,7 +130,7 @@ let SKY=null;
 window.addEventListener('resize', resize); resize();
 
 const WORLD = 1950;
-const LANES = [-20, 0, 20];
+const LANES = [-32, 0, 32];
 const GRAV = 1650;
 
 /* weapons */
@@ -233,7 +233,7 @@ function makeUnit(team, x, lane, wkey, isChamp, isCaptain){
     hasShield: isChamp || Math.random()<.55,
     hitFlash:0, dead:false, deadT:0,
     atkChain:0, atkQueued:false, stunT:0, blockHeld:false,
-    scale: 1.15 + (lane===2? .12 : lane===1? .06 : 0) + (isCaptain? .12:0) + (isChamp? .10:0),
+    scale: 1.28 + (lane===2? .10 : lane===1? .05 : 0) + (isCaptain? .14:0) + (isChamp? .22:0),
   };
 }
 
@@ -415,10 +415,11 @@ function updateUnit(u, dt){
     if(u.z<=0 && u.hopCd<=0) hop(u, Math.sign(dx), adx>240 && Math.random()<.4);
   }
   if(u.z<=0){
+    // keep bodies from stacking into one blob: gentle push apart from everyone
     for(const o of G.units){
-      if(o===u||o.dead||o.team!==u.team||o.lane!==u.lane) continue;
-      const d=u.x-o.x;
-      if(Math.abs(d)<26){ u.x += Math.sign(d||1)*22*dt; }
+      if(o===u||o.dead) continue;
+      const d=u.x-o.x, ad=Math.abs(d);
+      if(ad<38){ u.x += Math.sign(d||1)*(38-ad)*1.8*dt; }
     }
   }
 }
@@ -608,7 +609,7 @@ function drawUnit(u){
   bctx.fillStyle='#3a2a18'; bctx.fillRect(-12,-30,24,4);                  // belt
   bctx.fillStyle='#c9a44a'; bctx.fillRect(-3,-31,6,5);                    // buckle
   bctx.fillStyle=armor; bctx.fillRect(-16,-61,8,10); bctx.fillRect(9,-61,8,10); // pauldrons
-  if(u.isChamp){ bctx.fillStyle='#7a1f1a'; bctx.fillRect(-f*17,-58,6,30); }     // cape
+  if(u.isChamp){ bctx.fillStyle='#8e221b'; bctx.fillRect(-f*19,-60,8,34); bctx.fillStyle='#c9a44a'; bctx.fillRect(-f*19,-60,8,3); }  // cape
   // head
   bctx.fillStyle=skin; bctx.fillRect(-7,-76,16,17);
   bctx.fillStyle=skinD; bctx.fillRect(-7,-62,16,3);
@@ -617,7 +618,7 @@ function drawUnit(u){
   // helmet
   if(u.helm==='plume'){
     bctx.fillStyle='#e8b64c'; bctx.fillRect(-9,-81,18,8); bctx.fillRect(-9,-76,5,10);
-    bctx.fillStyle='#e05a4e'; bctx.fillRect(-2,-92,7,12); bctx.fillRect(-7,-87,5,7);
+    bctx.fillStyle='#e05a4e'; bctx.fillRect(-3,-95,8,15); bctx.fillRect(-9,-89,6,8);
   } else if(u.helm==='kettle'){
     bctx.fillStyle=armor; bctx.fillRect(-11,-79,23,5); bctx.fillRect(-7,-85,14,7);
     bctx.fillStyle='#8e969e'; bctx.fillRect(-11,-75,23,2);
