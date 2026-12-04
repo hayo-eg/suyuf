@@ -503,7 +503,7 @@ function addDecal(x, lane){
   if(G.decals.length>70) G.decals.shift();
 }
 function addText(x,y,txt,c){ G.texts.push({x,y,txt,c,t:0,life:.8}); }
-function groundY(){ return Vh*(G.mode==='create'? .50 : .72); }
+function groundY(){ return Vh*(G.mode==='create'? .44 : .72); }
 
 /* ---------- input ---------- */
 const INPUT = { left:false, right:false, leftS:false, rightS:false, atk:false, block:false };
@@ -590,7 +590,7 @@ function openCreator(){
   G.mode='create';
   document.getElementById('title').classList.add('hidden');
   document.getElementById('create').classList.remove('hidden');
-  Z = Math.max(1.4, Math.min(4.4, H*0.42/112));
+  Z = Math.max(1.6, Math.min(3.2, H*0.34/149));
   resize();
   refreshPreview();
   G.camX = 900 - Vw/2;
