@@ -106,7 +106,7 @@ function resize(){
 }
 window.addEventListener('resize', resize); resize();
 
-const WORLD = 2200;
+const WORLD = 1950;
 const LANES = [-18, 0, 18];
 const GRAV = 0; // no jumping in stage 1
 
@@ -174,7 +174,7 @@ function makeUnit(team, x, lane, wkey, isChamp, isCaptain){
     isChamp:!!isChamp, isCaptain:!!isCaptain,
     facing: team==='blue'? 1 : -1,
     state:'idle', t:0, cd:Math.random()*.4, vx:0,
-    speed: (isChamp? 118 : 72+Math.random()*26),
+    speed: (isChamp? 132 : 102+Math.random()*34),
     walk: Math.random()*10, hitFlash:0, dead:false, deadT:0,
     atkChain:0, didHit:false, stunT:0, blockHeld:false,
     scale: .92 + (lane===2? .10 : lane===1? .05 : 0) + (isCaptain? .12:0) + (isChamp? .10:0),
