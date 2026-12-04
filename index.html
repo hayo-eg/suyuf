@@ -23,6 +23,28 @@
   .sz { width:46px; height:46px; border-radius:6px; border:2px solid #8a6a2a; background:#2a2018; color:#d8c49a;
     font-size:18px; font-weight:800; cursor:pointer; }
   .sz.on { background:linear-gradient(#3b6ea5,#274b73); color:#fff; border-color:#79a6d6; }
+  /* framed metal panels, like the reference UI */
+  .panel { background:linear-gradient(#2b3038,#1b1f26); border:3px solid #6b7684; border-radius:4px;
+    box-shadow:inset 0 0 0 2px #0d0f13, 0 10px 26px rgba(0,0,0,.55); }
+  .phead { background:#10141a; color:#efe2c6; font-weight:900; letter-spacing:1px; padding:9px 12px;
+    font-size:clamp(15px,4vw,19px); border-bottom:2px solid #4a525c; text-align:center; }
+  #create { background:linear-gradient(180deg, rgba(6,8,12,0) 0%, rgba(6,8,12,.35) 34%, rgba(8,7,5,.93) 62%);
+    justify-content:flex-end; padding:0 0 calc(10px + env(safe-area-inset-bottom)); }
+  #cwrap { width:min(560px,94vw); }
+  .crows { max-height:46vh; overflow-y:auto; direction:rtl; }
+  .crow { display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid #333a44; }
+  .crow:last-child { border-bottom:none; }
+  .clabel { width:34%; text-align:right; color:#c9b384; font-size:clamp(12px,3.2vw,15px); }
+  .cval { flex:1; text-align:center; color:#f0e4c4; font-weight:800; font-size:clamp(13px,3.4vw,16px); }
+  .carr { width:34px; height:30px; flex:none; border-radius:4px; border:1px solid #7d8794;
+    background:linear-gradient(#3f4754,#262c35); color:#efe2c6; font-size:15px; font-weight:900; cursor:pointer; }
+  .carr:active { background:#5a6472; }
+  .cname { flex:1; background:#20262e; border:1px solid #7d8794; color:#f0e4c4; font-weight:800;
+    font-size:clamp(13px,3.4vw,16px); padding:6px 8px; border-radius:4px; text-align:center; font-family:inherit; }
+  .btn.green { background:linear-gradient(#2f7d3a,#1d5527); border-color:#9ad39a; box-shadow:0 4px 0 #123a19, 0 8px 16px rgba(0,0,0,.5); }
+  .btn.small { padding:10px 20px; font-size:clamp(15px,3.8vw,19px); }
+  .cbtns { display:flex; gap:10px; justify-content:center; padding:12px; }
+  .cbtns .btn { flex:1; }
   .lbl { font-size:clamp(15px,3.8vw,19px); color:#c9b384; }
   #endTitle { font-size:clamp(40px,11vw,72px); font-weight:900; margin-bottom:8px; }
   #endStats { font-size:clamp(16px,4.2vw,22px); color:#d8c49a; margin-bottom:30px; line-height:1.7; }
@@ -96,8 +118,20 @@
   <div class="sub">معركة الرايات — قُد جيشك في قتال السيوف</div>
   <div class="lbl">حجم الجيشين (من 1 إلى 10)</div>
   <div class="sizes" id="sizes"></div>
-  <button class="btn" id="startBtn">ابدأ المعركة</button>
+  <button class="btn green" id="startBtn">ابدأ المعركة</button>
+  <button class="btn small" id="lookBtn" style="margin-top:12px">شخصيتك</button>
   <div class="sub" style="margin-top:26px;font-size:14px;opacity:.8">الحركة بالنط: ◀ ▶ نطة صغيرة &nbsp;•&nbsp; ◀◀ ▶▶ نطة كبيرة<br>⚔ هجوم &nbsp;•&nbsp; 🛡 صدّ — وكل حركة بتاخد ستامينا</div>
+</div>
+
+<div id="create" class="overlay hidden">
+  <div id="cwrap" class="panel">
+    <div class="phead">شخصيتك</div>
+    <div class="crows" id="crows"></div>
+    <div class="cbtns">
+      <button class="btn small" id="createBack">رجوع</button>
+      <button class="btn small green" id="createStart">ابدأ</button>
+    </div>
+  </div>
 </div>
 
 <div id="end" class="overlay hidden">
@@ -142,6 +176,34 @@ const WEAPONS = {
   dagger: { dmg:8,  reach:44, windup:.11, strike:.06, recover:.15, kb:30,  heavy:false },
 };
 const SOLDIER_WEAPONS = ['sword','sword','axe','spear','mace','sword','dagger'];
+
+/* ---------- champion look (character creator) ---------- */
+const SKINS = ['#f2d0b0','#e8b98a','#d9a273','#c08356','#9c6338','#6f4526'];
+const HAIRC = ['#1b1510','#4a3020','#6a4a2c','#8a6a3a','#cbb488','#8c2f22'];
+const HAIRS = ['short','long','topknot','bald','braid','mohawk'];
+const HAIR_AR = ['قصير','طويل','كعكة','أصلع','ضفيرة','موهوك'];
+const BEARDS = ['none','mustache','short','long'];
+const BEARD_AR = ['بدون','شارب','قصير','طويل'];
+const HEADS = ['square','round','long'];
+const HEAD_AR = ['مربع','مدور','طويل'];
+const JAWS = ['wide','normal','narrow'];
+const JAW_AR = ['عريض','عادي','نحيف'];
+const FACTIONS = [
+  { name:'أزرق',  tunic:'#3b6ea5', dark:'#2a5078', trim:'#c9a44a' },
+  { name:'قرمزي', tunic:'#a5372b', dark:'#782820', trim:'#e8b64c' },
+  { name:'أخضر',  tunic:'#3f7a45', dark:'#2b5730', trim:'#d9c07a' },
+  { name:'ذهبي',  tunic:'#b8892f', dark:'#8a6220', trim:'#f2e6c0' },
+  { name:'أسود',  tunic:'#3a3f47', dark:'#24272c', trim:'#9aa3ad' },
+];
+const LOOK = { name:'سيوف', height:100, skin:1, head:0, jaw:1, hair:0, hairColor:0, beard:1, faction:0 };
+function shade(hex, f){
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  r=Math.max(0,Math.min(255,Math.round(r*(1+f))));
+  g=Math.max(0,Math.min(255,Math.round(g*(1+f))));
+  b=Math.max(0,Math.min(255,Math.round(b*(1+f))));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
 
 /* state */
 const G = {
@@ -220,7 +282,7 @@ function makeUnit(team, x, lane, wkey, isChamp, isCaptain){
   const w = WEAPONS[wkey];
   const hp = isChamp ? 170 : isCaptain ? 110 : 62+((Math.random()*18)|0);
   const helm = isChamp? 'plume' : (['kettle','dome','hair','dome'][(Math.random()*4)|0]);
-  return {
+  const u = {
     id:UID++, team, x, lane, wkey, w,
     hp: isChamp? hp : Math.round(hp*G.enemyScale),
     maxHp: isChamp? hp : Math.round(hp*G.enemyScale),
@@ -235,8 +297,9 @@ function makeUnit(team, x, lane, wkey, isChamp, isCaptain){
     atkChain:0, atkQueued:false, stunT:0, blockHeld:false,
     scale: 1.28 + (lane===2? .10 : lane===1? .05 : 0) + (isCaptain? .14:0) + (isChamp? .22:0),
   };
+  if(isChamp) u.scale *= LOOK.height/100;
+  return u;
 }
-
 function startBattle(){
   G.units=[]; G.parts=[]; G.texts=[]; G.decals=[]; G.kills=0;
   G.hitstop=0; G.slowmo=0; G.shake=0;
@@ -260,6 +323,7 @@ function startBattle(){
   resize();
   startMusic(); startCrowd();
   document.getElementById('title').classList.add('hidden');
+  document.getElementById('create').classList.add('hidden');
   document.getElementById('end').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('hpwrap').classList.remove('hidden');
@@ -439,7 +503,7 @@ function addDecal(x, lane){
   if(G.decals.length>70) G.decals.shift();
 }
 function addText(x,y,txt,c){ G.texts.push({x,y,txt,c,t:0,life:.8}); }
-function groundY(){ return Vh*.72; }
+function groundY(){ return Vh*(G.mode==='create'? .50 : .72); }
 
 /* ---------- input ---------- */
 const INPUT = { left:false, right:false, leftS:false, rightS:false, atk:false, block:false };
@@ -472,6 +536,76 @@ for(let i=1;i<=10;i++){
   sizesEl.appendChild(b);
 }
 document.getElementById('startBtn').onclick=()=>{ G.battle=1; G.enemyScale=1; startBattle(); };
+
+/* ---------- character creator ---------- */
+const LOOK_ROWS = [
+  {k:'name',      label:'الاسم',       type:'name'},
+  {k:'height',    label:'الطول',       type:'num',  min:90, max:115, step:5, fmt:v=>v+'%'},
+  {k:'skin',      label:'لون البشرة',  type:'list', n:SKINS.length, fmt:v=>'لون '+(v+1)+'/'+SKINS.length},
+  {k:'head',      label:'الرأس',       type:'ar',   arr:HEAD_AR},
+  {k:'jaw',       label:'الفك',        type:'ar',   arr:JAW_AR},
+  {k:'hair',      label:'الشعر',       type:'ar',   arr:HAIR_AR},
+  {k:'hairColor', label:'لون الشعر',   type:'list', n:HAIRC.length, fmt:v=>'لون '+(v+1)+'/'+HAIRC.length},
+  {k:'beard',     label:'شعر الوجه',   type:'ar',   arr:BEARD_AR},
+  {k:'faction',   label:'لون الفصيل',  type:'ar',   arr:FACTIONS.map(f=>f.name)},
+];
+const crowsEl = document.getElementById('crows');
+function refreshPreview(){
+  preview = makeUnit('blue', 900, 1, 'sword', true, false);
+  G.champion = preview; G.units = [preview];
+}
+function buildRows(){
+  crowsEl.innerHTML='';
+  for(const r of LOOK_ROWS){
+    const row=document.createElement('div'); row.className='crow';
+    const lab=document.createElement('div'); lab.className='clabel'; lab.textContent=r.label;
+    row.appendChild(lab);
+    if(r.type==='name'){
+      const inp=document.createElement('input'); inp.className='cname'; inp.value=LOOK.name; inp.maxLength=14;
+      inp.oninput=()=>{ LOOK.name=inp.value; };
+      row.appendChild(inp);
+    } else {
+      const prev=document.createElement('button'); prev.className='carr'; prev.textContent='◀';
+      const val=document.createElement('div'); val.className='cval';
+      const next=document.createElement('button'); next.className='carr'; next.textContent='▶';
+      const fmt=()=>{
+        if(r.type==='ar') val.textContent=r.arr[LOOK[r.k]];
+        else val.textContent=r.fmt(LOOK[r.k]);
+      };
+      const step=(d)=>{
+        if(r.type==='ar'){ LOOK[r.k]=(LOOK[r.k]+d+r.arr.length)%r.arr.length; }
+        else if(r.type==='list'){ LOOK[r.k]=(LOOK[r.k]+d+r.n)%r.n; }
+        else { let v=LOOK[r.k]+d*r.step; if(v<r.min) v=r.max; if(v>r.max) v=r.min; LOOK[r.k]=v; }
+        fmt(); refreshPreview();
+      };
+      prev.onclick=()=>step(-1); next.onclick=()=>step(1);
+      row.appendChild(prev); row.appendChild(val); row.appendChild(next);
+      fmt();
+    }
+    crowsEl.appendChild(row);
+  }
+}
+let preview=null;
+function openCreator(){
+  G.mode='create';
+  document.getElementById('title').classList.add('hidden');
+  document.getElementById('create').classList.remove('hidden');
+  Z = Math.max(1.4, Math.min(4.4, H*0.42/112));
+  resize();
+  refreshPreview();
+  G.camX = 900 - Vw/2;
+  buildRows();
+}
+document.getElementById('lookBtn').onclick=openCreator;
+document.getElementById('createBack').onclick=()=>{
+  document.getElementById('create').classList.add('hidden');
+  document.getElementById('title').classList.remove('hidden');
+  G.mode='title'; G.units=[]; G.champion=null;
+};
+document.getElementById('createStart').onclick=()=>{
+  document.getElementById('create').classList.add('hidden');
+  G.battle=1; G.enemyScale=1; startBattle();
+};
 document.getElementById('endBtn').onclick=()=>{
   if(G.mode==='over' && G.lastWin){ G.battle++; G.enemyScale=1+(G.battle-1)*.09; startBattle(); }
   else { document.getElementById('end').classList.add('hidden'); document.getElementById('title').classList.remove('hidden');
@@ -565,10 +699,15 @@ function drawUnit(u){
   if(sx<-110||sx>Vw+110) return;
   const s=u.scale, f=u.facing;
   const blue=u.team==='blue';
-  const tunic  = u.isChamp? '#2e6fb0' : blue? '#3b6ea5' : (u.isCaptain? '#8f2b20':'#a5372b');
-  const tunicD = blue? '#2a5078' : '#782820';
+  const look = u.isChamp? LOOK : null;
+  const fac = look? FACTIONS[look.faction] : null;
+  const tunic  = look? fac.tunic : blue? '#3b6ea5' : (u.isCaptain? '#8f2b20':'#a5372b');
+  const tunicD = look? fac.dark  : blue? '#2a5078' : '#782820';
   const armor  = u.isChamp? '#d7dde4' : '#b9c0c8';
-  const skin='#e8b98a', skinD='#c9926a', dark='#201d1a';
+  const skin  = look? SKINS[look.skin] : '#e8b98a';
+  const skinD = shade(skin,-.22), skinL = shade(skin,.12);
+  const hairC = look? HAIRC[look.hairColor] : '#6a4a2c';
+  const dark='#201d1a';
   const air = u.z>2;
   const swing = u.state==='windup'? -(u.t/u.w.windup)*1.7 :
                 u.state==='strike'? -1.7+(u.t/u.w.strike)*2.6 :
@@ -603,22 +742,45 @@ function drawUnit(u){
   // torso: tunic + armor chest
   bctx.fillStyle=tunic; bctx.fillRect(-12,-58,24,32);
   bctx.fillStyle=tunicD; bctx.fillRect(-12,-34,24,8);
+  bctx.fillStyle=shade(tunic,-.12); bctx.fillRect(-12,-50,4,16);        // cloth shadow
   bctx.fillStyle=armor; bctx.fillRect(-10,-58,20,16);
   bctx.fillStyle='#eef2f6'; bctx.fillRect(-10,-58,20,3);                  // top highlight
+  bctx.fillStyle=shade(armor,-.16); bctx.fillRect(-10,-46,20,4);
   bctx.fillStyle=tunic; bctx.fillRect(-10,-44,20,3);
   bctx.fillStyle='#3a2a18'; bctx.fillRect(-12,-30,24,4);                  // belt
-  bctx.fillStyle='#c9a44a'; bctx.fillRect(-3,-31,6,5);                    // buckle
+  bctx.fillStyle=look? fac.trim : '#c9a44a'; bctx.fillRect(-3,-31,6,5);   // buckle
+  bctx.fillStyle=shade('#3a2a18',.25); bctx.fillRect(6,-30,7,7);          // pouch
   bctx.fillStyle=armor; bctx.fillRect(-16,-61,8,10); bctx.fillRect(9,-61,8,10); // pauldrons
-  if(u.isChamp){ bctx.fillStyle='#8e221b'; bctx.fillRect(-f*19,-60,8,34); bctx.fillStyle='#c9a44a'; bctx.fillRect(-f*19,-60,8,3); }  // cape
+  bctx.fillStyle=shade(armor,.14); bctx.fillRect(-16,-61,8,3); bctx.fillRect(9,-61,8,3);
+  if(u.isChamp){ bctx.fillStyle='#8e221b'; bctx.fillRect(-f*19,-60,8,34); bctx.fillStyle=fac.trim; bctx.fillRect(-f*19,-60,8,3); }  // cape
   // head
-  bctx.fillStyle=skin; bctx.fillRect(-7,-76,16,17);
-  bctx.fillStyle=skinD; bctx.fillRect(-7,-62,16,3);
-  bctx.fillStyle='#221c16'; bctx.fillRect(3,-70,3,4);                     // eye
-  if(u.beard){ bctx.fillStyle='#6a4a2c'; bctx.fillRect(-1,-64,9,6); }
-  // helmet
-  if(u.helm==='plume'){
-    bctx.fillStyle='#e8b64c'; bctx.fillRect(-9,-81,18,8); bctx.fillRect(-9,-76,5,10);
-    bctx.fillStyle='#e05a4e'; bctx.fillRect(-3,-95,8,15); bctx.fillRect(-9,-89,6,8);
+  const hw = look? (look.head===1? 18 : look.head===2? 15 : 16) : 16;
+  const hh = look? (look.head===2? 19 : 17) : 17;
+  const jx = look? (look.jaw===0? 1 : look.jaw===2? -1 : 0) : 0;
+  bctx.fillStyle=skin; bctx.fillRect(-hw/2,-59-hh, hw, hh);
+  bctx.fillStyle=skinL; bctx.fillRect(-hw/2,-59-hh, 3, hh-3);             // light side
+  bctx.fillStyle=skinD; bctx.fillRect(hw/2-3,-59-hh+2, 3, hh-4);          // shadow side
+  bctx.fillStyle=skinD; bctx.fillRect(-hw/2+jx,-63, hw-jx*2, 4);          // jaw line
+  bctx.fillStyle='#221c16'; bctx.fillRect(2,-70,3,4);                     // eye
+  bctx.fillStyle='#e8d9c0'; bctx.fillRect(2,-71,3,1);                     // brow light
+  if(look){
+    // beard styles
+    if(look.beard===1){ bctx.fillStyle=hairC; bctx.fillRect(-4,-64,9,3); }
+    else if(look.beard===2){ bctx.fillStyle=hairC; bctx.fillRect(-6,-64,13,5); bctx.fillRect(-6,-60,11,3); }
+    else if(look.beard===3){ bctx.fillStyle=hairC; bctx.fillRect(-6,-64,13,4); bctx.fillRect(-5,-60,11,8); }
+    // hair styles, drawn over the skull
+    const hy=-59-hh;
+    if(look.hair===0){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,6); }
+    else if(look.hair===1){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,5); bctx.fillRect(-hw/2-2,hy+3,4,12); bctx.fillRect(hw/2-2,hy+3,4,12); }
+    else if(look.hair===2){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,5); bctx.fillRect(-3,hy-9,7,7); }
+    else if(look.hair===3){ bctx.fillStyle=shade(skin,-.08); bctx.fillRect(-hw/2+1,hy+1,hw-2,3); }
+    else if(look.hair===4){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,5); bctx.fillRect(-hw/2-3,hy+3,4,16); }
+    else { bctx.fillStyle=hairC; bctx.fillRect(-2,hy-8,5,8); bctx.fillRect(-hw/2-1,hy-1,hw+2,4); }
+  }
+  // helmet (champion shows hair + headband instead, so the look is visible in battle)
+  if(u.isChamp){
+    bctx.fillStyle=fac.trim; bctx.fillRect(-10,-80,20,4);
+    bctx.fillStyle='#e05a4e'; bctx.fillRect(-2,-94,7,15); bctx.fillRect(-8,-88,6,9);
   } else if(u.helm==='kettle'){
     bctx.fillStyle=armor; bctx.fillRect(-11,-79,23,5); bctx.fillRect(-7,-85,14,7);
     bctx.fillStyle='#8e969e'; bctx.fillRect(-11,-75,23,2);
@@ -670,7 +832,7 @@ function drawUnit(u){
     bctx.fillStyle= blue? '#5aa9e6':'#e05a4e';
     bctx.fillRect(px(sx-bw/2), px(gy-u.z-96*s), px(bw*Math.max(0,u.hp/u.maxHp)), 6);
   }
-  if(u.isChamp && !u.dead){
+  if(u.isChamp && !u.dead && G.mode!=='create'){
     bctx.fillStyle='#ffe9a8'; bctx.font='bold 13px sans-serif'; bctx.textAlign='center';
     bctx.fillText('أنت', sx, px(gy-u.z-104*s));
   }
