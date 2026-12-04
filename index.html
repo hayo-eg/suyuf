@@ -313,13 +313,14 @@ function startBattle(){
   }
   for(let i=0;i<n;i++){
     const lane = i%3, row=(i/3)|0;
-    G.units.push(makeUnit('red', WORLD-110 + row*46 + (i%2)*22, lane, SOLDIER_WEAPONS[(i*2+1)%SOLDIER_WEAPONS.length], false, G.battle>=G.captainFrom && i===3));
+    G.units.push(makeUnit('red', 170 + 380 + m*45 + row*46 + (i%2)*22, lane, SOLDIER_WEAPONS[(i*2+1)%SOLDIER_WEAPONS.length], false, G.battle>=G.captainFrom && i===3));
   }
   G.mode='fight';
   // Deceron-style close camera: zoom depends on battle size (1v1 very close, 10v10 wide)
   const total = m + n;
   const frac = Math.max(.19, .45 - (total-2)*(.26/18));
   Z = Math.max(.9, Math.min(3.4, H*frac/112));
+  Z = Math.min(Z, W/200);   // never zoom so far in that the screen shows less than ~2 fighters
   resize();
   startMusic(); startCrowd();
   document.getElementById('title').classList.add('hidden');
@@ -885,7 +886,14 @@ function frame(now){
     G.texts=G.texts.filter(t=>t.t<t.life);
     if(G.shake>0) G.shake=Math.max(0,G.shake-rdt*36);
 
-    if(G.champion){ const tgt=G.champion.x-Vw/2; G.camX += (tgt-G.camX)*Math.min(1,rdt*6); G.camX=Math.max(0,Math.min(WORLD-Vw,G.camX)); if(WORLD<Vw) G.camX=(WORLD-Vw)/2; }
+    if(G.champion){
+      const foe = G.mode==='fight'? nearestEnemy(G.champion) : null;
+      const mid = foe? G.champion.x + (foe.x-G.champion.x)*0.35 : G.champion.x;
+      const tgt = mid - Vw/2;
+      G.camX += (tgt-G.camX)*Math.min(1,rdt*6);
+      G.camX=Math.max(0,Math.min(WORLD-Vw,G.camX));
+      if(WORLD<Vw) G.camX=(WORLD-Vw)/2;
+    }
 
     if(G.mode==='fight'){
       const blue=aliveUnits('blue').length, red=aliveUnits('red').length;
