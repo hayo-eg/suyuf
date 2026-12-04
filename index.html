@@ -131,7 +131,7 @@ window.addEventListener('resize', resize); resize();
 
 const WORLD = 1950;
 const LANES = [-20, 0, 20];
-const GRAV = 1500;
+const GRAV = 1650;
 
 /* weapons */
 const WEAPONS = {
@@ -227,7 +227,7 @@ function makeUnit(team, x, lane, wkey, isChamp, isCaptain){
     isChamp:!!isChamp, isCaptain:!!isCaptain,
     facing: team==='blue'? 1 : -1,
     state:'idle', t:0, cd:Math.random()*.4, vx:0,
-    z:0, vz:0, hopCd:0,
+    z:0, vz:0, hopCd:0, bufT:0, bufDir:0, bufLong:false,
     st:100, maxSt:100, stT:9,
     beard: Math.random()<.4, helm,
     hasShield: isChamp || Math.random()<.55,
@@ -288,15 +288,16 @@ function startAttack(u){
     u.atkChain = (u.atkChain+1)%3;
   }
   u.state='windup'; u.t=0;
+  if(u.isChamp){ const f=nearestEnemy(u); if(f) u.facing = f.x>=u.x? 1 : -1; }
   sWhoosh();
 }
 function hop(u, dir, long){
   // movement IS hopping (Deceron-style): short hop or long jump
   const power = u.isChamp? 1.2 : 1;
-  u.vz = (long? 470 : 380)*power;
-  u.vx = dir * (long? 310 : 190) * power;
+  u.vz = (long? 530 : 420)*power;
+  u.vx = dir * (long? 330 : 205) * power;
   u.z = Math.max(u.z, .1);
-  u.hopCd = .12;
+  u.hopCd = .05;
   if(u.isChamp){ u.st = Math.max(0, u.st-(long? 8 : 4)); u.stT=0; }
   sHop();
 }
@@ -353,8 +354,9 @@ function updateUnit(u, dt){
   u.x = Math.max(30, Math.min(WORLD-30, u.x));
   if(u.z>0 || u.vz>0){
     u.vz -= GRAV*dt; u.z += u.vz*dt;
-    if(u.z<=0){ u.z=0; u.vz=0; u.vx*=.4; spawnDust(u.x, oY(u)); if(u.isChamp) sLand(); }
+    if(u.z<=0){ u.z=0; u.vz=0; u.vx*=.72; u.hopCd=Math.min(u.hopCd,.03); spawnDust(u.x, oY(u)); if(u.isChamp) sLand(); }
   }
+  if(u.bufT>0) u.bufT -= dt;
   if(u.isChamp){ u.stT += dt; if(u.stT>.35 && !u.blockHeld) u.st = Math.min(u.maxSt, u.st + 32*dt); }
   if(u.dead){ u.deadT+=dt; return; }
 
@@ -384,11 +386,17 @@ function updateUnit(u, dt){
     let dir=0, long=false;
     if(INPUT.leftS){ dir=-1; } else if(INPUT.rightS){ dir=1; }
     if(INPUT.left){ dir=-1; long=true; } else if(INPUT.right){ dir=1; long=true; }
-    if(dir!==0 && !u.blockHeld){
+    if(dir!==0){
       u.facing=dir;
-      if(u.z<=0 && u.hopCd<=0){
-        const c = long? 8 : 4;
-        if(u.st>=c) hop(u, dir, long); else flashStamina();
+      u.bufDir=dir; u.bufLong=long; u.bufT=.30;   // buffer a hop so a tap mid-air fires on landing
+      if(u.z>0) u.vx = Math.max(-430, Math.min(430, u.vx + dir*1250*dt));  // air steering
+    }
+    if(u.z<=0 && u.hopCd<=0 && !u.blockHeld){
+      let d=dir, lg=long;
+      if(!d && u.bufT>0){ d=u.bufDir; lg=u.bufLong; }
+      if(d){
+        const c = lg? 8 : 4;
+        if(u.st>=c){ hop(u, d, lg); u.bufT=0; } else flashStamina();
       }
     }
     return;
@@ -578,34 +586,46 @@ function drawUnit(u){
     bctx.translate(0,-k*5);
   }
 
+  // ---- dark silhouette first: makes soldiers read clearly against the ground ----
+  const OUT='#191512';
+  bctx.fillStyle=OUT;
+  bctx.fillRect(-11,-26, 22, 26);   // legs block
+  bctx.fillRect(-15,-60, 30, 36);   // torso block
+  bctx.fillRect(-10,-79, 22, 21);   // head block
   // legs
-  bctx.fillStyle=dark;
-  if(air){ bctx.fillRect(-9,-20,7,14); bctx.fillRect(2,-16,7,10); }       // tucked mid-hop
-  else   { bctx.fillRect(-9,-24,7,24); bctx.fillRect(3,-24,7,24); }
-  bctx.fillStyle='#3a2c1c';
-  if(air){ bctx.fillRect(-9,-8,7,6); bctx.fillRect(2,-8,7,6); }
-  else   { bctx.fillRect(-10,-5,9,5); bctx.fillRect(2,-5,9,5); }
+  bctx.fillStyle='#2b2520';
+  if(air){ bctx.fillRect(-8,-21,7,13); bctx.fillRect(2,-17,7,11); }
+  else   { bctx.fillRect(-8,-24,7,22); bctx.fillRect(3,-24,7,22); }
+  bctx.fillStyle='#4a3620';
+  if(air){ bctx.fillRect(-9,-9,8,6); bctx.fillRect(2,-9,8,6); }
+  else   { bctx.fillRect(-9,-5,8,5); bctx.fillRect(3,-5,8,5); }
   // torso: tunic + armor chest
-  bctx.fillStyle=tunic; bctx.fillRect(-11,-56,22,33);
-  bctx.fillStyle=tunicD; bctx.fillRect(-11,-32,22,9);
-  bctx.fillStyle=armor; bctx.fillRect(-9,-56,18,14);                       // chest plate
-  bctx.fillStyle=tunic; bctx.fillRect(-9,-44,18,4);
-  bctx.fillStyle='#3a2a18'; bctx.fillRect(-11,-30,22,4);                   // belt
-  bctx.fillStyle=armor; bctx.fillRect(-14,-58,7,8); bctx.fillRect(8,-58,7,8); // pauldrons
+  bctx.fillStyle=tunic; bctx.fillRect(-12,-58,24,32);
+  bctx.fillStyle=tunicD; bctx.fillRect(-12,-34,24,8);
+  bctx.fillStyle=armor; bctx.fillRect(-10,-58,20,16);
+  bctx.fillStyle='#eef2f6'; bctx.fillRect(-10,-58,20,3);                  // top highlight
+  bctx.fillStyle=tunic; bctx.fillRect(-10,-44,20,3);
+  bctx.fillStyle='#3a2a18'; bctx.fillRect(-12,-30,24,4);                  // belt
+  bctx.fillStyle='#c9a44a'; bctx.fillRect(-3,-31,6,5);                    // buckle
+  bctx.fillStyle=armor; bctx.fillRect(-16,-61,8,10); bctx.fillRect(9,-61,8,10); // pauldrons
+  if(u.isChamp){ bctx.fillStyle='#7a1f1a'; bctx.fillRect(-f*17,-58,6,30); }     // cape
   // head
-  bctx.fillStyle=skin; bctx.fillRect(-7,-74,15,16);
-  bctx.fillStyle=dark; bctx.fillRect(3,-68,3,3);                           // eye
-  if(u.beard){ bctx.fillStyle='#6a4a2c'; bctx.fillRect(0,-62,8,5); }
+  bctx.fillStyle=skin; bctx.fillRect(-7,-76,16,17);
+  bctx.fillStyle=skinD; bctx.fillRect(-7,-62,16,3);
+  bctx.fillStyle='#221c16'; bctx.fillRect(3,-70,3,4);                     // eye
+  if(u.beard){ bctx.fillStyle='#6a4a2c'; bctx.fillRect(-1,-64,9,6); }
   // helmet
   if(u.helm==='plume'){
-    bctx.fillStyle='#e8b64c'; bctx.fillRect(-8,-79,17,7); bctx.fillRect(-8,-74,4,8);
-    bctx.fillStyle='#e05a4e'; bctx.fillRect(-2,-88,6,10); bctx.fillRect(-6,-84,4,6);
+    bctx.fillStyle='#e8b64c'; bctx.fillRect(-9,-81,18,8); bctx.fillRect(-9,-76,5,10);
+    bctx.fillStyle='#e05a4e'; bctx.fillRect(-2,-92,7,12); bctx.fillRect(-7,-87,5,7);
   } else if(u.helm==='kettle'){
-    bctx.fillStyle=armor; bctx.fillRect(-10,-76,21,4); bctx.fillRect(-6,-81,13,6);
+    bctx.fillStyle=armor; bctx.fillRect(-11,-79,23,5); bctx.fillRect(-7,-85,14,7);
+    bctx.fillStyle='#8e969e'; bctx.fillRect(-11,-75,23,2);
   } else if(u.helm==='dome'){
-    bctx.fillStyle=armor; bctx.fillRect(-8,-79,17,7);
+    bctx.fillStyle=armor; bctx.fillRect(-9,-82,19,8);
+    bctx.fillStyle='#eef2f6'; bctx.fillRect(-9,-82,19,2);
   } else {
-    bctx.fillStyle='#5a4028'; bctx.fillRect(-8,-78,16,6);                  // hair
+    bctx.fillStyle='#5a4028'; bctx.fillRect(-9,-81,18,7);
   }
   // shield (front arm)
   if(u.hasShield){
