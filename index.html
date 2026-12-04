@@ -49,6 +49,7 @@
     background:rgba(20,14,8,.55); color:#fff; font-size:clamp(26px,8vw,36px); display:flex; align-items:center;
     justify-content:center; touch-action:none; backdrop-filter:blur(2px); }
   .tbtn.move { width:clamp(74px,21vw,104px); }
+  .tbtn.hopS { width:clamp(50px,13vw,64px); height:clamp(38px,10vw,50px); font-size:clamp(17px,5vw,23px); }
   .tbtn.act { width:clamp(64px,17vw,84px); }
   .tbtn.big { width:clamp(80px,22vw,104px); height:clamp(80px,22vw,104px); background:rgba(140,30,26,.62); }
   .tbtn.block { background:rgba(30,80,110,.62); }
@@ -72,9 +73,15 @@
 </div>
 
 <div id="controls" class="hidden">
-  <div class="pad">
-    <div class="tbtn move" id="btnLeft">◀</div>
-    <div class="tbtn move" id="btnRight">▶</div>
+  <div class="pad" style="flex-direction:column; align-items:stretch;">
+    <div style="display:flex; gap:10px; justify-content:center;">
+      <div class="tbtn hopS" id="btnLeftS">◀</div>
+      <div class="tbtn hopS" id="btnRightS">▶</div>
+    </div>
+    <div style="display:flex; gap:12px;">
+      <div class="tbtn move" id="btnLeft">◀◀</div>
+      <div class="tbtn move" id="btnRight">▶▶</div>
+    </div>
   </div>
   <div class="pad">
     <div class="tbtn act block" id="btnBlock">🛡</div>
@@ -90,7 +97,7 @@
   <div class="lbl">حجم الجيشين (من 1 إلى 10)</div>
   <div class="sizes" id="sizes"></div>
   <button class="btn" id="startBtn">ابدأ المعركة</button>
-  <div class="sub" style="margin-top:26px;font-size:14px;opacity:.8">الحركة بالقفزات: ◀ ▶ &nbsp;•&nbsp; ⚔ هجوم &nbsp;•&nbsp; 🛡 صدّ<br>القفز والضرب والصد بياكلوا ستامينا — خليك بالك</div>
+  <div class="sub" style="margin-top:26px;font-size:14px;opacity:.8">الحركة بالنط: ◀ ▶ نطة صغيرة &nbsp;•&nbsp; ◀◀ ▶▶ نطة كبيرة<br>⚔ هجوم &nbsp;•&nbsp; 🛡 صدّ — وكل حركة بتاخد ستامينا</div>
 </div>
 
 <div id="end" class="overlay hidden">
@@ -105,16 +112,18 @@
 const cv = document.getElementById('game'), ctx = cv.getContext('2d');
 const bcv = document.createElement('canvas'), bctx = bcv.getContext('2d');
 const PIXEL = 3;
-let W=0, H=0, DPR=1;
+let W=0, H=0, DPR=1, Z=1, Vw=0, Vh=0;
 function resize(){
   DPR = Math.min(window.devicePixelRatio||1, 2);
   W = window.innerWidth; H = window.innerHeight;
   cv.width = W*DPR; cv.height = H*DPR;
   cv.style.width = W+'px'; cv.style.height = H+'px';
   bcv.width = Math.ceil(W/PIXEL); bcv.height = Math.ceil(H/PIXEL);
+  // camera zoom: set per battle size in startBattle (close like Deceron);
+  // Vw/Vh always derive from current Z
+  Vw = W/Z; Vh = H/Z;
   // cache the sky gradient (rebuilt only on resize)
-  const gy=H*.72;
-  SKY=bctx.createLinearGradient(0,0,0,gy);
+  SKY=bctx.createLinearGradient(0,0,0,Vh*.72);
   SKY.addColorStop(0,'#7ec0ee'); SKY.addColorStop(.7,'#bfe0f2'); SKY.addColorStop(1,'#dff0e8');
 }
 let SKY=null;
@@ -173,6 +182,35 @@ const sHurt  =()=>{ beep(180,.10,'sawtooth',.12,-80); };
 const sDeath =()=>{ beep(140,.30,'sawtooth',.16,-100); noise(.2,.12,300,1); };
 const sBlock =()=>{ noise(.08,.20,3200,6); beep(900,.06,'square',.08); };
 const sHop   =()=>{ noise(.08,.06,500,1); };
+const sLand  =()=>{ noise(.05,.07,300,1); beep(75,.07,'sine',.10,-25); };
+/* battle music: little drum + minor-key loop, synthesized */
+let musIv=null, musStep=0;
+const MEL=[220,261.6,293.7,329.6,392,440];
+function startMusic(){
+  stopMusic(); musStep=0;
+  musIv=setInterval(()=>{
+    if(G.muted||!AC) return;
+    const st=musStep%8;
+    if(st===0||st===4) beep(72,.16,'sine',.20,-30);
+    if(st===2||st===6) noise(.05,.04,6000,2);
+    if(st%2===0 && Math.random()<.8){ const f=MEL[[0,2,1,3,4,2][((musStep/2)|0)%6]]; beep(f,.3,'triangle',.045); }
+    musStep++;
+  },240);
+}
+function stopMusic(){ if(musIv){ clearInterval(musIv); musIv=null; } }
+/* crowd bed for big fights */
+let crowdSrc=null, crowdGain=null;
+function startCrowd(){
+  const ac=audio(); if(!ac||crowdSrc) return;
+  const len=2*ac.sampleRate, buf=ac.createBuffer(1,len,ac.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*.5;
+  crowdSrc=ac.createBufferSource(); crowdSrc.buffer=buf; crowdSrc.loop=true;
+  const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420;
+  crowdGain=ac.createGain(); crowdGain.gain.value=0;
+  crowdSrc.connect(f); f.connect(crowdGain); crowdGain.connect(ac.destination);
+  crowdSrc.start();
+}
+function stopCrowd(){ if(crowdSrc){ try{crowdSrc.stop();}catch(e){} crowdSrc=null; crowdGain=null; } }
 const sWin   =()=>{ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.35,'triangle',.16),i*140)); };
 const sLose  =()=>{ [330,262,196,131].forEach((f,i)=>setTimeout(()=>beep(f,.4,'triangle',.15),i*170)); };
 
@@ -215,6 +253,12 @@ function startBattle(){
     G.units.push(makeUnit('red', WORLD-110 + row*46 + (i%2)*22, lane, SOLDIER_WEAPONS[(i*2+1)%SOLDIER_WEAPONS.length], false, G.battle>=G.captainFrom && i===3));
   }
   G.mode='fight';
+  // Deceron-style close camera: zoom depends on battle size (1v1 very close, 10v10 wide)
+  const total = m + n;
+  const frac = Math.max(.19, .45 - (total-2)*(.26/18));
+  Z = Math.max(.9, Math.min(3.4, H*frac/112));
+  resize();
+  startMusic(); startCrowd();
   document.getElementById('title').classList.add('hidden');
   document.getElementById('end').classList.add('hidden');
   document.getElementById('hud').classList.remove('hidden');
@@ -246,14 +290,14 @@ function startAttack(u){
   u.state='windup'; u.t=0;
   sWhoosh();
 }
-function hop(u, dir){
-  // movement IS hopping (Deceron-style); strength = jump length
+function hop(u, dir, long){
+  // movement IS hopping (Deceron-style): short hop or long jump
   const power = u.isChamp? 1.2 : 1;
-  u.vz = 400*power;
-  u.vx = dir * 215 * power;
+  u.vz = (long? 470 : 380)*power;
+  u.vx = dir * (long? 310 : 190) * power;
   u.z = Math.max(u.z, .1);
   u.hopCd = .12;
-  if(u.isChamp){ u.st = Math.max(0, u.st-5); u.stT=0; }
+  if(u.isChamp){ u.st = Math.max(0, u.st-(long? 8 : 4)); u.stT=0; }
   sHop();
 }
 function strike(u){
@@ -309,7 +353,7 @@ function updateUnit(u, dt){
   u.x = Math.max(30, Math.min(WORLD-30, u.x));
   if(u.z>0 || u.vz>0){
     u.vz -= GRAV*dt; u.z += u.vz*dt;
-    if(u.z<=0){ u.z=0; u.vz=0; u.vx*=.4; spawnDust(u.x, oY(u)); }
+    if(u.z<=0){ u.z=0; u.vz=0; u.vx*=.4; spawnDust(u.x, oY(u)); if(u.isChamp) sLand(); }
   }
   if(u.isChamp){ u.stT += dt; if(u.stT>.35 && !u.blockHeld) u.st = Math.min(u.maxSt, u.st + 32*dt); }
   if(u.dead){ u.deadT+=dt; return; }
@@ -336,13 +380,15 @@ function updateUnit(u, dt){
     u.blockHeld = !!INPUT.block;
     // buffered attack, even mid-hop
     if(INPUT.atk){ INPUT.atk=false; if(u.cd<=0 && !u.blockHeld) startAttack(u); }
-    // hop movement: hold = keep hopping on landing (forgiving)
-    let dir = 0;
-    if(INPUT.left) dir=-1; else if(INPUT.right) dir=1;
+    // hop movement: small buttons = short hop, big buttons = long jump; hold = repeat on landing
+    let dir=0, long=false;
+    if(INPUT.leftS){ dir=-1; } else if(INPUT.rightS){ dir=1; }
+    if(INPUT.left){ dir=-1; long=true; } else if(INPUT.right){ dir=1; long=true; }
     if(dir!==0 && !u.blockHeld){
       u.facing=dir;
       if(u.z<=0 && u.hopCd<=0){
-        if(u.st>=5) hop(u, dir); else flashStamina();
+        const c = long? 8 : 4;
+        if(u.st>=c) hop(u, dir, long); else flashStamina();
       }
     }
     return;
@@ -358,7 +404,7 @@ function updateUnit(u, dt){
   } else {
     u.blockHeld=false;
     u.state='move';
-    if(u.z<=0 && u.hopCd<=0) hop(u, Math.sign(dx));
+    if(u.z<=0 && u.hopCd<=0) hop(u, Math.sign(dx), adx>240 && Math.random()<.4);
   }
   if(u.z<=0){
     for(const o of G.units){
@@ -384,10 +430,10 @@ function addDecal(x, lane){
   if(G.decals.length>70) G.decals.shift();
 }
 function addText(x,y,txt,c){ G.texts.push({x,y,txt,c,t:0,life:.8}); }
-function groundY(){ return H*.72; }
+function groundY(){ return Vh*.72; }
 
 /* ---------- input ---------- */
-const INPUT = { left:false, right:false, atk:false, block:false };
+const INPUT = { left:false, right:false, leftS:false, rightS:false, atk:false, block:false };
 function bindBtn(id, prop, tap){
   const el=document.getElementById(id);
   const on =e=>{ e.preventDefault(); el.classList.add('press'); INPUT[prop]=true; };
@@ -397,9 +443,10 @@ function bindBtn(id, prop, tap){
   el.addEventListener('pointercancel',off);
   el.addEventListener('pointerleave',off);
 }
+bindBtn('btnLeftS','leftS'); bindBtn('btnRightS','rightS');
 bindBtn('btnLeft','left'); bindBtn('btnRight','right');
 bindBtn('btnBlock','block'); bindBtn('btnAtk','atk',true);
-const KEYS={ArrowLeft:'left',ArrowRight:'right',KeyA:'left',KeyD:'right',Space:'atk',KeyJ:'atk',KeyK:'block',ShiftLeft:'block'};
+const KEYS={ArrowLeft:'leftS',ArrowRight:'rightS',KeyA:'left',KeyD:'right',Space:'atk',KeyJ:'atk',KeyK:'block',ShiftLeft:'block'};
 window.addEventListener('keydown',e=>{ const p=KEYS[e.code]; if(!p) return; e.preventDefault();
   if(p==='atk'){ if(G.champion && (G.champion.state==='windup'||G.champion.state==='strike'||G.champion.state==='recover')) G.champion.atkQueued=true; else INPUT.atk=true; }
   else INPUT[p]=true; });
@@ -420,12 +467,13 @@ document.getElementById('endBtn').onclick=()=>{
   if(G.mode==='over' && G.lastWin){ G.battle++; G.enemyScale=1+(G.battle-1)*.09; startBattle(); }
   else { document.getElementById('end').classList.add('hidden'); document.getElementById('title').classList.remove('hidden');
     document.getElementById('hud').classList.add('hidden'); document.getElementById('hpwrap').classList.add('hidden');
-    document.getElementById('controls').classList.add('hidden'); G.mode='title'; }
+    document.getElementById('controls').classList.add('hidden'); G.mode='title'; stopMusic(); stopCrowd(); }
 };
 document.getElementById('muteBtn').onclick=()=>{ G.muted=!G.muted; document.getElementById('muteBtn').textContent=G.muted?'🔇':'🔊'; };
 
 function endBattle(win){
   G.mode='over'; G.lastWin=win;
+  stopMusic(); stopCrowd();
   const t=document.getElementById('endTitle'), s=document.getElementById('endStats'), b=document.getElementById('endBtn');
   if(win){
     t.textContent='النصر! 🏆'; t.style.color='#7dd87d';
@@ -446,24 +494,24 @@ function drawBackground(){
   // bright daytime sky (cached gradient)
   bctx.fillStyle=SKY; bctx.fillRect(0,0,W,px(gy));
   // sun
-  bctx.fillStyle='#fff4d0'; bctx.fillRect(px(W*.8), px(H*.1), 34, 34);
-  bctx.fillStyle='rgba(255,244,208,.35)'; bctx.fillRect(px(W*.8)-8, px(H*.1)-8, 50, 50);
+  bctx.fillStyle='#fff4d0'; bctx.fillRect(px(Vw*.8), px(Vh*.1), 34, 34);
+  bctx.fillStyle='rgba(255,244,208,.35)'; bctx.fillRect(px(Vw*.8)-8, px(Vh*.1)-8, 50, 50);
   // clouds
   bctx.fillStyle='rgba(255,255,255,.85)';
   for(let i=0;i<4;i++){
-    const cx=((i*380 + G.time*7) % (W+200)) - 100, cy=H*(.1+i*.07);
+    const cx=((i*380 + G.time*7) % (Vw+200)) - 100, cy=Vh*(.1+i*.07);
     bctx.fillRect(px(cx), px(cy), 84, 12); bctx.fillRect(px(cx+16), px(cy-9), 48, 9); bctx.fillRect(px(cx+10), px(cy+11), 60, 7);
   }
   // far hills: soft mounds
   bctx.fillStyle='#9ab8a0';
-  for(let x=0;x<W;x+=30){
+  for(let x=0;x<Vw;x+=30){
     const h=22+Math.sin((x+G.camX*.22)*.012)*16+Math.sin((x+G.camX*.22)*.031)*7;
     bctx.fillRect(px(x), px(gy-h), 30, px(h));
   }
   // trees (parallax)
   for(let i=0;i<7;i++){
     const tx = ((i*330 + 90) % (WORLD+200)) - G.camX*.55;
-    if(tx<-90||tx>W+90) continue;
+    if(tx<-90||tx>Vw+90) continue;
     const ty = gy-6, th = 70 + (i%3)*18;
     bctx.fillStyle='#6b4a2e'; bctx.fillRect(px(tx-5), px(ty-th), 10, th);
     bctx.fillStyle='#4a7a3c';
@@ -474,15 +522,15 @@ function drawBackground(){
     bctx.fillRect(px(tx-12), px(ty-th-36), 14, 8);
   }
   // grass
-  bctx.fillStyle='#69a04c'; bctx.fillRect(0,px(gy),W,H-gy);
-  bctx.fillStyle='#5d9043'; bctx.fillRect(0,px(gy),W,7);
+  bctx.fillStyle='#69a04c'; bctx.fillRect(0,px(gy),Vw,Vh-gy);
+  bctx.fillStyle='#5d9043'; bctx.fillRect(0,px(gy),Vw,7);
   bctx.fillStyle='#578839';
-  for(let x=0;x<W;x+=26){ const hh=4+((x*7)%5); bctx.fillRect(px(x+((x*13)%9)), px(gy+10+((x*31)% (H-gy-22))), 4, hh); }
+  for(let x=0;x<Vw;x+=26){ const hh=4+((x*7)%5); bctx.fillRect(px(x+((x*13)%9)), px(gy+10+((x*31)% (Vh-gy-22))), 4, hh); }
   bctx.fillStyle='rgba(0,0,0,.10)';
-  for(const l of LANES){ bctx.fillRect(0,px(gy+l+15),W,2); }
+  for(const l of LANES){ bctx.fillRect(0,px(gy+l+15),Vw,2); }
   // blood decals
   for(const d of G.decals){
-    const dx=px(d.x-G.camX); if(dx<-30||dx>W+30) continue;
+    const dx=px(d.x-G.camX); if(dx<-30||dx>Vw+30) continue;
     bctx.fillStyle='rgba(140,25,15,'+d.a+')';
     bctx.fillRect(dx, px(groundY()+LANES[d.lane]+9), px(d.w), 4);
     bctx.fillRect(px(dx+d.w*.3), px(groundY()+LANES[d.lane]+13), px(d.w*.4), 3);
@@ -491,7 +539,7 @@ function drawBackground(){
   drawBanner(WORLD-70-G.camX*.95, gy, '#a5372b');
 }
 function drawBanner(x, gy, col){
-  if(x<-80||x>W+80) return;
+  if(x<-80||x>Vw+80) return;
   bctx.fillStyle='#241812'; bctx.fillRect(px(x-2), px(gy-150), 5, 150);
   const wave=Math.round(Math.sin(G.time*3+x)*4);
   bctx.fillStyle=col;
@@ -505,7 +553,7 @@ function drawBanner(x, gy, col){
 function drawUnit(u){
   const gy=groundY()+LANES[u.lane];
   const sx = px(u.x - G.camX);
-  if(sx<-110||sx>W+110) return;
+  if(sx<-110||sx>Vw+110) return;
   const s=u.scale, f=u.facing;
   const blue=u.team==='blue';
   const tunic  = u.isChamp? '#2e6fb0' : blue? '#3b6ea5' : (u.isCaptain? '#8f2b20':'#a5372b');
@@ -611,7 +659,7 @@ function render(){
   const s=1/PIXEL;
   let shx=0, shy=0;
   if(G.shake>0){ shx=(Math.random()-.5)*G.shake; shy=(Math.random()-.5)*G.shake; }
-  bctx.setTransform(s,0,0,s, shx*s, shy*s);
+  bctx.setTransform(Z*s,0,0,Z*s, shx*s, shy*s);
   drawBackground();
   if(G.mode!=='title'){
     const sorted=[...G.units].sort((a,b)=>LANES[a.lane]-LANES[b.lane]);
@@ -654,12 +702,13 @@ function frame(now){
     G.texts=G.texts.filter(t=>t.t<t.life);
     if(G.shake>0) G.shake=Math.max(0,G.shake-rdt*36);
 
-    if(G.champion){ const tgt=G.champion.x-W/2; G.camX += (tgt-G.camX)*Math.min(1,rdt*6); G.camX=Math.max(0,Math.min(WORLD-W,G.camX)); if(WORLD<W) G.camX=(WORLD-W)/2; }
+    if(G.champion){ const tgt=G.champion.x-Vw/2; G.camX += (tgt-G.camX)*Math.min(1,rdt*6); G.camX=Math.max(0,Math.min(WORLD-Vw,G.camX)); if(WORLD<Vw) G.camX=(WORLD-Vw)/2; }
 
     if(G.mode==='fight'){
       const blue=aliveUnits('blue').length, red=aliveUnits('red').length;
       document.getElementById('blueCount').textContent=blue;
       document.getElementById('redCount').textContent=red;
+      if(crowdGain) crowdGain.gain.value = G.muted? 0 : Math.min(.05, (blue+red)*.005);
       if(G.champion){
         document.getElementById('hpfill').style.width=Math.max(0,G.champion.hp/G.champion.maxHp*100)+'%';
         const stf=document.getElementById('stfill');
