@@ -821,9 +821,12 @@ function drawUnit(u){
   bctx.restore();
   // hit flash: cheap white overlay instead of shadowBlur
   if(u.hitFlash>0 && !u.dead){
-    bctx.globalAlpha=Math.min(.7,u.hitFlash);
-    bctx.fillStyle='#fff';
-    bctx.fillRect(px(sx-16*s), px(gy-u.z-90*s), px(32*s), px(92*s));
+    // flash the silhouette only, so it reads as a hit rather than a white box
+    const fa=Math.min(.6,u.hitFlash);
+    bctx.globalAlpha=fa; bctx.fillStyle='#fff';
+    bctx.fillRect(px(sx-15*s), px(gy-u.z-60*s), px(30*s), px(36*s));   // torso
+    bctx.fillRect(px(sx-11*s), px(gy-u.z-80*s), px(22*s), px(21*s));   // head
+    bctx.fillRect(px(sx-11*s), px(gy-u.z-26*s), px(22*s), px(26*s));   // legs
     bctx.globalAlpha=1;
   }
 
