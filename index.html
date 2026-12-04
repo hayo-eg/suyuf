@@ -112,7 +112,12 @@ function resize(){
   cv.width = W*DPR; cv.height = H*DPR;
   cv.style.width = W+'px'; cv.style.height = H+'px';
   bcv.width = Math.ceil(W/PIXEL); bcv.height = Math.ceil(H/PIXEL);
+  // cache the sky gradient (rebuilt only on resize)
+  const gy=H*.72;
+  SKY=bctx.createLinearGradient(0,0,0,gy);
+  SKY.addColorStop(0,'#7ec0ee'); SKY.addColorStop(.7,'#bfe0f2'); SKY.addColorStop(1,'#dff0e8');
 }
+let SKY=null;
 window.addEventListener('resize', resize); resize();
 
 const WORLD = 1950;
@@ -306,7 +311,7 @@ function updateUnit(u, dt){
     u.vz -= GRAV*dt; u.z += u.vz*dt;
     if(u.z<=0){ u.z=0; u.vz=0; u.vx*=.4; spawnDust(u.x, oY(u)); }
   }
-  if(u.isChamp){ u.stT += dt; if(u.stT>.35 && !u.blockHeld) u.st = Math.min(u.maxSt, u.st + 26*dt); }
+  if(u.isChamp){ u.stT += dt; if(u.stT>.35 && !u.blockHeld) u.st = Math.min(u.maxSt, u.st + 32*dt); }
   if(u.dead){ u.deadT+=dt; return; }
 
   const w=u.w;
@@ -438,10 +443,8 @@ function endBattle(win){
 function px(x){ return Math.round(x); }
 function drawBackground(){
   const gy=groundY();
-  // bright daytime sky
-  const g=bctx.createLinearGradient(0,0,0,gy);
-  g.addColorStop(0,'#7ec0ee'); g.addColorStop(.7,'#bfe0f2'); g.addColorStop(1,'#dff0e8');
-  bctx.fillStyle=g; bctx.fillRect(0,0,W,px(gy));
+  // bright daytime sky (cached gradient)
+  bctx.fillStyle=SKY; bctx.fillRect(0,0,W,px(gy));
   // sun
   bctx.fillStyle='#fff4d0'; bctx.fillRect(px(W*.8), px(H*.1), 34, 34);
   bctx.fillStyle='rgba(255,244,208,.35)'; bctx.fillRect(px(W*.8)-8, px(H*.1)-8, 50, 50);
@@ -451,11 +454,11 @@ function drawBackground(){
     const cx=((i*380 + G.time*7) % (W+200)) - 100, cy=H*(.1+i*.07);
     bctx.fillRect(px(cx), px(cy), 84, 12); bctx.fillRect(px(cx+16), px(cy-9), 48, 9); bctx.fillRect(px(cx+10), px(cy+11), 60, 7);
   }
-  // far hills
+  // far hills: soft mounds
   bctx.fillStyle='#9ab8a0';
-  for(let x=-40;x<W+40;x+=130){
-    const off=((x+G.camX*.22)%(W+260));
-    bctx.fillRect(px(x-((G.camX*.22)%130)), px(gy-44), 100, 44);
+  for(let x=0;x<W;x+=30){
+    const h=22+Math.sin((x+G.camX*.22)*.012)*16+Math.sin((x+G.camX*.22)*.031)*7;
+    bctx.fillRect(px(x), px(gy-h), 30, px(h));
   }
   // trees (parallax)
   for(let i=0;i<7;i++){
@@ -526,7 +529,6 @@ function drawUnit(u){
     bctx.globalAlpha = u.deadT>6? Math.max(0,1-(u.deadT-6)*.7) : 1;
     bctx.translate(0,-k*5);
   }
-  if(u.hitFlash>0){ bctx.shadowColor='#fff'; bctx.shadowBlur=16*u.hitFlash; }
 
   // legs
   bctx.fillStyle=dark;
@@ -585,6 +587,13 @@ function drawUnit(u){
   }
   bctx.restore();
   bctx.restore();
+  // hit flash: cheap white overlay instead of shadowBlur
+  if(u.hitFlash>0 && !u.dead){
+    bctx.globalAlpha=Math.min(.7,u.hitFlash);
+    bctx.fillStyle='#fff';
+    bctx.fillRect(px(sx-16*s), px(gy-u.z-90*s), px(32*s), px(92*s));
+    bctx.globalAlpha=1;
+  }
 
   if(!u.dead && u.hp<u.maxHp){
     const bw=44;
