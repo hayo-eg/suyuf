@@ -266,7 +266,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=54"></script>
+<script src="assets.js?v=59"></script>
+<script src="env-assets.js?v=59"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -318,6 +319,19 @@ loadSheets(typeof TS_ASSETS!=='undefined'?TS_ASSETS:null,TS_IMG);
 loadSheets(typeof TS_EXTRA!=='undefined'?TS_EXTRA:null,TS_IMG);
 loadSheets(typeof MON_ASSETS!=='undefined'?MON_ASSETS:null,TS_IMG);
 loadSheets(typeof ENV!=='undefined'?ENV:null,ENV_IMG);
+/* ENV2: Nanasha parallax scenes + Tiny Swords terrain tiles (env-assets.js) */
+const E2={par:{},deco:[]};
+(function(){
+  const src=(typeof ENV2!=='undefined')?ENV2:(window.ENV2||null);
+  if(!src) return;
+  const mk=u=>{ const im=new Image(); im.src=u; im.decoding='async'; return im; };
+  if(src.parallax) for(const k in src.parallax) E2.par[k]=(src.parallax[k]||[]).map(mk);
+  ['ground','elevation','water','bridge','tree'].forEach(k=>{ if(src[k]) E2[k]=mk(src[k]); });
+  E2.deco=(src.deco||[]).map(mk);
+})();
+const GRASS_CELLS=[[1,1],[2,1],[1,2],[2,2]];
+const SAND_CELLS=[[6,1],[7,1],[6,2],[7,2]];
+function sceneKey(){ return ((G&&G.stage)||1)>=4?'dungeon_gate':'castle_town'; }
 
 /* ---------- look / factions ---------- */
 const SKINS=['#f2d0b0','#e6b98a','#d5a273','#bb7f54','#96603a','#6b4227'];
@@ -1027,39 +1041,28 @@ function drawSky(){
     bctx.drawImage(img,Math.round(cx),Math.round(cy),Math.round(w),Math.round(h));
     bctx.globalAlpha=1;
   }
-  /* far hills */
-  for(let layer=0;layer<2;layer++){
-    const par=.16+layer*.12, col=layer?P.hillNear:P.hillFar, amp=layer?16:22, base=gy-(layer?4:12);
-    bctx.fillStyle=col; bctx.beginPath(); bctx.moveTo(0,gy+2);
-    for(let x=0;x<=Vw;x+=6){
-      const p=(x+G.camX*par);
-      const h=base-Math.abs(Math.sin(p*.0042+layer*2.1))*amp-Math.sin(p*.011+layer)*6;
-      bctx.lineTo(x,h);
-    }
-    bctx.lineTo(Vw,gy+2); bctx.closePath(); bctx.fill();
-  }
-  /* distant castle on the ridge */
-  drawCastle(Vw*.18-G.camX*.22, gy-10);
-  /* haze over the distance */
-  const hz=bctx.createLinearGradient(0,gy-70,0,gy+8);
-  hz.addColorStop(0,'rgba(233,225,200,0)'); hz.addColorStop(1,P.haze);
-  bctx.fillStyle=hz; bctx.fillRect(0,gy-70,Vw,78);
-  /* treeline: clustered crowns */
-  const par=.34;
-  for(let pass=0;pass<2;pass++){
-    const col=pass?P.tree:P.treeDark;
-    for(let i=-1;i<Math.ceil(Vw/34)+2;i++){
-      const p=(i*34+G.camX*par);
-      const seed=rnd(i*1.7+pass*11);
-      const h=22+seed*20, w=26+seed*14;
-      const x=i*34-((G.camX*par)%34);
-      const base=gy+1-(pass?4:0);
-      bctx.fillStyle=col;
-      bctx.fillRect(Math.round(x),Math.round(base-h),Math.round(w),Math.round(h));
-      bctx.fillRect(Math.round(x+3),Math.round(base-h-6),Math.round(w-6),6);
-      bctx.fillRect(Math.round(x+7),Math.round(base-h-11),Math.round(w-14),6);
-      if(pass){ bctx.fillStyle=P.treeLit; bctx.fillRect(Math.round(x+2),Math.round(base-h),Math.round(w*.34),3); }
-    }
+  /* Nanasha parallax backdrop: sky, mountains, hills, town props */
+  drawParallax();
+  /* warm haze so the painted layers sit in our palette */
+  const hz=bctx.createLinearGradient(0,gy-Vh*.30,0,gy+8);
+  hz.addColorStop(0,'rgba(226,216,189,0)'); hz.addColorStop(.75,'rgba(226,216,189,.20)'); hz.addColorStop(1,'rgba(233,225,200,.55)');
+  bctx.fillStyle=hz; bctx.fillRect(0,gy-Vh*.30,Vw,Vh*.30+8);
+}
+/* ---------- parallax ---------- */
+const PAR_P=[.02,.05,.11,.22];
+function drawParallax(){
+  const gy=groundY();
+  const layers=(E2.par[sceneKey()]||[]);
+  const s0=(gy+22)/360;               /* one layer-height covers the sky band */
+  for(let i=0;i<Math.min(4,layers.length);i++){
+    const img=layers[i];
+    if(!img||!img.complete||!img.naturalWidth) continue;
+    const sc=(i===0?s0:s0*1.02);
+    const w=img.width*sc, h=img.height*sc;
+    const off=(((G.camX*PAR_P[i])%w)+w)%w;
+    bctx.imageSmoothingEnabled=false;
+    for(let x=-off;x<Vw;x+=w)
+      bctx.drawImage(img,Math.round(x),Math.round(gy+6-h),Math.round(w),Math.round(h));
   }
 }
 function drawCastle(x,baseY){
@@ -1076,57 +1079,51 @@ function drawCastle(x,baseY){
   bctx.fillStyle=P.banner; bctx.fillRect(Math.round(x-46+9),Math.round(baseY-72),2,14);
   bctx.fillRect(Math.round(x-44+9),Math.round(baseY-72),9,5);
 }
-function drawGround(){
-  const gy=groundY();
-  bctx.fillStyle=P.grass; bctx.fillRect(0,gy,Vw,Vh-gy+2);
-  tileBand('grass',gy,Vh-gy+2,1,.62);
-  /* depth: darker toward the horizon, warmer near the camera */
-  const dg=bctx.createLinearGradient(0,gy,0,Vh);
-  dg.addColorStop(0,'rgba(30,42,26,.42)'); dg.addColorStop(.35,'rgba(30,42,26,.10)');
-  dg.addColorStop(1,'rgba(120,110,70,.10)');
-  bctx.fillStyle=dg; bctx.fillRect(0,gy,Vw,Vh-gy+2);
-  /* soft shadow under the treeline */
-  const sh=bctx.createLinearGradient(0,gy,0,gy+26);
-  sh.addColorStop(0,'rgba(40,52,34,.45)'); sh.addColorStop(1,'rgba(40,52,34,0)');
-  bctx.fillStyle=sh; bctx.fillRect(0,gy,Vw,26);
-  /* packed-earth arena floor */
-  const top=gy+laneOff(0)-0.45*88*K_BASE;
-  const bot=gy+laneOff(2)+0.55*88*K_BASE;
-  const h=Math.min(Vh,bot)-top;
-  bctx.fillStyle=P.earth; bctx.fillRect(0,top,Vw,h);
-  bctx.fillStyle=P.earthDark; bctx.fillRect(0,top+Math.round(h*.45),Vw,Math.round(h*.55));
-  bctx.fillStyle=P.earthLit; bctx.fillRect(0,top,Vw,3);
-  /* earth texture: clusters, not noise */
-  for(let i=0;i<Math.ceil(Vw/9)+2;i++){
-    const s=rnd(i*3.1), s2=rnd(i*7.3);
-    const x=i*9-((G.camX)%9);
-    const y=top+8+s*(h-14);
-    bctx.fillStyle=s2>.5?'rgba(120,100,66,.55)':'rgba(160,138,96,.42)';
-    bctx.fillRect(Math.round(x),Math.round(y),Math.round(5+s*7),Math.round(2+s2*2));
-  }
-  /* grass fringe over the earth edge */
-  for(let i=0;i<Math.ceil(Vw/7)+2;i++){
-    const s=rnd(i*5.7);
-    const x=i*7-((G.camX)%7);
-    const hh=3+s*5;
-    bctx.fillStyle=s>.5?P.grassDark:P.grassLit;
-    bctx.fillRect(Math.round(x),Math.round(top-hh),2,Math.round(hh));
-    if(s>.7) bctx.fillRect(Math.round(x+3),Math.round(top-hh+2),2,Math.round(hh-2));
-  }
-  /* stones and tufts on the floor */
-  for(let i=0;i<Math.ceil(Vw/46)+2;i++){
-    const s=rnd(i*11.3), s2=rnd(i*4.4);
-    const x=i*46-((G.camX)%46)+s*22;
-    const y=top+10+s2*(h-20);
-    if(s>.55){
-      bctx.fillStyle=P.stone; bctx.fillRect(Math.round(x),Math.round(y),6,4);
-      bctx.fillStyle=P.stoneLit; bctx.fillRect(Math.round(x),Math.round(y),6,1);
-      bctx.fillStyle='rgba(0,0,0,.18)'; bctx.fillRect(Math.round(x+1),Math.round(y+4),6,1);
-    }else{
-      bctx.fillStyle=P.grassDark; bctx.fillRect(Math.round(x),Math.round(y),2,4);
-      bctx.fillRect(Math.round(x+3),Math.round(y+1),2,3);
+function groundTile(cell,x,y,T){
+  bctx.drawImage(E2.ground,cell[0]*64,cell[1]*64,64,64,Math.round(x),Math.round(y),Math.ceil(T)+1,Math.ceil(T)+1);
+}
+function tileField(cells,y0,h,par){
+  const T=64*K_BASE;
+  const off=(((G.camX*par)%T)+T)%T;
+  const cols=Math.ceil(Vw/T)+3, rows=Math.ceil(h/T)+1;
+  for(let r=0;r<rows;r++){
+    const y=y0+r*T;
+    for(let c=-1;c<cols;c++){
+      const s2=rnd(c*7.13+r*3.71+par*17);
+      groundTile(cells[Math.floor(s2*cells.length)%cells.length],c*T-off,y,T);
     }
   }
+}
+function drawGround(){
+  const gy=groundY();
+  const T=64*K_BASE;
+  bctx.fillStyle=P.grassDark; bctx.fillRect(0,gy,Vw,Vh-gy+2);
+  const haveTiles=!!(E2.ground&&E2.ground.complete&&E2.ground.naturalWidth);
+  if(haveTiles){
+    bctx.imageSmoothingEnabled=false;
+    tileField(GRASS_CELLS,gy-2,Vh-gy+4,1);
+  }
+  /* depth: darker toward the horizon, warmer near the camera */
+  const dg=bctx.createLinearGradient(0,gy,0,Vh);
+  dg.addColorStop(0,'rgba(26,36,22,.55)'); dg.addColorStop(.30,'rgba(30,42,26,.16)');
+  dg.addColorStop(1,'rgba(120,110,70,.10)');
+  bctx.fillStyle=dg; bctx.fillRect(0,gy,Vw,Vh-gy+2);
+  /* packed-earth arena floor */
+  const top=gy+laneOff(0)-0.45*88*K_BASE;
+  const bot=Math.min(Vh,gy+laneOff(2)+0.58*88*K_BASE);
+  const h=Math.max(T,bot-top);
+  if(haveTiles) tileField(SAND_CELLS,top,h,1);
+  const tg=bctx.createLinearGradient(0,top,0,top+h);
+  tg.addColorStop(0,'rgba(64,50,32,.66)'); tg.addColorStop(.22,'rgba(92,72,46,.44)');
+  tg.addColorStop(.75,'rgba(84,66,42,.50)'); tg.addColorStop(1,'rgba(58,46,30,.68)');
+  bctx.fillStyle=tg; bctx.fillRect(0,top,Vw,h);
+  /* worn edge: grass creeping back over the earth */
+  const eg=bctx.createLinearGradient(0,top,0,top+14);
+  eg.addColorStop(0,'rgba(46,60,34,.55)'); eg.addColorStop(1,'rgba(46,60,34,0)');
+  bctx.fillStyle=eg; bctx.fillRect(0,top,Vw,14);
+  const eb=bctx.createLinearGradient(0,top+h-16,0,top+h);
+  eb.addColorStop(0,'rgba(40,52,30,0)'); eb.addColorStop(1,'rgba(40,52,30,.45)');
+  bctx.fillStyle=eb; bctx.fillRect(0,top+h-16,Vw,16);
   /* scorch marks where fighters fell */
   for(const d of G.decals){
     const dx=Math.round(d.x-G.camX);
@@ -1138,15 +1135,15 @@ function drawGround(){
   const fg=groundY()+laneOff(2)+0.34*88*K_BASE;
   if(fg<Vh){
     const g2=bctx.createLinearGradient(0,fg,0,Vh);
-    g2.addColorStop(0,'rgba(60,74,44,0)'); g2.addColorStop(.45,'rgba(52,66,38,.55)'); g2.addColorStop(1,'rgba(34,44,26,.85)');
+    g2.addColorStop(0,'rgba(60,74,44,0)'); g2.addColorStop(.45,'rgba(46,60,34,.50)'); g2.addColorStop(1,'rgba(30,40,24,.82)');
     bctx.fillStyle=g2; bctx.fillRect(0,fg,Vw,Vh-fg);
     for(let i=0;i<Math.ceil(Vw/13)+2;i++){
-      const s=rnd(i*9.1);
+      const s2=rnd(i*9.1);
       const x=i*13-((G.camX*1.12)%13);
-      const y=fg+6+s*(Vh-fg-6);
-      bctx.fillStyle=s>.5?'rgba(58,74,42,.85)':'rgba(44,58,32,.9)';
-      bctx.fillRect(Math.round(x),Math.round(y),3,Math.round(5+s*7));
-      bctx.fillRect(Math.round(x+4),Math.round(y+2),2,Math.round(4+s*5));
+      const y=fg+6+s2*(Vh-fg-6);
+      bctx.fillStyle=s2>.5?'rgba(58,74,42,.85)':'rgba(44,58,32,.9)';
+      bctx.fillRect(Math.round(x),Math.round(y),3,Math.round(5+s2*7));
+      bctx.fillRect(Math.round(x+4),Math.round(y+2),2,Math.round(4+s2*5));
     }
   }
   /* arena banner poles */
@@ -1167,14 +1164,30 @@ function bannerPole(worldX,gy,col){
   bctx.fillRect(Math.round(x+14),Math.round(gy-112+wave),4,4);
   bctx.fillRect(Math.round(x+22),Math.round(gy-108+wave),4,4);
 }
+function drawDeco(img,worldX,baseY,par,scale,flip){
+  if(!img||!img.complete||!img.naturalWidth) return;
+  const w=img.width*scale, h=img.height*scale;
+  const sx=(worldX-G.camX*par);
+  if(sx<-w||sx>Vw+w) return;
+  bctx.save(); bctx.imageSmoothingEnabled=false;
+  bctx.translate(Math.round(sx),Math.round(baseY));
+  if(flip) bctx.scale(-1,1);
+  bctx.drawImage(img,-w/2,-h,w,h);
+  bctx.restore();
+}
 function drawBackProps(){
   const gy=groundY();
-  for(let i=0;i<12;i++){
-    const s=rnd(i*13.7);
-    const wx=i*150+40+s*90;
-    const par=.55;
-    if(s>.5) prop('bush'+(1+(i%4)),wx,gy+laneOff(0)-4,par,.55,(i%2)===0);
-    else prop('rock'+(1+(i%4)),wx+40,gy+laneOff(0)-2,par,.7,(i%3)===0);
+  const have=E2.deco.length>0;
+  if(!have) return;
+  /* deco index: 0-2 mushrooms, 3-5 rocks, 6-9 bushes, 10-12 plants, 13-14 bones */
+  const PICK=[3,6,7,4,10,8,5,9,11];
+  for(let i=0;i<26;i++){
+    const s2=rnd(i*13.7), s3=rnd(i*4.9);
+    const wx=i*96+30+s2*70;
+    const par=.62;
+    const img=E2.deco[PICK[i%PICK.length]];
+    const sc=(0.34+s3*0.22)*K_BASE;
+    drawDeco(img,wx,gy+laneOff(0)-2+s3*3,par,sc,(i%3)===0);
   }
 }
 
