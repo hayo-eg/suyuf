@@ -223,9 +223,9 @@
   <button class="btn small" id="shopBack">رجوع للخريطة</button>
 </div>
 
-<div id="end" class="screen hidden">
-  <div id="endTitle" style="font-size:clamp(38px,11vw,66px);font-weight:900;margin-bottom:10px">النصر!</div>
-  <div id="endStats" style="font-size:clamp(15px,4vw,20px);color:#cbb78f;line-height:1.9;margin-bottom:26px"></div>
+<div id="end" class="screen hidden" style="padding:22px 18px;box-sizing:border-box;overflow:auto">
+  <div id="endTitle" style="font-size:clamp(34px,9.5vw,58px);font-weight:900;margin-bottom:8px">النصر!</div>
+  <div id="endStats" style="font-size:clamp(14px,3.8vw,19px);color:#cbb78f;line-height:1.75;margin-bottom:30px"></div>
   <button class="btn gold" id="endBtn">المعركة التالية ⚔</button>
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
@@ -747,11 +747,11 @@ function updateUnit(u,dt){
 /* ---------- campaign: stages, save, progression ---------- */
 const SAVE_KEY='suyuf.save.v1';
 const STAGES=[
-  {name:'الوادي',   kinds:['pawnKnife','pawnKnife','pawnAxe'], n:3, wild:false, gold:45, xp:30},
-  {name:'الغابة',   kinds:['pawnKnife','pawnAxe','pawnAxe'],   n:4, wild:true,  gold:60, xp:42},
-  {name:'الكهوف',   kinds:['pawnKnife','pawnAxe','warrior'],   n:5, wild:true,  gold:85, xp:58},
-  {name:'السور',    kinds:['warrior','lancer','pawnAxe'],      n:5, wild:false, gold:110, xp:74},
-  {name:'القلعة',   kinds:['warrior','lancer','warrior2'],     n:6, wild:false, gold:150, xp:96, boss:true}
+  {name:'الوادي',   kinds:['pawnKnife','pawnKnife','pawnAxe'], n:3, wild:false, gold:70, xp:34},
+  {name:'الغابة',   kinds:['pawnKnife','pawnAxe','pawnAxe'],   n:4, wild:true,  gold:90, xp:48},
+  {name:'الكهوف',   kinds:['pawnKnife','pawnAxe','warrior'],   n:5, wild:true,  gold:120, xp:64},
+  {name:'السور',    kinds:['warrior','lancer','pawnAxe'],      n:5, wild:false, gold:150, xp:82},
+  {name:'القلعة',   kinds:['warrior','lancer','warrior2'],     n:6, wild:false, gold:200, xp:110, boss:true}
 ];
 const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0,
   unlocked:['warrior','pawnKnife']};
@@ -764,8 +764,8 @@ function xpNeed(){ return 55+45*(SAVE.lvl-1); }
 function champDmgMul(){ return 1+0.12*SAVE.dmg+0.06*(SAVE.lvl-1); }
 function champHpMul(){ return 1+0.12*SAVE.hp+0.06*(SAVE.lvl-1); }
 const COST={
-  dmg:()=>55+45*SAVE.dmg, hp:()=>50+40*SAVE.hp, stam:()=>45+35*SAVE.stam,
-  army:()=>60+45*(SAVE.army-3)
+  dmg:()=>40+40*SAVE.dmg, hp:()=>35+35*SAVE.hp, stam:()=>30+30*SAVE.stam,
+  army:()=>45+40*(SAVE.army-3)
 };
 function showScreen(id){
   for(const sid of ['title','map','shop','create','end']){
@@ -812,7 +812,7 @@ function openShop(){
     const row=document.createElement('div'); row.className='maprow';
     row.innerHTML='<div class="nm">'+r.label+'<div class="st">مستوى '+toArabic(r.val)+'</div></div>';
     const b=document.createElement('button'); b.className='go';
-    b.textContent=toArabic(cost)+' ⚡'; b.disabled=SAVE.gold<cost||(r.k==='army'&&SAVE.army>=8);
+    b.textContent=toArabic(cost)+' 🪙'; b.disabled=SAVE.gold<cost||(r.k==='army'&&SAVE.army>=8);
     b.onclick=()=>{
       const c=COST[r.k](); if(SAVE.gold<c) return;
       SAVE.gold-=c;
@@ -821,14 +821,14 @@ function openShop(){
     };
     row.appendChild(b); host.appendChild(row);
   }
-  const unlock=[['lancer','حامل الرمح',90],['pawnAxe','مقاتل بالفأس',70],['warrior2','فارس بالصولجان',120]];
+  const unlock=[['pawnAxe','مقاتل بالفأس',55],['lancer','حامل الرمح',85],['warrior2','فارس بالصولجان',110]];
   for(const u of unlock){
     const k=u[0], label=u[1], cost=u[2];
     const have=SAVE.unlocked.indexOf(k)>=0;
     const row=document.createElement('div'); row.className='maprow';
     row.innerHTML='<div class="nm">'+label+'<div class="st">'+(have?'مفتوح':'وحدة جديدة')+'</div></div>';
     const b=document.createElement('button'); b.className='go';
-    b.textContent=have?'مفتوح':toArabic(cost)+' ⚡';
+    b.textContent=have?'مفتوح':toArabic(cost)+' 🪙';
     b.disabled=have||SAVE.gold<cost;
     b.onclick=()=>{ if(SAVE.gold<cost) return; SAVE.gold-=cost; SAVE.unlocked.push(k); persist(); openShop(); };
     row.appendChild(b); host.appendChild(row);
