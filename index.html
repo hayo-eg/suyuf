@@ -158,7 +158,7 @@
   .empire .bar{height:9px;border:1px solid #5a4a32;border-radius:5px;background:#1c1712;overflow:hidden}
   .empire .bar i{display:block;height:100%;background:linear-gradient(90deg,#8e2028,#c9a44a)}
   .empire .cap{font-size:12px;color:#a89e8c;text-align:center;margin-top:5px}
-  .armyrow{display:flex;gap:5px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+  .armyrow{display:flex;margin-top:7px;gap:5px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
   .pip{width:16px;height:16px;border-radius:3px;background:#8e2028;border:1px solid #c9a44a}
   .pip.off{background:#2a2420;border-color:#4a4034}
   /* ---- top-down campaign map ---- */
@@ -170,7 +170,8 @@
       repeating-linear-gradient(118deg,rgba(0,0,0,.045) 0 3px,rgba(255,255,255,.028) 3px 6px),
       radial-gradient(120% 90% at 30% 20%,#7d9257,#55693f 45%,#38462b 100%);
     box-shadow:inset 0 0 44px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.4);touch-action:manipulation}
-  #mapWrap svg{position:absolute;inset:0;width:100%;height:100%}
+  #mapWrap canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+  #mapWrap{border-radius:4px;border:3px solid #6b5a3e;outline:2px solid #241a10;outline-offset:2px}
   .mnode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
     align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .mnode .dot{width:clamp(30px,9vw,44px);height:clamp(30px,9vw,44px);border-radius:50%;
@@ -185,7 +186,8 @@
   .mnode.next .fl:after{border-left-color:#e05a3a}
   .mnode.fog .fl{background:#7d766a;opacity:.7}
   .mnode.fog .fl:after{border-left-color:#6b6257}
-  .mnode .nm{font-size:clamp(10px,2.9vw,13px);color:#f0e7d3;text-shadow:0 1px 2px #000;white-space:nowrap}
+  .mnode .nm{font-size:clamp(12px,3.4vw,15px);font-weight:900;color:#ffeec4;
+    text-shadow:0 1px 0 #000,0 0 5px #000,0 2px 3px rgba(0,0,0,.9);white-space:nowrap}
   #champMark{position:absolute;transform:translate(-50%,-50%);transition:left .35s ease,top .35s ease;
     font-size:clamp(17px,5.2vw,24px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));pointer-events:none}
   .region{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
@@ -296,7 +298,7 @@
     <button class="dbtn" data-d="3">٣×٣</button>
     <button class="dbtn" data-d="0">عادي</button>
   </div>
-  <div id="mapWrap"><svg id="mapSvg" viewBox="0 0 400 300" preserveAspectRatio="none"></svg><div id="champMark">🛡️</div></div>
+  <div id="mapWrap"><canvas id="mapCv"></canvas><div id="champMark">🛡️</div></div>
   <div id="mapHint" class="lbl" style="margin:0 0 7px"></div>
   <button class="btn gold" id="mapGo">اهجم</button>
   <button class="btn gold" id="mapShop" style="margin-top:9px">التطوير</button>
@@ -310,7 +312,7 @@
   <button class="btn small" id="shopBack">رجوع للخريطة</button>
 </div>
 
-<div id="end" class="screen hidden" style="padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;justify-content:flex-start;gap:0">
+<div id="end" class="screen hidden" style="padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;justify-content:center;gap:0">
   <div id="endTitle" style="font-size:clamp(34px,9.5vw,58px);font-weight:900;margin-bottom:8px">النصر!</div>
   <div id="endStats" style="font-size:clamp(13px,3.6vw,18px);color:#cbb78f;line-height:1.7;margin-bottom:22px;max-width:min(440px,92vw)"></div>
   <button class="btn gold" id="endBtn">المعركة التالية ⚔</button>
@@ -844,6 +846,11 @@ function updateUnit(u,dt){
   if(u.z>0||u.vz>0){ u.vz-=GRAV*dt; u.z+=u.vz*dt; if(u.z<=0){ u.z=0; u.vz=0; onLand(u); } }
   if(u.z<=0) u.vx*=Math.pow(.02,dt);
   u.x=Math.max(24,Math.min(WORLD-24,u.x));
+  /* each side holds its own half: nobody walks into the other formation */
+  if(G.midX){
+    if(u.team==='red') u.x=Math.max(u.x,G.midX-30);
+    else u.x=Math.min(u.x,G.midX+30);
+  }
   if(u.state==='atk'){
     u.t+=dt;
     const tot=u.w.windup+u.w.strike+u.w.recover;
@@ -953,9 +960,71 @@ function openMap(){
 /* ---------- top-down campaign map ---------- */
 const MNODE=[[20,74],[34,58],[52,64],[70,42],[84,24]];
 let mapSel=1;
+/* the land itself: tiled Tiny Swords terrain, water, roads, deco, elevation */
+function paintMapLand(cvs,w,h){
+  const cx=cvs.getContext('2d');
+  const g=E2.ground;
+  cx.imageSmoothingEnabled=false;
+  cx.clearRect(0,0,w,h);
+  if(!(g&&g.complete&&g.naturalWidth)){ cx.fillStyle='#4d5f3c'; cx.fillRect(0,0,w,h); return; }
+  const T=Math.max(16,Math.round(w/14));
+  const cols=Math.ceil(w/T)+1, rows=Math.ceil(h/T)+1;
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    cx.drawImage(g,64,64,64,64,Math.round(c*T),Math.round(r*T),T+1,T+1);
+    const v=rnd(c*3.1+r*7.7)-.5;
+    cx.fillStyle=v>0?'rgba(255,246,214,'+(v*.10).toFixed(3)+')':'rgba(20,28,16,'+(-v*.12).toFixed(3)+')';
+    cx.fillRect(Math.round(c*T),Math.round(r*T),T+1,T+1);
+  }
+  /* elevation: darker toward the edges, lighter in the middle of the land */
+  const vg=cx.createRadialGradient(w*.45,h*.42,Math.min(w,h)*.15,w*.5,h*.5,Math.max(w,h)*.72);
+  vg.addColorStop(0,'rgba(255,244,200,.10)'); vg.addColorStop(.55,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(12,18,10,.55)');
+  cx.fillStyle=vg; cx.fillRect(0,0,w,h);
+  /* river across the lower third */
+  const water=E2.water;
+  if(water&&water.complete&&water.naturalWidth){
+    const wy=y=>h*.80+Math.sin(y*.012)*h*.045;
+    for(let x=0;x<w+T;x+=T){
+      const y=wy(x);
+      cx.drawImage(water,0,0,64,64,Math.round(x),Math.round(y),T+1,Math.round(T*.85)+1);
+    }
+    cx.fillStyle='rgba(74,107,116,.35)';
+    cx.fillRect(0,Math.round(wy(0)+T*.5),w,Math.round(T*.45));
+  }
+  /* road: dirt tiles along the node path */
+  const roadPts=MNODE.map(([x,y])=>[x/100*w,y/100*h]);
+  for(let i=0;i<roadPts.length-1;i++){
+    const [x0,y0]=roadPts[i], [x1,y1]=roadPts[i+1];
+    const steps=Math.ceil(Math.hypot(x1-x0,y1-y0)/(T*.55));
+    for(let k=0;k<=steps;k++){
+      const t=k/steps, x=x0+(x1-x0)*t, y=y0+(y1-y0)*t;
+      cx.drawImage(g,384,64,64,64,Math.round(x-T*.3),Math.round(y-T*.3),Math.round(T*.6)+1,Math.round(T*.6)+1);
+      cx.fillStyle='rgba(96,74,44,.30)';
+      cx.fillRect(Math.round(x-T*.3),Math.round(y-T*.3),Math.round(T*.6),Math.round(T*.6));
+    }
+  }
+  /* deco: bushes, rocks, mushrooms scattered off the road */
+  const D=E2.deco;
+  if(D.length){
+    for(let i=0;i<30;i++){
+      const rx=rnd(i*5.3)*w, ry=rnd(i*9.1)*h;
+      let onRoad=false;
+      for(const [nx,ny] of roadPts) if(Math.hypot(rx-nx,ry-ny)<T*1.1) onRoad=true;
+      if(onRoad) continue;
+      const img=D[[3,6,7,4,8,5,9,1,2][i%9]];
+      if(!(img&&img.complete&&img.naturalWidth)) continue;
+      const sc=T*(0.45+rnd(i*2.7)*0.45);
+      cx.globalAlpha=.95;
+      cx.drawImage(img,Math.round(rx-sc/2),Math.round(ry-sc/2),Math.round(sc),Math.round(sc));
+      cx.globalAlpha=1;
+    }
+  }
+}
 function drawCampaignMap(){
   const wrap=document.getElementById('mapWrap');
-  const svg=document.getElementById('mapSvg');
+  const cvs=document.getElementById('mapCv');
+  const cw=Math.max(200,wrap.clientWidth||320), chh=Math.max(150,wrap.clientHeight||240);
+  if(cvs.width!==cw||cvs.height!==chh){ cvs.width=cw; cvs.height=chh; }
+  paintMapLand(cvs,cw,chh);
   const pts=MNODE.map(([x,y])=>[x*4,y*3]);
   let g='';
   /* river and hills for a sense of land */
@@ -971,7 +1040,7 @@ function drawCampaignMap(){
   let d='M '+pts.map(p=>p[0]+' '+p[1]).join(' L ');
   g+='<path d="'+d+'" fill="none" stroke="#2b2418" stroke-width="7" opacity=".55"/>';
   g+='<path d="'+d+'" fill="none" stroke="#c9b48a" stroke-width="3" stroke-dasharray="7 7" opacity=".65"/>';
-  svg.innerHTML=g;
+  void g;
   /* nodes */
   wrap.querySelectorAll('.mnode').forEach(e=>e.remove());
   STAGES.forEach((st,i)=>{
@@ -1093,6 +1162,7 @@ function startBattle(){
   const xs=G.units.map(u=>u.x);
   G.fitSpan=(Math.max(...xs)-Math.min(...xs))+130;
   setZoom();
+  G.midX=WORLD/2;
   G.camX=Math.max(0,champ.x-Vw*.42);
   document.getElementById('waveLbl').textContent=st.name+' '+toArabic(G.stage||1);
   document.getElementById('hud').classList.remove('hidden');
