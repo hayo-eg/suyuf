@@ -766,10 +766,13 @@ function aiThink(u,dt){
   const foe=nearestEnemy(u);
   if(!foe){ u.vx*=.85; return; }
   const dx=foe.x-u.x, adx=Math.abs(dx);
-  if(u.lane!==foe.lane&&Math.random()<dt*2.2) u.lane=foe.lane;
+  /* units keep their own lane most of the time and hold a personal standoff slot,
+     so a squad forms a line instead of piling onto one spot */
+  if(u.lane!==foe.lane&&Math.random()<dt*1.1*(u.laneStick||.55)) u.lane=foe.lane;
   u.facing=dx>=0?1:-1;
   const reach=u.w.reach;
-  if(adx>reach*0.86){
+  const want=reach*0.86+(u.slot||0)*20;
+  if(adx>want){
     u.vx=u.facing*58;
     if(u.z<=0&&Math.random()<dt*1.2) u.vz=210;
   }else{
@@ -966,7 +969,7 @@ function startBattle(){
   setZoom();
   const st=STAGES[(G.stage||1)-1]||STAGES[0];
   const n=Math.max(2,SAVE.army), mid=WORLD/2;
-  const champ=makeUnit('blue',1,mid-150,'warrior','sword',true);
+  const champ=makeUnit('blue',1,mid-150,'warrior','sword',true); champ.slot=-1;
   champ.hp=champ.maxHp=Math.round(champ.maxHp*1.4*champHpMul());
   champ.dmgMul=champDmgMul();
   G.units.push(champ); G.champion=champ;
@@ -974,7 +977,7 @@ function startBattle(){
   for(let i=1;i<n;i++){
     const kind=mine[i%mine.length];
     const u=makeUnit('blue',i%3,mid-150-(i*46+Math.random()*10),kind,KINDS[kind].weapons[0],false);
-    u.dmgMul=1+0.12*SAVE.dmg;
+    u.dmgMul=1+0.12*SAVE.dmg; u.slot=i-1; u.laneStick=.35+Math.random()*.5;
     G.units.push(u);
   }
   const en=st.n, emul=1+(G.stage-1)*0.10;
@@ -982,7 +985,7 @@ function startBattle(){
     const mon=st.mons[i%st.mons.length];
     const u=makeMonster('red',(i*2)%3,mid+100+i*46+Math.random()*10,mon);
     u.hp=u.maxHp=Math.round(u.maxHp*emul*(st.boss&&i===0?1.4:1));
-    u.dmgMul=emul;
+    u.dmgMul=emul; u.slot=i; u.laneStick=.35+Math.random()*.5;
     G.units.push(u);
   }
   /* frame the whole battle */
