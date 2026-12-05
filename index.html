@@ -329,8 +329,8 @@ const E2={par:{},deco:[]};
   ['ground','elevation','water','bridge','tree'].forEach(k=>{ if(src[k]) E2[k]=mk(src[k]); });
   E2.deco=(src.deco||[]).map(mk);
 })();
-const GRASS_CELLS=[[1,1],[2,1],[1,2],[2,2]];
-const SAND_CELLS=[[6,1],[7,1],[6,2],[7,2]];
+const GRASS_CELLS=[[1,1]];
+const SAND_CELLS=[[6,1]];
 function sceneKey(){ return ((G&&G.stage)||1)>=4?'dungeon_gate':'castle_town'; }
 
 /* ---------- look / factions ---------- */
@@ -1091,6 +1091,10 @@ function tileField(cells,y0,h,par){
     for(let c=-1;c<cols;c++){
       const s2=rnd(c*7.13+r*3.71+par*17);
       groundTile(cells[Math.floor(s2*cells.length)%cells.length],c*T-off,y,T);
+      /* per-tile light variation so one seamless tile does not read as a grid */
+      const v=(rnd(c*3.7+r*11.3)-.5);
+      bctx.fillStyle=v>0?'rgba(255,246,214,'+(v*.10).toFixed(3)+')':'rgba(24,32,18,'+(-v*.10).toFixed(3)+')';
+      bctx.fillRect(Math.round(c*T-off),Math.round(y),Math.ceil(T)+1,Math.ceil(T)+1);
     }
   }
 }
@@ -1105,7 +1109,7 @@ function drawGround(){
   }
   /* depth: darker toward the horizon, warmer near the camera */
   const dg=bctx.createLinearGradient(0,gy,0,Vh);
-  dg.addColorStop(0,'rgba(26,36,22,.40)'); dg.addColorStop(.28,'rgba(30,42,26,.10)');
+  dg.addColorStop(0,'rgba(26,36,22,.32)'); dg.addColorStop(.28,'rgba(30,42,26,.06)');
   dg.addColorStop(1,'rgba(120,110,70,.10)');
   bctx.fillStyle=dg; bctx.fillRect(0,gy,Vw,Vh-gy+2);
   /* trodden ground where the fighting happens: soft earth tint, no hard band */
