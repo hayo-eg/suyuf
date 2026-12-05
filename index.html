@@ -1105,25 +1105,25 @@ function drawGround(){
   }
   /* depth: darker toward the horizon, warmer near the camera */
   const dg=bctx.createLinearGradient(0,gy,0,Vh);
-  dg.addColorStop(0,'rgba(26,36,22,.55)'); dg.addColorStop(.30,'rgba(30,42,26,.16)');
+  dg.addColorStop(0,'rgba(26,36,22,.40)'); dg.addColorStop(.28,'rgba(30,42,26,.10)');
   dg.addColorStop(1,'rgba(120,110,70,.10)');
   bctx.fillStyle=dg; bctx.fillRect(0,gy,Vw,Vh-gy+2);
-  /* packed-earth arena floor */
-  const top=gy+laneOff(0)-0.45*88*K_BASE;
-  const bot=Math.min(Vh,gy+laneOff(2)+0.58*88*K_BASE);
+  /* trodden ground where the fighting happens: soft earth tint, no hard band */
+  const top=gy+laneOff(0)-0.50*88*K_BASE;
+  const bot=Math.min(Vh,gy+laneOff(2)+0.60*88*K_BASE);
   const h=Math.max(T,bot-top);
-  if(haveTiles) tileField(SAND_CELLS,top,h,1);
   const tg=bctx.createLinearGradient(0,top,0,top+h);
-  tg.addColorStop(0,'rgba(64,50,32,.66)'); tg.addColorStop(.22,'rgba(92,72,46,.44)');
-  tg.addColorStop(.75,'rgba(84,66,42,.50)'); tg.addColorStop(1,'rgba(58,46,30,.68)');
+  tg.addColorStop(0,'rgba(96,78,50,0)'); tg.addColorStop(.30,'rgba(96,78,50,.22)');
+  tg.addColorStop(.72,'rgba(88,70,44,.26)'); tg.addColorStop(1,'rgba(96,78,50,0)');
   bctx.fillStyle=tg; bctx.fillRect(0,top,Vw,h);
-  /* worn edge: grass creeping back over the earth */
-  const eg=bctx.createLinearGradient(0,top,0,top+14);
-  eg.addColorStop(0,'rgba(46,60,34,.55)'); eg.addColorStop(1,'rgba(46,60,34,0)');
-  bctx.fillStyle=eg; bctx.fillRect(0,top,Vw,14);
-  const eb=bctx.createLinearGradient(0,top+h-16,0,top+h);
-  eb.addColorStop(0,'rgba(40,52,30,0)'); eb.addColorStop(1,'rgba(40,52,30,.45)');
-  bctx.fillStyle=eb; bctx.fillRect(0,top+h-16,Vw,16);
+  /* scuffs and stones on the trodden strip */
+  for(let i=0;i<Math.ceil(Vw/22)+2;i++){
+    const s2=rnd(i*5.3), s3=rnd(i*9.7);
+    const x=i*22-((G.camX*1)%22)+s2*10;
+    const y=top+12+s3*(h-24);
+    bctx.fillStyle='rgba(70,56,36,.30)';
+    bctx.fillRect(Math.round(x),Math.round(y),Math.round(4+s2*6),2);
+  }
   /* scorch marks where fighters fell */
   for(const d of G.decals){
     const dx=Math.round(d.x-G.camX);
@@ -1135,7 +1135,7 @@ function drawGround(){
   const fg=groundY()+laneOff(2)+0.34*88*K_BASE;
   if(fg<Vh){
     const g2=bctx.createLinearGradient(0,fg,0,Vh);
-    g2.addColorStop(0,'rgba(60,74,44,0)'); g2.addColorStop(.45,'rgba(46,60,34,.50)'); g2.addColorStop(1,'rgba(30,40,24,.82)');
+    g2.addColorStop(0,'rgba(60,74,44,0)'); g2.addColorStop(.45,'rgba(46,60,34,.34)'); g2.addColorStop(1,'rgba(30,40,24,.66)');
     bctx.fillStyle=g2; bctx.fillRect(0,fg,Vw,Vh-fg);
     for(let i=0;i<Math.ceil(Vw/13)+2;i++){
       const s2=rnd(i*9.1);
