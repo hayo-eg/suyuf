@@ -19,6 +19,14 @@ PROMOTE/UNDERLINGS AND THE SELF-MOVING WORLD ARE NEXT STAGE - do not attempt in 
 - Map art from the packs: tree sprites cut by alpha bounds, mountain ridge from the Nanasha mountain layer, castle at the top right, bending river with earth banks and a bridge at the road crossing, curved roads, gold-ringed node discs with star/arrow/dot state glyphs and name plates.
 - env-assets.js now also carries window.ENV3 (6 trees, castle, ridge, bridge).
 
+## v64 map state
+- Trees cut from Tree.png (6 sprites), clustered on both flanks plus a woodland line along the top edge.
+- Castle on its own hill with contact shadow, biggest object on the map.
+- Ridge strip removed; forest closes the land.
+- Locked territories: grey ring + dot + dim plate.
+- Houses (x2) and a tower beside the road in the middle.
+- Next map pass if asked: castle hill is a flat blob, castle overlaps the القلعة node, top tree line reads like a hedge, houses slightly large.
+
 ## Still to do (parent order)
 1. Guard: real block with stamina cost and a visible guard state (currently the button sets a state briefly).
 2. Play the loop end to end at least 3 times, one full run at 1v1 so a first-timer can clear stage 1. Tune gold/HP so stage 1 is winnable and shop prices mean something.
