@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1210">
 <title>سيوف — معركة الرايات</title>
+<meta name="theme-color" content="#12100e">
+<meta name="description" content="سيوف — لعبة معارك medieval بالمصري: جيش، وحوش، تطوير">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سيوف">
 <style>
   :root{
     --crimson:#8e2028; --crimson-d:#5a1116; --crimson-l:#b3332f;
@@ -118,6 +126,11 @@
   .cbtns{display:flex;gap:10px;padding:11px}
   .cbtns .btn{flex:1}
   .prow{display:flex;justify-content:center;padding:8px 0 2px}
+  html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  body{position:fixed;inset:0;overflow:hidden}
+  #hud{top:calc(6px + env(safe-area-inset-top))}
+  #controls{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
   .maplist{width:min(460px,94vw);display:flex;flex-direction:column;gap:9px;margin:6px 0 14px}
   .maprow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #4a4034;
     background:rgba(24,16,12,.72);border-radius:9px;font-size:15px;color:#e8e2d4}
@@ -1144,7 +1157,8 @@ function drawUnit(u){
   bctx.globalAlpha=1;
   drawSprite(u,sx,gy,animFor(u),u.flash>0?u.flash*.45:null);
   if(u.dead) return;
-  const top=gy-u.z-d*0.90+spriteTop(spriteKey(u,animFor(u)))*d-7;
+  const top=u.mon?(gy-u.z-(u.hover||0)-d-12)
+                 :(gy-u.z-d*0.90+spriteTop(spriteKey(u,animFor(u)))*d-7);
   const bw=Math.max(16,d*.17), bx=sx-bw/2;
   if(u.isChamp){
     bctx.fillStyle='rgba(20,12,8,.85)'; bctx.fillRect(bx-1,top-1,bw+2,6);
@@ -1432,6 +1446,9 @@ function boot(){
   wireControls();
   requestAnimationFrame(frame);
   /* style-test deep links: ?mode=create|fight */
+  if('serviceWorker' in navigator){
+    try{ navigator.serviceWorker.register('sw.js'); }catch(e){}
+  }
   const m=new URLSearchParams(location.search).get('mode');
   if(m==='create'){ G.mode='create'; document.getElementById('title').classList.add('hidden');
     document.getElementById('create').classList.remove('hidden'); buildCreator(); }
