@@ -1296,7 +1296,7 @@ function endBattle(win){
     SAVE.gold+=gold; SAVE.xp+=st.xp;
     let ups=0;
     while(SAVE.xp>=xpNeed()){ SAVE.xp-=xpNeed(); SAVE.lvl++; ups++; }
-    if((G.stage||1)>=SAVE.stage) SAVE.stage=Math.min(STAGES.length,(G.stage||1)+1);
+    if((G.stage||1)===SAVE.stage) SAVE.stage=Math.min(STAGES.length,SAVE.stage+1);
     persist();
     t.textContent='النصر!'; t.style.color='#e9c96b';
     s.innerHTML='خلصت '+st.name+'<br>+'+toArabic(gold)+' ذهب · +'+toArabic(st.xp)+' خبرة'+
