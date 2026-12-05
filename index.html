@@ -230,7 +230,7 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js"></script>
+<script src="assets.js?v=54"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -277,10 +277,11 @@ window.addEventListener('orientationchange',()=>setTimeout(resize,180));
 
 /* ---------- assets ---------- */
 const TS_IMG={}, ENV_IMG={};
-for(const k in TS_ASSETS){ const im=new Image(); im.src=TS_ASSETS[k]; im.decoding='async'; TS_IMG[k]=im; }
-for(const k in TS_EXTRA){ const im=new Image(); im.src=TS_EXTRA[k]; im.decoding='async'; TS_IMG[k]=im; }
-for(const k in ENV){ const im=new Image(); im.src=ENV[k]; im.decoding='async'; ENV_IMG[k]=im; }
-for(const k in MON_ASSETS){ const im=new Image(); im.src=MON_ASSETS[k]; im.decoding='async'; TS_IMG[k]=im; }
+function loadSheets(src,into){ if(typeof src==='undefined'||!src) return; for(const k in src){ const im=new Image(); im.src=src[k]; im.decoding='async'; into[k]=im; } }
+loadSheets(typeof TS_ASSETS!=='undefined'?TS_ASSETS:null,TS_IMG);
+loadSheets(typeof TS_EXTRA!=='undefined'?TS_EXTRA:null,TS_IMG);
+loadSheets(typeof MON_ASSETS!=='undefined'?MON_ASSETS:null,TS_IMG);
+loadSheets(typeof ENV!=='undefined'?ENV:null,ENV_IMG);
 
 /* ---------- look / factions ---------- */
 const SKINS=['#f2d0b0','#e6b98a','#d5a273','#bb7f54','#96603a','#6b4227'];
