@@ -346,7 +346,28 @@ function animFor(u){
   if(Math.abs(u.vx)>6||Math.abs(u.vz)>10) return 'run';
   return 'idle';
 }
-const TOPCACHE={};
+const TOPCACHE={}, SKIN_CACHE=new Map();
+function hex2rgb(x){ const n=parseInt(x.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+function skinFrame(key,img,fi,fs,skin){
+  const ck=key+'|'+fi+'|'+skin;
+  let c=SKIN_CACHE.get(ck); if(c) return c;
+  c=document.createElement('canvas'); c.width=fs; c.height=fs;
+  const g=c.getContext('2d');
+  g.drawImage(img,fi*fs,0,fs,fs,0,0,fs,fs);
+  try{
+    const d=g.getImageData(0,0,fs,fs), px=d.data, t=hex2rgb(skin);
+    for(let i=0;i<px.length;i+=4){
+      if(px[i+3]<40) continue;
+      const r=px[i], gg=px[i+1], b=px[i+2];
+      if(r>130 && r>gg+16 && gg>=b){
+        const lum=Math.min(1.15,(r*0.3+gg*0.59+b*0.11)/190);
+        px[i]=Math.min(255,t[0]*lum); px[i+1]=Math.min(255,t[1]*lum); px[i+2]=Math.min(255,t[2]*lum);
+      }
+    }
+    g.putImageData(d,0,0);
+  }catch(e){}
+  SKIN_CACHE.set(ck,c); return c;
+}
 function spriteTop(key){
   if(TOPCACHE[key]!=null) return TOPCACHE[key];
   const img=TS_IMG[key]; let top=.30;
@@ -387,7 +408,9 @@ function drawSprite(u,sx,gy,anim,flash){
   else if(u.state==='stun'){ bctx.rotate(-0.09); }
   const oy=-d*0.90;
   if(flash!=null){ bctx.globalCompositeOperation='lighter'; bctx.globalAlpha=flash; }
-  bctx.drawImage(img,fi*fs,0,fs,fs,-d/2,oy,d,d);
+  let srcImg=img, srcX=fi*fs;
+  if(u.isChamp&&!u.dead){ srcImg=skinFrame(key,img,fi,fs,SKINS[LOOK.skin]); srcX=0; }
+  bctx.drawImage(srcImg,srcX,0,fs,fs,-d/2,oy,d,d);
   bctx.globalAlpha=1; bctx.globalCompositeOperation='source-over';
   if(u.isChamp && !u.dead) champOverlays(bctx,-d/2,oy,d/fs);
   bctx.restore();
@@ -397,7 +420,7 @@ function drawSprite(u,sx,gy,anim,flash){
 function drawChampExtras(d,fs,oy){
   const s=d/fs;                      /* sprite px -> world */
   const R=(x,y,w,h,col)=>{ bctx.fillStyle=col; bctx.fillRect(Math.round(x*s),Math.round(oy+y*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))); };
-  const skin=SKINS[LOOK.skin], hair=HAIRC[LOOK.hairColor];
+  const hair=HAIRC[LOOK.hairColor];
   /* face: soft skin wash over the face area */
   bctx.globalAlpha=.55; R(84,66,30,30,skin); bctx.globalAlpha=1;
   /* hair styles sit behind/above the helmet */
@@ -703,9 +726,11 @@ function drawGround(){
   sh.addColorStop(0,'rgba(40,52,34,.45)'); sh.addColorStop(1,'rgba(40,52,34,0)');
   bctx.fillStyle=sh; bctx.fillRect(0,gy,Vw,26);
   /* packed-earth arena floor */
-  const top=gy+laneOff(0)*0.62, h=Vh-top+2;
+  const top=gy+laneOff(0)-0.45*88*K_BASE;
+  const bot=gy+laneOff(2)+0.55*88*K_BASE;
+  const h=Math.min(Vh,bot)-top;
   bctx.fillStyle=P.earth; bctx.fillRect(0,top,Vw,h);
-  bctx.fillStyle=P.earthDark; bctx.fillRect(0,top+Math.round(h*.30),Vw,Math.round(h*.70));
+  bctx.fillStyle=P.earthDark; bctx.fillRect(0,top+Math.round(h*.45),Vw,Math.round(h*.55));
   bctx.fillStyle=P.earthLit; bctx.fillRect(0,top,Vw,3);
   /* earth texture: clusters, not noise */
   for(let i=0;i<Math.ceil(Vw/9)+2;i++){
@@ -793,7 +818,7 @@ function drawBackProps(){
 function drawUnit(u){
   const sx=u.x-G.camX, gy=groundY()+laneOff(u.lane);
   const d=192*u.k;
-  const sw=d*(u.dead?.19:.16), sh=Math.max(2,d*.034);
+  const sw=d*(u.dead?.17:.14), sh=Math.max(2,d*.030);
   bctx.globalAlpha=.22-Math.min(.14,u.z/420);
   bctx.fillStyle='#1b1a14';
   bctx.beginPath(); bctx.ellipse(sx,gy+1,sw,sh,0,0,6.283); bctx.fill();
@@ -913,8 +938,7 @@ function frame(now){
 /* ---------- champion overlays (shared by battle + preview) ---------- */
 function champOverlays(g,ox,oy,s){
   const R=(x,y,w,h,col)=>{ g.fillStyle=col; g.fillRect(Math.round(ox+x*s),Math.round(oy+y*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))); };
-  const skin=SKINS[LOOK.skin], hair=HAIRC[LOOK.hairColor];
-  g.globalAlpha=.50; R(84,66,30,30,skin); g.globalAlpha=1;
+  const hair=HAIRC[LOOK.hairColor];
   R(88,58,20,7,hair);                       /* hair at the nape */
   switch(LOOK.hair){
     case 0: R(94,44,9,7,hair); R(96,40,5,5,hair); break;                       /* short crest */
@@ -988,7 +1012,8 @@ function drawPreview(){
   g.fillStyle='rgba(0,0,0,.42)';
   g.beginPath(); g.ellipse(p.width/2,p.height-16,58,9,0,0,6.283); g.fill();
   g.imageSmoothingEnabled=false;
-  g.drawImage(img,fi*fs,0,fs,fs,ox,oy,fs*s,fs*s);
+  const sk=skinFrame(key,img,fi,fs,SKINS[LOOK.skin]);
+  g.drawImage(sk,0,0,fs,fs,ox,oy,fs*s,fs*s);
   champOverlays(g,ox,oy,s);
 }
 
