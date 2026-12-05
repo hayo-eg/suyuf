@@ -813,20 +813,20 @@ function updateUnit(u,dt){
 }
 
 /* ---------- monsters: Willosuna "Free Pixel Monsters" (32x32, 5 anims) ---------- */
-/* size = fraction of a soldier's height; bh = how much of its 32px cell the art fills */
+/* px = how many unit pixels one monster art pixel is (integer, keeps the pixel grid) */
 const MON={
-  rat:          {hp:40, dmg:7,  reach:40, size:.52, kb:40, bh:.375},
-  crab:         {hp:58, dmg:9,  reach:44, size:.60, kb:45, bh:.594},
-  frog:         {hp:50, dmg:8,  reach:52, size:.56, kb:50, bh:.438, jumpy:true},
-  mole:         {hp:56, dmg:9,  reach:40, size:.58, kb:45, bh:.531},
-  cactus:       {hp:70, dmg:8,  reach:44, size:.72, kb:40, bh:.812},
-  scorpion:     {hp:64, dmg:11, reach:50, size:.62, kb:50, bh:.5},
-  mimic:        {hp:78, dmg:12, reach:46, size:.66, kb:60, bh:.594},
-  fire_imp:     {hp:48, dmg:12, reach:56, size:.58, kb:55, bh:.594, flyer:true},
-  owl:          {hp:44, dmg:10, reach:54, size:.56, kb:50, bh:.5, flyer:true},
-  haunted_sword:{hp:52, dmg:13, reach:56, size:.60, kb:60, bh:.625, flyer:true},
-  sandworm:     {hp:96, dmg:13, reach:50, size:.86, kb:70, bh:.438},
-  cyclops:      {hp:230,dmg:18, reach:66, size:1.25,kb:120,bh:.688, boss:true}
+  rat:          {hp:40, dmg:7,  reach:40, size:.52, kb:40, bh:.375, px:2},
+  crab:         {hp:58, dmg:9,  reach:44, size:.60, kb:45, bh:.594, px:2},
+  frog:         {hp:50, dmg:8,  reach:52, size:.56, kb:50, bh:.438, jumpy:true, px:2},
+  mole:         {hp:56, dmg:9,  reach:40, size:.58, kb:45, bh:.531, px:2},
+  cactus:       {hp:70, dmg:8,  reach:44, size:.72, kb:40, bh:.812, px:3},
+  scorpion:     {hp:64, dmg:11, reach:50, size:.62, kb:50, bh:.5, px:3},
+  mimic:        {hp:78, dmg:12, reach:46, size:.66, kb:60, bh:.594, px:3},
+  fire_imp:     {hp:48, dmg:12, reach:56, size:.58, kb:55, bh:.594, flyer:true, px:2},
+  owl:          {hp:44, dmg:10, reach:54, size:.56, kb:50, bh:.5, flyer:true, px:2},
+  haunted_sword:{hp:52, dmg:13, reach:56, size:.60, kb:60, bh:.625, flyer:true, px:2},
+  sandworm:     {hp:96, dmg:13, reach:50, size:.86, kb:70, bh:.438, px:3},
+  cyclops:      {hp:230,dmg:18, reach:66, size:1.25,kb:120,bh:.688, boss:true, px:4}
 };
 const MON_ANIM={idle:'idle', run:'move', atk:'attack', guard:'idle'};
 function makeMonster(team,lane,x,mon){
@@ -837,7 +837,7 @@ function makeMonster(team,lane,x,mon){
     w:{dmg:d.dmg,reach:d.reach,windup:.20,strike:.09,recover:.34,kb:d.kb},
     hp:hp,maxHp:hp,st:100,maxSt:100,state:'idle',t:0,cd:Math.random()*.5,
     flash:0,dead:false,deadT:0,isChamp:false,
-    k:(88*d.size/(32*d.bh))*K_BASE*LANE_SCALE[lane],
+    k:(d.px||2)*K_BASE*LANE_SCALE[lane],   /* integer multiple: one monster pixel == one unit pixel */
     hover:(d.flyer?34:0), jumpy:!!d.jumpy, boss:!!d.boss};
 }
 
