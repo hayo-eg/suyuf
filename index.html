@@ -210,7 +210,7 @@ const P={
 const WORLD=1500;
 const LANE_FRAC=[0.10,0.19,0.28];
 const LANE_SCALE=[0.92,1.0,1.07];
-function laneOff(i){ return Vh*0.05 + i*0.92*88*K_BASE; }
+function laneOff(i){ return Vh*0.05 + i*1.02*88*K_BASE; }
 const GRAV=1900;
 
 function groundY(){ return Vh*0.46; }
@@ -580,8 +580,8 @@ function updateUnit(u,dt){
 let K_BASE=1;
 function setZoom(){
   const wide=W>H;
-  const targetH=wide?112:132;
-  const across=wide?7.0:3.4;
+  const targetH=wide?104:118;
+  const across=wide?7.6:3.2;
   const unitW=targetH*(78/88);
   Z=Math.max(.62,Math.min(2.4,W/(across*unitW)));
   K_BASE=targetH/(88*Z);
@@ -591,16 +591,16 @@ function startBattle(){
   G.units=[]; G.parts=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
   setZoom();
   const n=G.armySize, mid=WORLD/2;
-  const champ=makeUnit('blue',1,mid-110,'warrior','sword',true);
+  const champ=makeUnit('blue',1,mid-150,'warrior','sword',true);
   champ.hp=champ.maxHp=Math.round(champ.maxHp*1.4);
   G.units.push(champ); G.champion=champ;
   for(let i=1;i<n;i++){
     const kind=KIND_LIST[(i*3+G.battle)%KIND_LIST.length];
-    G.units.push(makeUnit('blue',i%3,mid-110-(i*72+Math.random()*16),kind,KINDS[kind].weapons[0],false));
+    G.units.push(makeUnit('blue',i%3,mid-150-(i*92+Math.random()*18),kind,KINDS[kind].weapons[0],false));
   }
   for(let i=0;i<n;i++){
     const kind=KIND_LIST[(i*2+G.battle+1)%KIND_LIST.length];
-    const u=makeUnit('red',(i*2)%3,mid+80+i*72+Math.random()*16,kind,KINDS[kind].weapons[0],false);
+    const u=makeUnit('red',(i*2)%3,mid+110+i*92+Math.random()*18,kind,KINDS[kind].weapons[0],false);
     u.hp=u.maxHp=Math.round(u.maxHp*(1+(G.battle-1)*.08));
     G.units.push(u);
   }
@@ -910,7 +910,7 @@ function frame(now){
     if(G.champion){
       const foe=G.mode==='fight'?nearestEnemy(G.champion):null;
       const mid=foe?G.champion.x+(foe.x-G.champion.x)*.18:G.champion.x;
-      const tgt=mid-Vw*.42;
+      const tgt=mid-Vw*.46;
       G.camX+=(tgt-G.camX)*Math.min(1,rdt*5.5);
       G.camX=Math.max(0,Math.min(WORLD-Vw,G.camX));
       if(WORLD<Vw) G.camX=(WORLD-Vw)/2;
