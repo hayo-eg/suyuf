@@ -1,12 +1,17 @@
-# Asset licences
+# Asset licences — Suyuf (سيوف)
 
-## Tiny Swords (unit sprites)
-- Author: Pixel Frog (pixelfrog-assets.itch.io)
-- Source: https://pixelfrog-assets.itch.io/tiny-swords
-- File used: "Tiny Swords (Free Pack).zip"
-- Terms as published on the pack page (read 2026-12-05): "Feel free to use this asset pack in both personal and commercial projects, modifying the assets as needed. Crediting is not required, but it helps and is always welcome. You may not redistribute, resell, or repackage the assets, even if the files are modified."
-- How we comply: sprites are used inside this game only, at runtime, and are not offered as a separate asset download. Credit is given on the title screen. The pack is not resold or repackaged.
-- The author also publishes an older build of the same pack as CC0 ("TS_old version_CC0 Licensed"); it has attack frames only, so the current pack was used for full idle/run/attack/guard animation.
+## Tiny Swords — Pixel Frog
+Source: https://pixelfrog-assets.itch.io/tiny-swords
+Licence terms read on 2026-12-05 from the pack's itch.io page:
+"Feel free to use this asset pack in both personal and commercial projects, modifying
+the assets as needed. Crediting is not required. You may not redistribute, resell, or
+repackage the assets, even if the files are modified."
+
+Used here: unit sprite sheets (Warrior, Warrior2, Lancer, Pawn with axe/knife, Monk),
+terrain tiles, bushes, rocks, clouds. They are embedded as base64 in `assets.js`
+so the game can run from a single static host. Credit is shown on the title screen.
+The pack's files are not redistributed as a standalone download.
 
 ## Everything else
-Arena, ground, sky, particles, HUD, sound and code are original to this project.
+Code, UI, particles, music and sound effects are original to this project and are
+synthesized at runtime in the browser.
