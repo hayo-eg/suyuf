@@ -259,9 +259,9 @@
   <button class="btn small" id="shopBack">رجوع للخريطة</button>
 </div>
 
-<div id="end" class="screen hidden" style="padding:22px 18px;box-sizing:border-box;overflow:auto">
+<div id="end" class="screen hidden" style="padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;justify-content:flex-start;gap:0">
   <div id="endTitle" style="font-size:clamp(34px,9.5vw,58px);font-weight:900;margin-bottom:8px">النصر!</div>
-  <div id="endStats" style="font-size:clamp(14px,3.8vw,19px);color:#cbb78f;line-height:1.75;margin-bottom:30px"></div>
+  <div id="endStats" style="font-size:clamp(13px,3.6vw,18px);color:#cbb78f;line-height:1.7;margin-bottom:22px;max-width:min(440px,92vw)"></div>
   <button class="btn gold" id="endBtn">المعركة التالية ⚔</button>
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
