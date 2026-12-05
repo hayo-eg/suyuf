@@ -8,7 +8,7 @@
 5. Play end to end at least 3 times, one full run with difficulty low enough for a first-timer to finish stage 1. Report with map screen + fight + celebration screenshots.
 PROMOTE/UNDERLINGS AND THE SELF-MOVING WORLD ARE NEXT STAGE - do not attempt in v59.
 
-## Done in v59-v62 (live)
+## Done in v59-v63 (live)
 - Parallax backdrop (Nanasha castle_town / dungeon_gate by stage) + tiled Tiny Swords grass ground, deco props, foreground bank. env-assets.js wired.
 - Monsters on an integer pixel grid (px per monster in MON: 2 small, 3 medium, 4 cyclops).
 - Camera fits the whole formation; squad holds lanes and standoff slots; enemies clamped to their own half.
@@ -16,6 +16,8 @@ PROMOTE/UNDERLINGS AND THE SELF-MOVING WORLD ARE NEXT STAGE - do not attempt in 
 - Top-down campaign map drawn on canvas from pack tiles: grass, water river, dirt road, deco, elevation shading, wooden frame. Flags + names on top.
 - Battle size setting 1v1 / 3v3 / normal, saved in SAVE.diff.
 - Celebration centred with clean stat rows.
+- Map art from the packs: tree sprites cut by alpha bounds, mountain ridge from the Nanasha mountain layer, castle at the top right, bending river with earth banks and a bridge at the road crossing, curved roads, gold-ringed node discs with star/arrow/dot state glyphs and name plates.
+- env-assets.js now also carries window.ENV3 (6 trees, castle, ridge, bridge).
 
 ## Still to do (parent order)
 1. Guard: real block with stamina cost and a visible guard state (currently the button sets a state briefly).
