@@ -118,6 +118,20 @@
   .cbtns{display:flex;gap:10px;padding:11px}
   .cbtns .btn{flex:1}
   .prow{display:flex;justify-content:center;padding:8px 0 2px}
+  .maplist{width:min(460px,94vw);display:flex;flex-direction:column;gap:9px;margin:6px 0 14px}
+  .maprow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #4a4034;
+    background:rgba(24,16,12,.72);border-radius:9px;font-size:15px;color:#e8e2d4}
+  .maprow.on{border-color:#c9a44a;box-shadow:0 0 0 1px rgba(201,164,74,.35) inset}
+  .maprow.done{opacity:.72}
+  .maprow .num{width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center;
+    border-radius:50%;background:#3a2a1c;border:1px solid #6a5637;font-weight:800;font-size:14px;color:#e9c96b}
+  .maprow .nm{flex:1;text-align:right}
+  .maprow .st{font-size:12px;color:#9c9484}
+  .maprow .go{background:#8e2028;border:1px solid #c9a44a;color:#fff;font:inherit;font-size:14px;
+    padding:7px 13px;border-radius:7px;font-weight:700}
+  .maprow .go[disabled]{background:#3a3430;border-color:#4a4034;color:#8a8276}
+  .maptop{display:flex;gap:14px;justify-content:center;margin:2px 0 12px;font-size:14px;color:#cbb78f}
+  .maptop b{color:#e9c96b}
 
   /* ---------- landscape phones: keep the field clear ---------- */
   @media (orientation:landscape) and (max-height:520px){
@@ -192,6 +206,21 @@
       <button class="btn small gold" id="createStart">ابدأ</button>
     </div>
   </div>
+</div>
+
+<div id="map" class="screen hidden">
+  <div class="bannerhead" style="margin-bottom:6px">خريطة الحملة</div>
+  <div id="mapTop" class="maptop"></div>
+  <div id="mapList" class="maplist"></div>
+  <button class="btn gold" id="mapShop">التطوير ⚒</button>
+  <button class="btn small" id="mapLook" style="margin-top:9px">شخصيتك ⚔</button>
+</div>
+
+<div id="shop" class="screen hidden">
+  <div class="bannerhead" style="margin-bottom:6px">التطوير</div>
+  <div id="shopGold" class="lbl" style="margin-bottom:10px"></div>
+  <div id="shopRows" class="maplist"></div>
+  <button class="btn small" id="shopBack">رجوع للخريطة</button>
 </div>
 
 <div id="end" class="screen hidden">
@@ -456,6 +485,39 @@ function lookFrame(key,img,fi,fs){
   }catch(e){}
   LOOK_CACHE.set(ck,c); return c;
 }
+const WILD_CACHE=new Map();
+function wildFrame(key,img,fi,fs){
+  const ck=key+'|'+fi; let c=WILD_CACHE.get(ck); if(c) return c;
+  c=document.createElement('canvas'); c.width=fs; c.height=fs;
+  const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+  g.drawImage(img,fi*fs,0,fs,fs,0,0,fs,fs);
+  try{
+    const d=g.getImageData(0,0,fs,fs), px=d.data;
+    for(let i=0;i<px.length;i+=4){
+      if(px[i+3]<41) continue;
+      px[i]  =Math.min(255,px[i]*0.52);
+      px[i+1]=Math.min(255,px[i+1]*0.70);
+      px[i+2]=Math.min(255,px[i+2]*0.55);
+    }
+    g.putImageData(d,0,0);
+    let x0=fs,x1=-1,y0=fs;
+    for(let y=0;y<fs;y++)for(let x=0;x<fs;x++){ if(px[(y*fs+x)*4+3]>41){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; } }
+    if(x1>x0){
+      const cx=Math.round((x0+x1)/2), w=(x1-x0);
+      const topAt=(x)=>{ for(let y=0;y<fs;y++) if(px[(y*fs+x)*4+3]>41) return y; return -1; };
+      g.fillStyle='#e6ddc4';
+      for(const side of [-1,1]){
+        const bx=cx+side*Math.round(w*0.22);
+        const ty=topAt(bx); if(ty<0) continue;
+        for(let k=0;k<4;k++) g.fillRect(bx+side*Math.floor(k/2), ty-1-k, 1, 1);
+      }
+      g.fillStyle='#ff5a3c';
+      const ty2=topAt(cx);
+      if(ty2>=0) g.fillRect(cx+Math.round(w*0.10), ty2+Math.round((fs*0.46-ty2)*0.42), 1, 1);
+    }
+  }catch(e){}
+  WILD_CACHE.set(ck,c); return c;
+}
 function spriteTop(key){
   if(TOPCACHE[key]!=null) return TOPCACHE[key];
   const img=TS_IMG[key]; let top=.30;
@@ -503,6 +565,7 @@ function drawSprite(u,sx,gy,anim,flash){
   if(flash!=null){ bctx.globalCompositeOperation='lighter'; bctx.globalAlpha=flash; }
   let srcImg=img, srcX=fi*fs;
   if(u.isChamp&&!u.dead){ srcImg=lookFrame(key,img,fi,fs); srcX=0; }
+  else if(u.wild&&!u.dead){ srcImg=wildFrame(key,img,fi,fs); srcX=0; }
   bctx.drawImage(srcImg,srcX,0,fs,fs,-d/2,oy,d,d);
   bctx.globalAlpha=1; bctx.globalCompositeOperation='source-over';
   bctx.restore();
@@ -613,7 +676,7 @@ function hitCheck(u){
   for(const o of G.units){
     if(o.dead||o.team===u.team) continue;
     const dx=(o.x-u.x)*u.facing, laneDiff=Math.abs(o.lane-u.lane);
-    if(dx>=-12&&dx<=reach&&laneDiff<=1) applyDamage(u,o,u.w.dmg*(laneDiff?0.6:1));
+    if(dx>=-12&&dx<=reach&&laneDiff<=1) applyDamage(u,o,u.w.dmg*(u.dmgMul||1)*(laneDiff?0.6:1));
   }
 }
 function tryAttack(u){
@@ -681,6 +744,103 @@ function updateUnit(u,dt){
   if(!u.isChamp&&G.mode==='fight') aiThink(u,dt);
 }
 
+/* ---------- campaign: stages, save, progression ---------- */
+const SAVE_KEY='suyuf.save.v1';
+const STAGES=[
+  {name:'الوادي',   kinds:['pawnKnife','pawnKnife','pawnAxe'], n:3, wild:false, gold:45, xp:30},
+  {name:'الغابة',   kinds:['pawnKnife','pawnAxe','pawnAxe'],   n:4, wild:true,  gold:60, xp:42},
+  {name:'الكهوف',   kinds:['pawnKnife','pawnAxe','warrior'],   n:5, wild:true,  gold:85, xp:58},
+  {name:'السور',    kinds:['warrior','lancer','pawnAxe'],      n:5, wild:false, gold:110, xp:74},
+  {name:'القلعة',   kinds:['warrior','lancer','warrior2'],     n:6, wild:false, gold:150, xp:96, boss:true}
+];
+const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0,
+  unlocked:['warrior','pawnKnife']};
+let SAVE=(function(){
+  try{ const raw=localStorage.getItem(SAVE_KEY); if(raw){ const o=JSON.parse(raw); return Object.assign({},DEF_SAVE,o); } }catch(e){}
+  return Object.assign({},DEF_SAVE);
+})();
+function persist(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){} }
+function xpNeed(){ return 55+45*(SAVE.lvl-1); }
+function champDmgMul(){ return 1+0.12*SAVE.dmg+0.06*(SAVE.lvl-1); }
+function champHpMul(){ return 1+0.12*SAVE.hp+0.06*(SAVE.lvl-1); }
+const COST={
+  dmg:()=>55+45*SAVE.dmg, hp:()=>50+40*SAVE.hp, stam:()=>45+35*SAVE.stam,
+  army:()=>60+45*(SAVE.army-3)
+};
+function showScreen(id){
+  for(const sid of ['title','map','shop','create','end']){
+    const el=document.getElementById(sid); if(el) el.classList.toggle('hidden', sid!==id);
+  }
+  const fighting=(id===null);
+  document.getElementById('hud').classList.toggle('hidden',!fighting);
+  document.getElementById('vitals').classList.toggle('hidden',!fighting);
+  document.getElementById('controls').classList.toggle('hidden',!fighting);
+}
+function openMap(){
+  G.mode='map';
+  document.getElementById('mapTop').innerHTML=
+    'المستوى <b>'+toArabic(SAVE.lvl)+'</b>'+
+    ' · الذهب <b>'+toArabic(SAVE.gold)+'</b>'+
+    ' · الجيش <b>'+toArabic(SAVE.army)+'</b>';
+  const host=document.getElementById('mapList'); host.innerHTML='';
+  STAGES.forEach((st,i)=>{
+    const n=i+1, unlocked=n<=SAVE.stage, done=n<SAVE.stage;
+    const row=document.createElement('div');
+    row.className='maprow'+(n===SAVE.stage?' on':'')+(done?' done':'');
+    row.innerHTML='<div class="num">'+toArabic(n)+'</div>'+
+      '<div class="nm">'+st.name+(st.wild?' 🐺':'')+
+      '<div class="st">'+(done?'خلصت':unlocked?'متاحة':'مقفولة')+' · '+toArabic(st.n)+' أعداء</div></div>';
+    const b=document.createElement('button'); b.className='go';
+    b.textContent=done?'أعد':'قاتل'; b.disabled=!unlocked;
+    b.onclick=()=>startStage(n);
+    row.appendChild(b); host.appendChild(row);
+  });
+  showScreen('map');
+}
+function openShop(){
+  G.mode='shop';
+  const rows=[
+    {k:'dmg',  label:'قوة الضربة', val:SAVE.dmg},
+    {k:'hp',   label:'صحة البطل',  val:SAVE.hp},
+    {k:'stam', label:'اللياقة',    val:SAVE.stam},
+    {k:'army', label:'حجم الجيش',  val:SAVE.army-3}
+  ];
+  document.getElementById('shopGold').innerHTML='الذهب <b style="color:#e9c96b">'+toArabic(SAVE.gold)+'</b>';
+  const host=document.getElementById('shopRows'); host.innerHTML='';
+  for(const r of rows){
+    const cost=COST[r.k]();
+    const row=document.createElement('div'); row.className='maprow';
+    row.innerHTML='<div class="nm">'+r.label+'<div class="st">مستوى '+toArabic(r.val)+'</div></div>';
+    const b=document.createElement('button'); b.className='go';
+    b.textContent=toArabic(cost)+' ⚡'; b.disabled=SAVE.gold<cost||(r.k==='army'&&SAVE.army>=8);
+    b.onclick=()=>{
+      const c=COST[r.k](); if(SAVE.gold<c) return;
+      SAVE.gold-=c;
+      if(r.k==='army') SAVE.army=Math.min(8,SAVE.army+1); else SAVE[r.k]++;
+      persist(); openShop();
+    };
+    row.appendChild(b); host.appendChild(row);
+  }
+  const unlock=[['lancer','حامل الرمح',90],['pawnAxe','مقاتل بالفأس',70],['warrior2','فارس بالصولجان',120]];
+  for(const u of unlock){
+    const k=u[0], label=u[1], cost=u[2];
+    const have=SAVE.unlocked.indexOf(k)>=0;
+    const row=document.createElement('div'); row.className='maprow';
+    row.innerHTML='<div class="nm">'+label+'<div class="st">'+(have?'مفتوح':'وحدة جديدة')+'</div></div>';
+    const b=document.createElement('button'); b.className='go';
+    b.textContent=have?'مفتوح':toArabic(cost)+' ⚡';
+    b.disabled=have||SAVE.gold<cost;
+    b.onclick=()=>{ if(SAVE.gold<cost) return; SAVE.gold-=cost; SAVE.unlocked.push(k); persist(); openShop(); };
+    row.appendChild(b); host.appendChild(row);
+  }
+  showScreen('shop');
+}
+function startStage(n){
+  G.stage=n; G.battle=n;
+  showScreen(null);
+  startBattle();
+}
+
 /* ---------- battle setup ---------- */
 let K_BASE=1;
 function setZoom(){
@@ -695,22 +855,30 @@ function setZoom(){
 function startBattle(){
   G.units=[]; G.parts=[]; G.fx=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
   setZoom();
-  const n=G.armySize, mid=WORLD/2;
+  const st=STAGES[(G.stage||1)-1]||STAGES[0];
+  const n=Math.max(2,SAVE.army), mid=WORLD/2;
   const champ=makeUnit('blue',1,mid-150,'warrior','sword',true);
-  champ.hp=champ.maxHp=Math.round(champ.maxHp*1.4);
+  champ.hp=champ.maxHp=Math.round(champ.maxHp*1.4*champHpMul());
+  champ.dmgMul=champDmgMul();
   G.units.push(champ); G.champion=champ;
+  const mine=(SAVE.unlocked.length?SAVE.unlocked:KIND_LIST);
   for(let i=1;i<n;i++){
-    const kind=KIND_LIST[(i*3+G.battle)%KIND_LIST.length];
-    G.units.push(makeUnit('blue',i%3,mid-150-(i*92+Math.random()*18),kind,KINDS[kind].weapons[0],false));
+    const kind=mine[i%mine.length];
+    const u=makeUnit('blue',i%3,mid-150-(i*92+Math.random()*18),kind,KINDS[kind].weapons[0],false);
+    u.dmgMul=1+0.12*SAVE.dmg;
+    G.units.push(u);
   }
-  for(let i=0;i<n;i++){
-    const kind=KIND_LIST[(i*2+G.battle+1)%KIND_LIST.length];
+  const en=st.n, emul=1+(G.stage-1)*0.10;
+  for(let i=0;i<en;i++){
+    const kind=st.kinds[i%st.kinds.length];
     const u=makeUnit('red',(i*2)%3,mid+110+i*92+Math.random()*18,kind,KINDS[kind].weapons[0],false);
-    u.hp=u.maxHp=Math.round(u.maxHp*(1+(G.battle-1)*.08));
+    u.hp=u.maxHp=Math.round(u.maxHp*emul*(st.boss&&i===0?1.6:1));
+    u.dmgMul=emul;
+    if(st.wild) u.wild=true;
     G.units.push(u);
   }
   G.camX=Math.max(0,champ.x-Vw*.42);
-  document.getElementById('waveLbl').textContent='المعركة '+toArabic(G.battle);
+  document.getElementById('waveLbl').textContent=st.name+' '+toArabic(G.stage||1);
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('vitals').classList.remove('hidden');
   document.getElementById('controls').classList.remove('hidden');
@@ -1121,18 +1289,29 @@ function drawPreview(){
 /* ---------- battle end ---------- */
 function endBattle(win){
   G.mode='over'; G.lastWin=win; stopMusic(); stopCrowd();
+  const st=STAGES[(G.stage||1)-1]||STAGES[0];
   const t=document.getElementById('endTitle'), s=document.getElementById('endStats'), b=document.getElementById('endBtn');
   if(win){
+    const gold=st.gold+Math.round(G.kills*4);
+    SAVE.gold+=gold; SAVE.xp+=st.xp;
+    let ups=0;
+    while(SAVE.xp>=xpNeed()){ SAVE.xp-=xpNeed(); SAVE.lvl++; ups++; }
+    if((G.stage||1)>=SAVE.stage) SAVE.stage=Math.min(STAGES.length,(G.stage||1)+1);
+    persist();
     t.textContent='النصر!'; t.style.color='#e9c96b';
-    s.innerHTML='رفعت رايتك في المعركة '+toArabic(G.battle)+'<br>قتلاتك بإيدك: '+toArabic(G.kills)+'<br>الجيش الجاي أكبر وأقوى';
-    b.textContent='المعركة التالية ⚔'; sWin();
+    s.innerHTML='خلصت '+st.name+'<br>+'+toArabic(gold)+' ذهب · +'+toArabic(st.xp)+' خبرة'+
+      (ups?'<br>طلعت مستوى '+toArabic(SAVE.lvl)+' ⬆':'')+
+      '<br>قتلاتك بإيدك: '+toArabic(G.kills);
+    b.textContent='الخريطة 🗺'; sWin();
   }else{
     t.textContent='سقط البطل'; t.style.color='#d0685a';
-    s.innerHTML='جيشك اتحطّم في المعركة '+toArabic(G.battle)+'<br>خد نفسك وارجع تاني';
+    s.innerHTML='جيشك اتحطّم في '+st.name+'<br>قوّي نفسك أو كبّر الجيش وارجع';
     b.textContent='حاول تاني ↻'; sLose();
   }
   document.getElementById('end').classList.remove('hidden');
   document.getElementById('controls').classList.add('hidden');
+  document.getElementById('hud').classList.add('hidden');
+  document.getElementById('vitals').classList.add('hidden');
 }
 
 /* ---------- input ---------- */
@@ -1182,26 +1361,26 @@ function boot(){
     b.onclick=()=>{ G.armySize=i; [...host.children].forEach(c=>c.classList.remove('on')); b.classList.add('on'); };
     host.appendChild(b);
   }
-  document.getElementById('startBtn').onclick=()=>{
-    document.getElementById('title').classList.add('hidden');
-    G.battle=1; startBattle();
+  document.getElementById('startBtn').onclick=()=>{ openMap(); };
+  document.getElementById('mapShop').onclick=()=>{ openShop(); };
+  document.getElementById('shopBack').onclick=()=>{ openMap(); };
+  document.getElementById('mapLook').onclick=()=>{
+    document.getElementById('map').classList.add('hidden');
+    document.getElementById('create').classList.remove('hidden');
+    G.mode='create'; buildCreator();
   };
   document.getElementById('lookBtn').onclick=()=>{
     document.getElementById('title').classList.add('hidden');
     document.getElementById('create').classList.remove('hidden');
     G.mode='create'; buildCreator();
   };
-  document.getElementById('createBack').onclick=()=>{ showTitle(); };
-  document.getElementById('createStart').onclick=()=>{
-    document.getElementById('create').classList.add('hidden');
-    G.battle=1; startBattle();
-  };
+  document.getElementById('createBack').onclick=()=>{ openMap(); };
+  document.getElementById('createStart').onclick=()=>{ openMap(); };
   document.getElementById('endBtn').onclick=()=>{
     document.getElementById('end').classList.add('hidden');
-    if(G.lastWin) G.battle++;
-    startBattle();
+    if(G.lastWin) openMap(); else startStage(G.stage||1);
   };
-  document.getElementById('endHome').onclick=()=>{ showTitle(); };
+  document.getElementById('endHome').onclick=()=>{ openMap(); };
   window.addEventListener('keydown',e=>{ if(e.key==='Escape') showTitle(); });
   resize();
   wireControls();
