@@ -96,6 +96,11 @@
   #controls{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;
     display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;direction:ltr}
   .pad{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+  .diffrow{display:flex;align-items:center;justify-content:center;gap:7px;margin:2px 0 8px}
+  .caplbl{font-size:clamp(11px,3vw,13px);color:#c3a374;font-weight:800}
+  .dbtn{font:inherit;font-size:clamp(11px,3.1vw,13px);font-weight:900;color:#f0dfb8;padding:5px 10px;
+    border-radius:6px;border:1px solid var(--gold-d);background:linear-gradient(#3a2418,#1d110c)}
+  .dbtn.on{background:linear-gradient(#8e2028,#4d1014);border-color:var(--gold);color:#ffe9bd}
   .caprow{display:flex;justify-content:center}
   .cap{font-size:clamp(10px,2.8vw,12px);font-weight:900;color:#e6cf94;letter-spacing:1px;
     text-shadow:0 1px 2px rgba(0,0,0,.9);pointer-events:none}
@@ -286,6 +291,11 @@
   <div class="empire"><div class="bar"><i id="empFill" style="width:0%"></i></div>
     <div class="cap" id="empCap">إمبراطوريتك</div></div>
   <div class="armyrow" id="armyRow"></div>
+  <div class="diffrow"><span class="caplbl">حجم المعركة</span>
+    <button class="dbtn" data-d="1">١×١</button>
+    <button class="dbtn" data-d="3">٣×٣</button>
+    <button class="dbtn" data-d="0">عادي</button>
+  </div>
   <div id="mapWrap"><svg id="mapSvg" viewBox="0 0 400 300" preserveAspectRatio="none"></svg><div id="champMark">🛡️</div></div>
   <div id="mapHint" class="lbl" style="margin:0 0 7px"></div>
   <button class="btn gold" id="mapGo">اهجم</button>
@@ -894,7 +904,7 @@ const STAGES=[
   {name:'السور',    mons:['haunted_sword','scorpion','mimic','cactus'], n:5, gold:150, xp:82},
   {name:'القلعة',   mons:['sandworm','haunted_sword','fire_imp','mimic','cyclops'], n:5, gold:200, xp:110, boss:true}
 ];
-const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0,
+const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0, diff:0,
   unlocked:['warrior','pawnKnife']};
 let SAVE=(function(){
   try{ const raw=localStorage.getItem(SAVE_KEY); if(raw){ const o=JSON.parse(raw); return Object.assign({},DEF_SAVE,o); } }catch(e){}
@@ -932,6 +942,11 @@ function openMap(){
   for(let i=0;i<8;i++){
     const d=document.createElement('div'); d.className='pip'+(i<SAVE.army?'':' off'); pips.appendChild(d);
   }
+  const drow=document.querySelectorAll('.dbtn');
+  drow.forEach(b=>{
+    b.classList.toggle('on',(+b.dataset.d)===SAVE.diff);
+    b.onclick=()=>{ SAVE.diff=+b.dataset.d; persist(); drow.forEach(x=>x.classList.toggle('on',x===b)); };
+  });
   drawCampaignMap();
   showScreen('map');
 }
@@ -1052,7 +1067,9 @@ function startBattle(){
   G.units=[]; G.parts=[]; G.fx=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
   setZoom();
   const st=STAGES[(G.stage||1)-1]||STAGES[0];
-  const n=Math.max(2,SAVE.army), mid=WORLD/2;
+  /* battle size: the player chooses how many fighters per match */
+  const cap=SAVE.diff===1?1:(SAVE.diff===3?3:99);
+  const n=Math.max(2,Math.min(SAVE.army,cap)), mid=WORLD/2;
   const champ=makeUnit('blue',1,mid-150,'warrior','sword',true); champ.slot=-1;
   champ.hp=champ.maxHp=Math.round(champ.maxHp*1.4*champHpMul());
   champ.dmgMul=champDmgMul();
@@ -1064,7 +1081,7 @@ function startBattle(){
     u.dmgMul=1+0.12*SAVE.dmg; u.slot=i-1; u.laneStick=.35+Math.random()*.5;
     G.units.push(u);
   }
-  const en=st.n, emul=1+(G.stage-1)*0.10;
+  const en=Math.max(1,Math.min(st.n,cap)), emul=1+(G.stage-1)*0.10;
   for(let i=0;i<en;i++){
     const mon=st.mons[i%st.mons.length];
     const u=makeMonster('red',(i*2)%3,mid+100+i*46+Math.random()*10,mon);
