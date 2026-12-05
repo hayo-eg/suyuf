@@ -210,7 +210,7 @@ const P={
 const WORLD=1500;
 const LANE_FRAC=[0.10,0.19,0.28];
 const LANE_SCALE=[0.92,1.0,1.07];
-function laneOff(i){ return Vh*0.08 + i*0.60*88*K_BASE; }
+function laneOff(i){ return Vh*0.06 + i*0.86*88*K_BASE; }
 const GRAV=1900;
 
 function groundY(){ return Vh*0.52; }
@@ -545,7 +545,8 @@ function updateUnit(u,dt){
     for(const o of G.units){
       if(o===u||o.dead||o.team!==u.team||o.lane!==u.lane) continue;
       const dx=o.x-u.x;
-      if(Math.abs(dx)<52) push+=(dx>=0?-1:1)*(52-Math.abs(dx))*0.6;
+      const minD=110;
+      if(Math.abs(dx)<minD) push+=(dx>=0?-1:1)*(minD-Math.abs(dx))*0.9;
     }
     u.x+=push*dt;
   }
@@ -567,16 +568,16 @@ function startBattle(){
   G.units=[]; G.parts=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
   setZoom();
   const n=G.armySize, mid=WORLD/2;
-  const champ=makeUnit('blue',1,mid-n*34-40,'warrior','sword',true);
+  const champ=makeUnit('blue',1,mid-110,'warrior','sword',true);
   champ.hp=champ.maxHp=Math.round(champ.maxHp*1.4);
   G.units.push(champ); G.champion=champ;
   for(let i=1;i<n;i++){
     const kind=KIND_LIST[(i*3+G.battle)%KIND_LIST.length];
-    G.units.push(makeUnit('blue',i%3,mid-n*34-40-(i*38+Math.random()*14),kind,KINDS[kind].weapons[0],false));
+    G.units.push(makeUnit('blue',i%3,mid-110-(i*72+Math.random()*16),kind,KINDS[kind].weapons[0],false));
   }
   for(let i=0;i<n;i++){
     const kind=KIND_LIST[(i*2+G.battle+1)%KIND_LIST.length];
-    const u=makeUnit('red',(i*2)%3,mid+60+i*40+Math.random()*16,kind,KINDS[kind].weapons[0],false);
+    const u=makeUnit('red',(i*2)%3,mid+80+i*72+Math.random()*16,kind,KINDS[kind].weapons[0],false);
     u.hp=u.maxHp=Math.round(u.maxHp*(1+(G.battle-1)*.08));
     G.units.push(u);
   }
@@ -702,7 +703,7 @@ function drawGround(){
   sh.addColorStop(0,'rgba(40,52,34,.45)'); sh.addColorStop(1,'rgba(40,52,34,0)');
   bctx.fillStyle=sh; bctx.fillRect(0,gy,Vw,26);
   /* packed-earth arena floor */
-  const top=gy+laneOff(0)-18, h=Vh-top+2;
+  const top=gy+laneOff(0)-0.55*88*K_BASE, h=Vh-top+2;
   bctx.fillStyle=P.earth; bctx.fillRect(0,top,Vw,h);
   bctx.fillStyle=P.earthDark; bctx.fillRect(0,top+Math.round(h*.30),Vw,Math.round(h*.70));
   bctx.fillStyle=P.earthLit; bctx.fillRect(0,top,Vw,3);
@@ -906,6 +907,7 @@ function frame(now){
     }
   }
   render();
+  if(G.mode==='create') drawPreview();
 }
 
 /* ---------- champion overlays (shared by battle + preview) ---------- */
