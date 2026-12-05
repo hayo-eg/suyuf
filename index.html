@@ -177,9 +177,11 @@
   #mapWrap{border-radius:4px;border:3px solid #6b5a3e;outline:2px solid #241a10;outline-offset:2px}
   .mnode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
     align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .mnode .dot{width:clamp(30px,9vw,44px);height:clamp(30px,9vw,44px);border-radius:50%;
+  .mnode .dot{width:clamp(34px,10vw,48px);height:clamp(34px,10vw,48px);border-radius:50%;
     display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4vw,19px);
-    background:#241d15;border:2px solid #6b5a3e;color:#cfc3ab;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+    background:radial-gradient(circle at 40% 32%,#3a2c1c,#171009 78%);
+    border:2px solid #c9a44a;color:#e9c96b;
+    box-shadow:0 0 0 2px rgba(10,7,4,.85),0 3px 8px rgba(0,0,0,.7)}
   .mnode.held .dot{background:#1f2a1c;border-color:#c9a44a;color:#e9c96b}
   .mnode.next .dot{background:#3a1a18;border-color:#c23a2b;color:#ffd9c0;box-shadow:0 0 0 4px rgba(194,58,43,.20)}
   .mnode.fog{opacity:.42}
@@ -1023,8 +1025,7 @@ function paintMapLand(cvs,w,h){
   if(E3.castle&&E3.castle.complete&&E3.castle.naturalWidth){
     const cw=Math.min(w*0.21,T*4.2), ch2=cw*E3.castle.height/E3.castle.width;
     const nx=MNODE[4][0]/100*w, ny=MNODE[4][1]/100*h;
-    let px=nx-cw*1.15, py=ny-ch2*0.80;
-    px=Math.max(2,Math.min(w-cw-2,px)); py=Math.max(h*0.10,Math.min(h-ch2-2,py));
+    let px=w*0.60, py=h*0.02;
     cx.drawImage(E3.castle,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
   }
   /* river with banks and a bend */
