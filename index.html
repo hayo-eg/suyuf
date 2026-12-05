@@ -143,8 +143,28 @@
   .maprow .go{background:#8e2028;border:1px solid #c9a44a;color:#fff;font:inherit;font-size:14px;
     padding:7px 13px;border-radius:7px;font-weight:700}
   .maprow .go[disabled]{background:#3a3430;border-color:#4a4034;color:#8a8276}
-  .maptop{display:flex;gap:14px;justify-content:center;margin:2px 0 12px;font-size:14px;color:#cbb78f}
+  .maptop{display:flex;gap:14px;justify-content:center;margin:2px 0 10px;font-size:14px;color:#cbb78f}
   .maptop b{color:#e9c96b}
+  .empire{width:min(460px,94vw);margin:0 0 12px}
+  .empire .bar{height:9px;border:1px solid #5a4a32;border-radius:5px;background:#1c1712;overflow:hidden}
+  .empire .bar i{display:block;height:100%;background:linear-gradient(90deg,#8e2028,#c9a44a)}
+  .empire .cap{font-size:12px;color:#a89e8c;text-align:center;margin-top:5px}
+  .armyrow{display:flex;gap:5px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+  .pip{width:16px;height:16px;border-radius:3px;background:#8e2028;border:1px solid #c9a44a}
+  .pip.off{background:#2a2420;border-color:#4a4034}
+  .region{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
+    border:1px solid #4a4034;background:linear-gradient(180deg,rgba(30,22,16,.92),rgba(20,15,11,.92));
+    font-size:15px;color:#e8e2d4;position:relative;overflow:hidden}
+  .region.held{border-color:#c9a44a;background:linear-gradient(180deg,rgba(58,26,24,.95),rgba(34,18,15,.95))}
+  .region.next{border-color:#8e2028;box-shadow:0 0 0 1px rgba(142,32,40,.5) inset}
+  .region.fog{opacity:.5}
+  .region .flag{width:26px;height:34px;flex:0 0 26px;display:flex;align-items:flex-start;justify-content:center}
+  .region .nm{flex:1;text-align:right;font-weight:700}
+  .region .sub{font-size:12px;color:#a89e8c;font-weight:400}
+  .region .go{background:#8e2028;border:1px solid #c9a44a;color:#fff;font:inherit;font-size:14px;
+    padding:7px 14px;border-radius:7px;font-weight:800}
+  .region .go[disabled]{background:#2f2a26;border-color:#4a4034;color:#7d766a}
+  .crown{font-size:13px;color:#e9c96b;letter-spacing:1px}
 
   /* ---------- landscape phones: keep the field clear ---------- */
   @media (orientation:landscape) and (max-height:520px){
@@ -224,6 +244,9 @@
 <div id="map" class="screen hidden">
   <div class="bannerhead" style="margin-bottom:6px">خريطة الحملة</div>
   <div id="mapTop" class="maptop"></div>
+  <div class="empire"><div class="bar"><i id="empFill" style="width:0%"></i></div>
+    <div class="cap" id="empCap">إمبراطوريتك</div></div>
+  <div class="armyrow" id="armyRow"></div>
   <div id="mapList" class="maplist"></div>
   <button class="btn gold" id="mapShop">التطوير ⚒</button>
   <button class="btn small" id="mapLook" style="margin-top:9px">شخصيتك ⚔</button>
@@ -842,16 +865,25 @@ function openMap(){
     'المستوى <b>'+toArabic(SAVE.lvl)+'</b>'+
     ' · الذهب <b>'+toArabic(SAVE.gold)+'</b>'+
     ' · الجيش <b>'+toArabic(SAVE.army)+'</b>';
+  const held=Math.max(0,Math.min(STAGES.length,SAVE.stage-1));
+  document.getElementById('empFill').style.width=(held/STAGES.length*100)+'%';
+  document.getElementById('empCap').textContent=
+    'إمبراطوريتك · '+toArabic(held)+' من '+toArabic(STAGES.length)+' أراضي'+
+    (held>=STAGES.length?' — إمبراطور!':'');
+  const pips=document.getElementById('armyRow'); pips.innerHTML='';
+  for(let i=0;i<8;i++){
+    const d=document.createElement('div'); d.className='pip'+(i<SAVE.army?'':' off'); pips.appendChild(d);
+  }
   const host=document.getElementById('mapList'); host.innerHTML='';
   STAGES.forEach((st,i)=>{
     const n=i+1, unlocked=n<=SAVE.stage, done=n<SAVE.stage;
     const row=document.createElement('div');
-    row.className='maprow'+(n===SAVE.stage?' on':'')+(done?' done':'');
-    row.innerHTML='<div class="num">'+toArabic(n)+'</div>'+
-      '<div class="nm">'+st.name+(st.wild?' 🐺':'')+
-      '<div class="st">'+(done?'خلصت':unlocked?'متاحة':'مقفولة')+' · '+toArabic(st.n)+' أعداء</div></div>';
+    row.className='region'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
+    row.innerHTML='<div class="flag">'+(done?'🚩':'')+'</div>'+
+      '<div class="nm">'+st.name+
+      '<div class="sub">'+(done?'أرضك · '+toArabic(st.n)+' أعداء':(unlocked?'جاهز للهجوم':'ضباب'))+'</div></div>';
     const b=document.createElement('button'); b.className='go';
-    b.textContent=done?'أعد':'قاتل'; b.disabled=!unlocked;
+    b.textContent=done?'أعد':(unlocked?'اهجم':'—'); b.disabled=!unlocked;
     b.onclick=()=>startStage(n);
     row.appendChild(b); host.appendChild(row);
   });
@@ -1353,14 +1385,26 @@ function endBattle(win){
   const t=document.getElementById('endTitle'), s=document.getElementById('endStats'), b=document.getElementById('endBtn');
   if(win){
     const gold=st.gold+Math.round(G.kills*4);
+    const firstClear=((G.stage||1)===SAVE.stage);
     SAVE.gold+=gold; SAVE.xp+=st.xp;
     let ups=0;
     while(SAVE.xp>=xpNeed()){ SAVE.xp-=xpNeed(); SAVE.lvl++; ups++; }
-    if((G.stage||1)===SAVE.stage) SAVE.stage=Math.min(STAGES.length,SAVE.stage+1);
+    const gained=[];
+    if(firstClear){
+      SAVE.stage=Math.min(STAGES.length,SAVE.stage+1);
+      if(SAVE.army<8){ SAVE.army++; gained.push('انضم مقاتل جديد للجيش'); }
+      const unlocks={2:'pawnAxe',4:'lancer',5:'warrior2'};
+      const uk=unlocks[G.stage];
+      if(uk){ if(SAVE.unlocked.indexOf(uk)<0){ SAVE.unlocked.push(uk);
+        const nm={pawnAxe:'مقاتل بالفأس',lancer:'حامل الرمح',warrior2:'فارس بالصولجان'}[uk];
+        gained.push('فتحت وحدة: '+nm); } }
+    }
     persist();
-    t.textContent='النصر!'; t.style.color='#e9c96b';
-    s.innerHTML='خلصت '+st.name+'<br>+'+toArabic(gold)+' ذهب · +'+toArabic(st.xp)+' خبرة'+
-      (ups?'<br>طلعت مستوى '+toArabic(SAVE.lvl)+' ⬆':'')+
+    t.textContent='ضممت '+st.name+'!'; t.style.color='#e9c96b';
+    s.innerHTML='<span class="crown">🚩 '+toArabic(SAVE.stage-1)+' من '+toArabic(STAGES.length)+' أراضي تحت رايتك</span><br>'+
+      '+'+toArabic(gold)+' ذهب · +'+toArabic(st.xp)+' خبرة'+
+      (ups?'<br>مستوى '+toArabic(SAVE.lvl)+' ⬆':'')+
+      (gained.length?'<br>'+gained.join('<br>'):'')+
       '<br>قتلاتك بإيدك: '+toArabic(G.kills);
     b.textContent='الخريطة 🗺'; sWin();
   }else{
