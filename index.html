@@ -168,7 +168,7 @@ let SKY=null;
 window.addEventListener('resize', resize); resize();
 
 const WORLD = 1950;
-const LANES = [-32, 0, 32];
+const LANES = [-40, 0, 40];
 const GRAV = 1650;
 
 /* weapons */
@@ -488,7 +488,7 @@ function updateUnit(u, dt){
     for(const o of G.units){
       if(o===u||o.dead) continue;
       const d=u.x-o.x, ad=Math.abs(d);
-      if(ad<54){ u.x += Math.sign(d||1)*(54-ad)*1.9*dt; }
+      if(ad<72){ u.x += Math.sign(d||1)*(72-ad)*2.1*dt; }
     }
   }
 }
