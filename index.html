@@ -210,10 +210,10 @@ const P={
 const WORLD=1500;
 const LANE_FRAC=[0.10,0.19,0.28];
 const LANE_SCALE=[0.92,1.0,1.07];
-function laneOff(i){ return Vh*LANE_FRAC[i]; }
+function laneOff(i){ return Vh*0.555 + i*0.62*88*K_BASE; }
 const GRAV=1900;
 
-function groundY(){ return Vh*0.44; }
+function groundY(){ return Vh*0.52; }
 
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
@@ -547,8 +547,8 @@ function updateUnit(u,dt){
 let K_BASE=1;
 function setZoom(){
   const wide=W>H;
-  const targetH=wide?104:120;
-  const across=wide?7.5:3.6;
+  const targetH=wide?112:132;
+  const across=wide?7.0:3.4;
   const unitW=targetH*(78/88);
   Z=Math.max(.62,Math.min(2.4,W/(across*unitW)));
   K_BASE=targetH/(88*Z);
@@ -730,6 +730,21 @@ function drawGround(){
     bctx.fillStyle='rgba(52,40,28,'+d.a+')';
     bctx.fillRect(dx-Math.round(d.w/2),Math.round(groundY()+laneOff(d.lane)+2),Math.round(d.w),4);
   }
+  /* foreground band: closer grass with big tufts, keeps the near edge busy */
+  const fg=groundY()+laneOff(2)+0.34*88*K_BASE;
+  if(fg<Vh){
+    const g2=bctx.createLinearGradient(0,fg,0,Vh);
+    g2.addColorStop(0,'rgba(60,74,44,0)'); g2.addColorStop(.45,'rgba(52,66,38,.55)'); g2.addColorStop(1,'rgba(34,44,26,.85)');
+    bctx.fillStyle=g2; bctx.fillRect(0,fg,Vw,Vh-fg);
+    for(let i=0;i<Math.ceil(Vw/13)+2;i++){
+      const s=rnd(i*9.1);
+      const x=i*13-((G.camX*1.12)%13);
+      const y=fg+6+s*(Vh-fg-6);
+      bctx.fillStyle=s>.5?'rgba(58,74,42,.85)':'rgba(44,58,32,.9)';
+      bctx.fillRect(Math.round(x),Math.round(y),3,Math.round(5+s*7));
+      bctx.fillRect(Math.round(x+4),Math.round(y+2),2,Math.round(4+s*5));
+    }
+  }
   /* arena banner poles */
   bannerPole(30,gy,'#3f6fa8');
   bannerPole(WORLD-30,gy,P.banner);
@@ -763,7 +778,7 @@ function drawBackProps(){
 function drawUnit(u){
   const sx=u.x-G.camX, gy=groundY()+laneOff(u.lane);
   const d=192*u.k;
-  const sw=d*(u.dead?.40:.30), sh=Math.max(2,d*.048);
+  const sw=d*(u.dead?.19:.16), sh=Math.max(2,d*.034);
   bctx.globalAlpha=.22-Math.min(.14,u.z/420);
   bctx.fillStyle='#1b1a14';
   bctx.beginPath(); bctx.ellipse(sx,gy+1,sw,sh,0,0,6.283); bctx.fill();
