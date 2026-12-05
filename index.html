@@ -921,6 +921,19 @@ function tsDraw(u, sx, gy, anim, flash){
   return d;
 }
 
+const TS_TOP = {};
+function tsTopFrac(key, img){
+  if(TS_TOP[key]!=null) return TS_TOP[key];
+  const fs=img.height; let top=fs*0.28;
+  try{
+    const cv=document.createElement('canvas'); cv.width=fs; cv.height=fs;
+    const cx=cv.getContext('2d'); cx.drawImage(img,0,0,fs,fs,0,0,fs,fs);
+    const d=cx.getImageData(0,0,fs,fs).data;
+    for(let y=0;y<fs;y++){ let any=false; for(let x=0;x<fs;x++){ if(d[(y*fs+x)*4+3]>40){ any=true; break; } } if(any){ top=y; break; } }
+  }catch(e){}
+  TS_TOP[key]=(fs-top)/fs;
+  return TS_TOP[key];
+}
 function drawUnit(u){
   const gy = groundY()+LANES[u.lane];
   const sx = px(u.x-G.camX);
@@ -936,9 +949,13 @@ function drawUnit(u){
   if(!d) return;
   if(u.hitFlash>0 && !u.dead) tsDraw(u, sx, gy, anim, Math.min(.7,u.hitFlash));
 
+  const idKey = tsKey(u,'idle'), idImg = TS_IMG[idKey];
+  const headFrac = (idImg && idImg.complete && idImg.naturalWidth)? tsTopFrac(idKey, idImg) : 0.72;
+  const headY = gy - u.z - d*headFrac - 4*u.scale;
+
   if(!u.dead && u.hp<u.maxHp){
-    const bw = Math.max(30, 26*u.scale);
-    const by = px(gy - u.z - d*0.70);
+    const bw = Math.max(30, 24*u.scale);
+    const by = px(headY);
     bctx.fillStyle='rgba(10,8,6,.78)'; bctx.fillRect(px(sx-bw/2), by, bw, 6);
     bctx.fillStyle='#2b2118'; bctx.fillRect(px(sx-bw/2)+1, by+1, bw-2, 4);
     bctx.fillStyle = blue? '#63b3ea':'#e2604f';
@@ -946,7 +963,7 @@ function drawUnit(u){
   }
   if(u.isChamp && !u.dead && G.mode!=='create'){
     bctx.fillStyle='#ffe9a8'; bctx.font='bold 13px sans-serif'; bctx.textAlign='center';
-    bctx.fillText('أنت', sx, px(gy-u.z-d*0.70-10));
+    bctx.fillText('أنت', sx, px(headY-8));
   }
 }
 
