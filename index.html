@@ -50,17 +50,21 @@
   #endStats { font-size:clamp(16px,4.2vw,22px); color:#d8c49a; margin-bottom:30px; line-height:1.7; }
   #hud { position:fixed; top:calc(6px + env(safe-area-inset-top)); left:0; right:0; z-index:5; display:flex;
     justify-content:center; align-items:center; gap:12px; pointer-events:none; }
-  .score { display:flex; align-items:center; gap:7px; background:rgba(20,14,8,.7); border-radius:6px; padding:5px 12px;
-    color:#fff; font-weight:900; font-size:clamp(15px,4vw,20px); }
+  .score { display:flex; align-items:center; gap:7px; background:linear-gradient(#2b3038,#1b1f26); border-radius:5px;
+    border:2px solid #6b7684; box-shadow:inset 0 0 0 1px #0d0f13; padding:5px 12px;
+    color:#f0e4c4; font-weight:900; font-size:clamp(15px,4vw,20px); }
   .dot { width:12px; height:12px; border-radius:2px; }
-  #battleNum { color:#e8b64c; font-weight:900; font-size:clamp(13px,3.4vw,16px); background:rgba(20,14,8,.7);
-    padding:5px 10px; border-radius:6px; }
+  #battleNum { color:#e8b64c; font-weight:900; font-size:clamp(13px,3.4vw,16px);
+    background:linear-gradient(#2b3038,#1b1f26); border:2px solid #6b7684; box-shadow:inset 0 0 0 1px #0d0f13;
+    padding:5px 10px; border-radius:5px; }
   /* champion HP + stamina, Deceron-style: red over teal */
   #hpwrap { position:fixed; bottom:calc(128px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
-    width:min(52vw,320px); z-index:5; pointer-events:none; }
-  #hpbar { height:15px; border-radius:4px; background:rgba(0,0,0,.6); border:2px solid rgba(0,0,0,.7); overflow:hidden; }
+    width:min(56vw,340px); z-index:5; pointer-events:none; padding:5px 6px 6px; border-radius:5px;
+    background:linear-gradient(#2b3038,#1b1f26); border:2px solid #6b7684;
+    box-shadow:inset 0 0 0 1px #0d0f13, 0 6px 14px rgba(0,0,0,.55); }
+  #hpbar { height:14px; border-radius:3px; background:#120f0c; border:1px solid #4a525c; overflow:hidden; }
   #hpfill { height:100%; width:100%; background:linear-gradient(#c0392b,#8e2418); transition:width .12s; }
-  #stbar { height:9px; margin-top:4px; border-radius:4px; background:rgba(0,0,0,.6); border:2px solid rgba(0,0,0,.7); overflow:hidden; }
+  #stbar { height:8px; margin-top:4px; border-radius:3px; background:#120f0c; border:1px solid #4a525c; overflow:hidden; }
   #stfill { height:100%; width:100%; background:linear-gradient(#3aa79b,#257a71); transition:width .08s; }
   #stfill.low { background:linear-gradient(#e05a4e,#a03028); }
   /* controls: big move pad left, action buttons right */
@@ -319,7 +323,7 @@ function startBattle(){
   // Deceron-style close camera: zoom depends on battle size (1v1 very close, 10v10 wide)
   const total = m + n;
   const frac = Math.max(.19, .45 - (total-2)*(.26/18));
-  Z = Math.max(.9, Math.min(3.4, H*frac/112));
+  Z = Math.max(.9, Math.min(3.4, H*frac/158));
   Z = Math.min(Z, W/200);   // never zoom so far in that the screen shows less than ~2 fighters
   resize();
   startMusic(); startCrowd();
@@ -491,7 +495,15 @@ function updateUnit(u, dt){
 
 /* ---------- particles, decals, text ---------- */
 function spawnBlood(x,y){
-  for(let i=0;i<8;i++) G.parts.push({x,y,vx:(Math.random()-.5)*260,vy:-Math.random()*180-20,t:0,life:.5+Math.random()*.3,c:'#a02318',s:3+Math.random()*3,g:600});
+  // impact sparks + dust, no gore
+  for(let i=0;i<7;i++) G.parts.push({x,y,vx:(Math.random()-.5)*300,vy:-Math.random()*200-30,t:0,life:.28+Math.random()*.22,
+    c: i%3===0? '#fff3c4' : '#e8b64c', s:2+Math.random()*2, g:900});
+  for(let i=0;i<4;i++) G.parts.push({x,y,vx:(Math.random()-.5)*160,vy:-Math.random()*90,t:0,life:.45+Math.random()*.3,
+    c:'#cfc6b4', s:3+Math.random()*3, g:200});
+}
+function spawnScorch(x,lane){
+  G.decals.push({x, lane, w:9+Math.random()*10, a:.35});
+  if(G.decals.length>60) G.decals.shift();
 }
 function spawnSparks(x,y,c,n){
   for(let i=0;i<n;i++) G.parts.push({x,y,vx:(Math.random()-.5)*320,vy:(Math.random()-.5)*220-60,t:0,life:.25+Math.random()*.15,c,s:2+Math.random()*2,g:400});
@@ -591,7 +603,7 @@ function openCreator(){
   G.mode='create';
   document.getElementById('title').classList.add('hidden');
   document.getElementById('create').classList.remove('hidden');
-  Z = Math.max(1.6, Math.min(3.2, H*0.34/149));
+  Z = Math.max(1.6, Math.min(3.2, H*0.40/176));
   resize();
   refreshPreview();
   G.camX = 900 - Vw/2;
@@ -665,19 +677,44 @@ function drawBackground(){
     bctx.fillRect(px(tx-20), px(ty-th-22), 20, 10);
     bctx.fillRect(px(tx-12), px(ty-th-36), 14, 8);
   }
-  // grass
-  bctx.fillStyle='#69a04c'; bctx.fillRect(0,px(gy),Vw,Vh-gy);
-  bctx.fillStyle='#5d9043'; bctx.fillRect(0,px(gy),Vw,7);
-  bctx.fillStyle='#578839';
-  for(let x=0;x<Vw;x+=26){ const hh=4+((x*7)%5); bctx.fillRect(px(x+((x*13)%9)), px(gy+10+((x*31)% (Vh-gy-22))), 4, hh); }
-  bctx.fillStyle='rgba(0,0,0,.10)';
-  for(const l of LANES){ bctx.fillRect(0,px(gy+l+15),Vw,2); }
-  // blood decals
+  // ---- ground: layered grass with texture, tufts, stones and worn earth ----
+  bctx.fillStyle='#6aa54e'; bctx.fillRect(0,px(gy),Vw,Vh-gy);
+  bctx.fillStyle='#5f9645'; bctx.fillRect(0,px(gy),Vw,5);
+  bctx.fillStyle='#76b257'; bctx.fillRect(0,px(gy+5),Vw,3);
+  // worn earth band where the armies fight
+  const dirtTop = gy + LANES[0] - 6;
+  bctx.fillStyle='#8a7048'; bctx.fillRect(0, px(dirtTop), Vw, px(64));
+  bctx.fillStyle='#7d6440'; bctx.fillRect(0, px(dirtTop+18), Vw, px(30));
+  bctx.fillStyle='rgba(120,96,58,.55)';
+  for(let x=0;x<Vw;x+=17){ const w=10+((x*7)%13); bctx.fillRect(px(x+((x*11)%9)), px(dirtTop+4+((x*29)%40)), px(w), px(3)); }
+  bctx.fillStyle='rgba(160,132,86,.5)';
+  for(let x=0;x<Vw;x+=23){ bctx.fillRect(px(x+((x*17)%11)), px(dirtTop+30+((x*13)%22)), px(6), px(2)); }
+  // grass tufts
+  for(let x=0;x<Vw;x+=11){
+    const seed=(Math.floor((x+G.camX)*0.7)*2654435761)>>>0;
+    const yy=gy + 8 + (seed%Math.max(8,(Vh-gy-14)));
+    if(yy < dirtTop || yy > dirtTop+64){
+      bctx.fillStyle = (seed%3===0)? '#4e8338' : '#5c9642';
+      bctx.fillRect(px(x), px(yy), 2, 4); bctx.fillRect(px(x+3), px(yy+1), 2, 3);
+    }
+  }
+  // stones
+  for(let x=0;x<Vw;x+=47){
+    const seed=(Math.floor((x+G.camX)*1.3)*2246822519)>>>0;
+    const yy=gy+12+(seed%Math.max(10,(Vh-gy-20)));
+    bctx.fillStyle='#8d8a80'; bctx.fillRect(px(x), px(yy), 5, 3);
+    bctx.fillStyle='#a9a69a'; bctx.fillRect(px(x), px(yy), 5, 1);
+    bctx.fillStyle='rgba(0,0,0,.12)'; bctx.fillRect(px(x+1), px(yy+3), 5, 1);
+  }
+  bctx.fillStyle='rgba(0,0,0,.07)';
+  for(const l of LANES){ bctx.fillRect(0,px(gy+l+16),Vw,2); }
+  // scorch marks where fighters fell
   for(const d of G.decals){
     const dx=px(d.x-G.camX); if(dx<-30||dx>Vw+30) continue;
-    bctx.fillStyle='rgba(140,25,15,'+d.a+')';
+    bctx.fillStyle='rgba(48,38,26,'+d.a+')';
     bctx.fillRect(dx, px(groundY()+LANES[d.lane]+9), px(d.w), 4);
-    bctx.fillRect(px(dx+d.w*.3), px(groundY()+LANES[d.lane]+13), px(d.w*.4), 3);
+    bctx.fillStyle='rgba(28,22,16,'+(d.a*.8)+')';
+    bctx.fillRect(px(dx+d.w*.25), px(groundY()+LANES[d.lane]+12), px(d.w*.5), 3);
   }
   drawBanner(70-G.camX*.95, gy, '#3b6ea5');
   drawBanner(WORLD-70-G.camX*.95, gy, '#a5372b');
@@ -694,151 +731,246 @@ function drawBanner(x, gy, col){
   bctx.fillRect(px(x+16), px(gy-142+wave), 4, 4); bctx.fillRect(px(x+26), px(gy-138+wave), 4, 4);
 }
 /* detailed blocky pixel soldier, ~95px tall at scale 1 */
-function drawUnit(u){
-  const gy=groundY()+LANES[u.lane];
-  const sx = px(u.x - G.camX);
-  if(sx<-110||sx>Vw+110) return;
-  const s=u.scale, f=u.facing;
-  const blue=u.team==='blue';
+
+/* ===== pixel-art sprites: hand-authored grids, composed per pose ===== */
+const SPR_W = 28, SPR_H = 42;
+const GRID = {
+  torso: [
+    '......kkkkkkkkkkk.....',
+    '.....khhhhhhhhhhhk....',
+    '....khhhhhhhhhhhhhk...',
+    '....khhHHHHHHHHHhhk...',
+    '....khhsssssssssshk...',
+    '....khsseessssssssk...',
+    '....khsssssssssssk....',
+    '.....kssssSSssssk.....',
+    '.....kksssssssskk.....',
+    '......kkkkkkkkk.......',
+    '....kkaaaaaaaaakk.....',
+    '...kaaaaaaaaaaaaak....',
+    '..kaaLLaaaaaaaLLaak...',
+    '..kaAAaaaaaaaAAaak....',
+    '..kaAAaAAAAAaAAaak....',
+    '..ktttaaaaaaattak.....',
+    '..kttttttttttttk......',
+    '..ktttTttttTtttk......',
+    '..ktttTttttTtttk......',
+    '..kbbbbbbbbbbbbk......',
+    '..kbbbgggggbbbbk......',
+    '..kkttttttttttkk......',
+    '...ktttttttttk........',
+    '...kTTTTTTTTTk........',
+    '...kkkkkkkkkkk........',
+  ],
+  legsStand: [
+    '..kkk...kkk...',
+    '.klllk.klllk..',
+    '.klllk.klllk..',
+    '.klllk.klllk..',
+    '.klllk.klllk..',
+    '.kbbbk.kbbbk..',
+    '.kbbbk.kbbbk..',
+    '.kbbbk.kbbbk..',
+    '.kbbbk.kbbbk..',
+    '..kkk...kkk...',
+    '.kkkkk.kkkkk..',
+    '.kmmmk.kmmmk..',
+    '.kkkkk.kkkkk..',
+  ],
+  legsTuck: [
+    '.kkkkk.kkkkk..',
+    'klllk..klllk..',
+    'klllk..klllk..',
+    'klllk..klllk..',
+    '.kbbk..kbbbk..',
+    '..kbbk.kbbbk..',
+    '...kbbkkbbbk..',
+    '....kbbkbbbk..',
+    '.....kkkkkkk..',
+    '....kkkkkkkk..',
+    '...kmmmmmmmk..',
+    '...kkkkkkkkk..',
+    '..............',
+  ],
+  legsWide: [
+    '..kkk....kkk..',
+    '.klllk..klllk.',
+    '.klllk..klllk.',
+    '.klllk..klllk.',
+    'klllk....klllk',
+    'kbbbk....kbbbk',
+    'kbbbk....kbbbk',
+    'kbbbk....kbbbk',
+    '.kkk......kkk.',
+    'kkkkk....kkkkk',
+    'kmmmk....kmmmk',
+    'kkkkk....kkkkk',
+    '..............',
+  ],
+  armUp: [
+    '..kkk.',
+    '.kssk.',
+    '.kssk.',
+    'ksssk.',
+    'kssk..',
+    'ksk...',
+    'kk....',
+  ],
+  shield: [
+    '..kkkkkk..',
+    '.kaaaaaak.',
+    'kaLLaLLaak',
+    'kaaaaaaaak',
+    'kaaaggaaak',
+    'kaaaggaaak',
+    'kaaaaaaaak',
+    'kaAAAAAAak',
+    '.kaaaaaak.',
+    '..kkkkkk..',
+  ],
+};
+const PX_OUT = '#171310';
+function palFor(u){
   const look = u.isChamp? LOOK : null;
   const fac = look? FACTIONS[look.faction] : null;
-  const tunic  = look? fac.tunic : blue? '#3b6ea5' : (u.isCaptain? '#8f2b20':'#a5372b');
-  const tunicD = look? fac.dark  : blue? '#2a5078' : '#782820';
-  const armor  = u.isChamp? '#d7dde4' : '#b9c0c8';
-  const skin  = look? SKINS[look.skin] : '#e8b98a';
-  const skinD = shade(skin,-.22), skinL = shade(skin,.12);
-  const hairC = look? HAIRC[look.hairColor] : '#6a4a2c';
-  const dark='#201d1a';
-  const air = u.z>2;
-  const swing = u.state==='windup'? -(u.t/u.w.windup)*1.7 :
-                u.state==='strike'? -1.7+(u.t/u.w.strike)*2.6 :
-                u.state==='recover'? 0.9-(u.t/u.w.recover)*0.9 : 0.12;
+  const blue = u.team==='blue';
+  const skin = look? SKINS[look.skin] : '#e8b98a';
+  const hair = look? HAIRC[look.hairColor] : '#4a3020';
+  const tunic = look? fac.tunic : blue? '#3b6ea5' : (u.isCaptain? '#8f2b20':'#a5372b');
+  const tunicD = look? fac.dark : blue? '#274b73' : '#782820';
+  return {
+    k:PX_OUT, s:skin, S:shade(skin,-.24), e:'#241a12', h:hair, H:shade(hair,-.35),
+    t:tunic, T:tunicD,
+    a:'#c9d1d8', A:'#a3adb6', L:'#eef2f6', d:'#7f8892',
+    b:'#5a4028', g: look? fac.trim : '#c9a44a', l:'#8a6a3a', m:'#dfe5ea', w:'#8a6a3a',
+  };
+}
+const spriteCache = new Map();
+function spriteFor(u, pose){
+  const pal = palFor(u);
+  const key = pose + '|' + pal.t + pal.s + pal.h + pal.g;
+  let c = spriteCache.get(key);
+  if(c) return c;
+  c = document.createElement('canvas'); c.width=SPR_W; c.height=SPR_H;
+  const x = c.getContext('2d');
+  x.imageSmoothingEnabled = false;
+  const put=(grid, ox, oy)=>{
+    for(let y=0;y<grid.length;y++){
+      const row=grid[y];
+      for(let i=0;i<row.length;i++){
+        const ch=row[i];
+        if(ch==='.'||ch===' ') continue;
+        x.fillStyle = pal[ch] || '#f0f';
+        x.fillRect(ox+i, oy+y, 1, 1);
+      }
+    }
+  };
+  const legs = pose==='hop'? GRID.legsTuck : pose==='wide'? GRID.legsWide : GRID.legsStand;
+  put(GRID.torso, 2, 0);
+  put(legs, 7, 25);
+  if(pose==='wind' || pose==='strike') put(GRID.armUp, 15, 12);
+  if(u.hasShield && pose!=='wind' && pose!=='strike') put(GRID.shield, pose==='block'? 17 : 16, pose==='block'? 14 : 20);
+  spriteCache.set(key, c);
+  return c;
+}
 
-  // shadow
-  bctx.fillStyle='rgba(0,0,0,.22)';
-  const shw=Math.max(8, 26*s - u.z*.05);
-  bctx.fillRect(px(sx-shw/2), px(gy+10), px(shw), 4);
+function drawUnit(u){
+  const gy=groundY()+LANES[u.lane];
+  const sx=px(u.x-G.camX);
+  if(sx<-180||sx>Vw+180) return;
+  const S=3*u.scale;
+  const f=u.facing;
+  const blue=u.team==='blue';
 
-  bctx.save(); bctx.translate(sx, px(gy - u.z)); bctx.scale(f*s, s);
+  bctx.fillStyle='rgba(0,0,0,.26)';
+  const sw=Math.max(10, 36*u.scale - u.z*.05);
+  bctx.beginPath(); bctx.ellipse(sx, gy+7, sw*.5, 4.5, 0, 0, 6.2832); bctx.fill();
+
+  let pose='idle';
+  if(u.dead) pose='dead';
+  else if(u.state==='stunned') pose='hit';
+  else if(u.state==='windup') pose='wind';
+  else if(u.state==='strike') pose='strike';
+  else if(u.state==='recover') pose='wide';
+  else if(u.blockHeld) pose='block';
+  else if(u.z>0) pose='hop';
+
+  const spr = spriteFor(u, pose);
+  const w=spr.width, h=spr.height;
+  const bob = (pose==='idle' && Math.sin(u.t*5)>0)? 1 : 0;
+
+  bctx.save();
+  bctx.imageSmoothingEnabled=false;
+  bctx.translate(sx, px(gy - u.z + bob*S));
+  bctx.scale(f, 1);
   if(u.dead){
-    const k=Math.min(1,u.deadT*3.2);
-    bctx.rotate(-f*k*1.5);
-    bctx.globalAlpha = u.deadT>6? Math.max(0,1-(u.deadT-6)*.7) : 1;
-    bctx.translate(0,-k*5);
+    const k=Math.min(1,u.deadT*3.4);
+    bctx.rotate(-k*1.45);
+    bctx.globalAlpha = u.deadT>7? Math.max(0,1-(u.deadT-7)*.6) : 1;
+    bctx.translate(0, -k*6);
+  } else if(pose==='hit'){
+    bctx.rotate(-0.12);
+  }
+  bctx.drawImage(spr, -w*S/2, -h*S, w*S, h*S);
+  bctx.restore();
+
+  if(!u.dead){
+    const swing = u.state==='windup'? -(u.t/u.w.windup)*1.5 :
+                  u.state==='strike'? -1.5+(u.t/u.w.strike)*2.3 :
+                  u.state==='recover'? 0.8-(u.t/u.w.recover)*0.8 : 0.15;
+    const handX = sx + f*(6*u.scale*3);
+    const handY = px(gy - u.z - 20*u.scale*3);
+    bctx.save();
+    bctx.translate(handX, handY);
+    bctx.scale(f,1);
+    bctx.rotate(swing);
+    const k = u.scale*1.15;
+    bctx.fillStyle='#2b2118';
+    bctx.fillRect(0,-2*k, 6*k, 4*k);
+    if(u.wkey==='spear'){
+      bctx.fillStyle='#8a6a3a'; bctx.fillRect(4*k,-1.5*k, u.w.reach*.75*k, 3*k);
+      bctx.fillStyle='#dfe5ea'; bctx.fillRect(4*k+u.w.reach*.75*k, -4*k, 9*k, 8*k);
+      bctx.fillStyle='#9aa3ad'; bctx.fillRect(4*k+u.w.reach*.75*k+9*k, -2*k, 6*k, 4*k);
+    } else if(u.wkey==='axe'){
+      bctx.fillStyle='#7a5a30'; bctx.fillRect(4*k,-1.5*k, 26*k, 4*k);
+      bctx.fillStyle='#b9c0c8'; bctx.fillRect(28*k,-11*k, 11*k, 22*k);
+      bctx.fillStyle='#8f99a3'; bctx.fillRect(28*k,-11*k, 4*k, 22*k);
+    } else if(u.wkey==='mace'){
+      bctx.fillStyle='#6b4a26'; bctx.fillRect(4*k,-1.5*k, 22*k, 4*k);
+      bctx.fillStyle='#9aa3ad'; bctx.fillRect(24*k,-9*k, 15*k, 17*k);
+      bctx.fillStyle='#c3cbd2'; bctx.fillRect(24*k,-9*k, 15*k, 4*k);
+    } else {
+      const L = (u.wkey==='dagger'? 16:32)*k;
+      bctx.fillStyle='#dfe5ea'; bctx.fillRect(6*k,-2*k, L, 4*k);
+      bctx.fillStyle='#b9c0c8'; bctx.fillRect(6*k, 0, L, 2*k);
+      bctx.fillStyle='#8a6a2a'; bctx.fillRect(2*k,-5*k, 5*k, 10*k);
+    }
+    bctx.restore();
   }
 
-  // ---- dark silhouette first: makes soldiers read clearly against the ground ----
-  const OUT='#191512';
-  bctx.fillStyle=OUT;
-  bctx.fillRect(-11,-26, 22, 26);   // legs block
-  bctx.fillRect(-15,-60, 30, 36);   // torso block
-  bctx.fillRect(-10,-79, 22, 21);   // head block
-  // legs
-  bctx.fillStyle='#2b2520';
-  if(air){ bctx.fillRect(-8,-21,7,13); bctx.fillRect(2,-17,7,11); }
-  else   { bctx.fillRect(-8,-24,7,22); bctx.fillRect(3,-24,7,22); }
-  bctx.fillStyle='#4a3620';
-  if(air){ bctx.fillRect(-9,-9,8,6); bctx.fillRect(2,-9,8,6); }
-  else   { bctx.fillRect(-9,-5,8,5); bctx.fillRect(3,-5,8,5); }
-  // torso: tunic + armor chest
-  bctx.fillStyle=tunic; bctx.fillRect(-12,-58,24,32);
-  bctx.fillStyle=tunicD; bctx.fillRect(-12,-34,24,8);
-  bctx.fillStyle=shade(tunic,-.12); bctx.fillRect(-12,-50,4,16);        // cloth shadow
-  bctx.fillStyle=armor; bctx.fillRect(-10,-58,20,16);
-  bctx.fillStyle='#eef2f6'; bctx.fillRect(-10,-58,20,3);                  // top highlight
-  bctx.fillStyle=shade(armor,-.16); bctx.fillRect(-10,-46,20,4);
-  bctx.fillStyle=tunic; bctx.fillRect(-10,-44,20,3);
-  bctx.fillStyle='#3a2a18'; bctx.fillRect(-12,-30,24,4);                  // belt
-  bctx.fillStyle=look? fac.trim : '#c9a44a'; bctx.fillRect(-3,-31,6,5);   // buckle
-  bctx.fillStyle=shade('#3a2a18',.25); bctx.fillRect(6,-30,7,7);          // pouch
-  bctx.fillStyle=armor; bctx.fillRect(-16,-61,8,10); bctx.fillRect(9,-61,8,10); // pauldrons
-  bctx.fillStyle=shade(armor,.14); bctx.fillRect(-16,-61,8,3); bctx.fillRect(9,-61,8,3);
-  if(u.isChamp){ bctx.fillStyle='#8e221b'; bctx.fillRect(-f*19,-60,8,34); bctx.fillStyle=fac.trim; bctx.fillRect(-f*19,-60,8,3); }  // cape
-  // head
-  const hw = look? (look.head===1? 18 : look.head===2? 15 : 16) : 16;
-  const hh = look? (look.head===2? 19 : 17) : 17;
-  const jx = look? (look.jaw===0? 1 : look.jaw===2? -1 : 0) : 0;
-  bctx.fillStyle=skin; bctx.fillRect(-hw/2,-59-hh, hw, hh);
-  bctx.fillStyle=skinL; bctx.fillRect(-hw/2,-59-hh, 3, hh-3);             // light side
-  bctx.fillStyle=skinD; bctx.fillRect(hw/2-3,-59-hh+2, 3, hh-4);          // shadow side
-  bctx.fillStyle=skinD; bctx.fillRect(-hw/2+jx,-63, hw-jx*2, 4);          // jaw line
-  bctx.fillStyle='#221c16'; bctx.fillRect(2,-70,3,4);                     // eye
-  bctx.fillStyle='#e8d9c0'; bctx.fillRect(2,-71,3,1);                     // brow light
-  if(look){
-    // beard styles
-    if(look.beard===1){ bctx.fillStyle=hairC; bctx.fillRect(-4,-64,9,3); }
-    else if(look.beard===2){ bctx.fillStyle=hairC; bctx.fillRect(-6,-64,13,5); bctx.fillRect(-6,-60,11,3); }
-    else if(look.beard===3){ bctx.fillStyle=hairC; bctx.fillRect(-6,-64,13,4); bctx.fillRect(-5,-60,11,8); }
-    // hair styles, drawn over the skull
-    const hy=-59-hh;
-    if(look.hair===0){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,6); }
-    else if(look.hair===1){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,5); bctx.fillRect(-hw/2-2,hy+3,4,12); bctx.fillRect(hw/2-2,hy+3,4,12); }
-    else if(look.hair===2){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,5); bctx.fillRect(-3,hy-9,7,7); }
-    else if(look.hair===3){ bctx.fillStyle=shade(skin,-.08); bctx.fillRect(-hw/2+1,hy+1,hw-2,3); }
-    else if(look.hair===4){ bctx.fillStyle=hairC; bctx.fillRect(-hw/2-1,hy-2,hw+2,5); bctx.fillRect(-hw/2-3,hy+3,4,16); }
-    else { bctx.fillStyle=hairC; bctx.fillRect(-2,hy-8,5,8); bctx.fillRect(-hw/2-1,hy-1,hw+2,4); }
-  }
-  // helmet (champion shows hair + headband instead, so the look is visible in battle)
-  if(u.isChamp){
-    bctx.fillStyle=fac.trim; bctx.fillRect(-10,-80,20,4);
-    bctx.fillStyle='#e05a4e'; bctx.fillRect(-2,-94,7,15); bctx.fillRect(-8,-88,6,9);
-  } else if(u.helm==='kettle'){
-    bctx.fillStyle=armor; bctx.fillRect(-11,-79,23,5); bctx.fillRect(-7,-85,14,7);
-    bctx.fillStyle='#8e969e'; bctx.fillRect(-11,-75,23,2);
-  } else if(u.helm==='dome'){
-    bctx.fillStyle=armor; bctx.fillRect(-9,-82,19,8);
-    bctx.fillStyle='#eef2f6'; bctx.fillRect(-9,-82,19,2);
-  } else {
-    bctx.fillStyle='#5a4028'; bctx.fillRect(-9,-81,18,7);
-  }
-  // shield (front arm)
-  if(u.hasShield){
-    const bx = u.blockHeld? 12 : -20, by = u.blockHeld? -58 : -52;
-    bctx.fillStyle= u.blockHeld? '#8fb8dd' : (blue?'#274b73':'#6e2418');
-    bctx.fillRect(bx, by, 8, 26); bctx.fillRect(bx-3, by+4, 14, 18);
-    bctx.fillStyle='#c9a44a'; bctx.fillRect(bx, by+11, 8, 5);              // boss
-  }
-  // weapon arm
-  bctx.save(); bctx.translate(8,-52); bctx.rotate(swing);
-  const w=u.w;
-  bctx.fillStyle=skinD; bctx.fillRect(0,-2,12,5);                          // arm
-  if(u.wkey==='spear'){
-    bctx.fillStyle='#8a6a3a'; bctx.fillRect(6,-1.5, w.reach*.8, 3);
-    bctx.fillStyle='#dfe5ea';
-    bctx.fillRect(6+w.reach*.8, -4, 9, 8); bctx.fillRect(13+w.reach*.8, -2, 6, 4);
-  } else if(u.wkey==='axe'){
-    bctx.fillStyle='#7a5a30'; bctx.fillRect(8,-2,28,5);
-    bctx.fillStyle='#b9c0c8'; bctx.fillRect(32,-11,10,22); bctx.fillRect(28,-7,6,14);
-  } else if(u.wkey==='mace'){
-    bctx.fillStyle='#6b4a26'; bctx.fillRect(8,-2,24,5);
-    bctx.fillStyle='#9aa3ad'; bctx.fillRect(32,-8,15,16); bctx.fillRect(30,-4,19,8);
-  } else {
-    const L = u.wkey==='dagger'? 20:38;
-    bctx.fillStyle='#d7dde4'; bctx.fillRect(11,-2, L, 5);
-    bctx.fillStyle='#8a6a2a'; bctx.fillRect(10,-6, 5, 13);
-  }
-  bctx.restore();
-  bctx.restore();
-  // hit flash: cheap white overlay instead of shadowBlur
   if(u.hitFlash>0 && !u.dead){
-    // flash the silhouette only, so it reads as a hit rather than a white box
-    const fa=Math.min(.6,u.hitFlash);
-    bctx.globalAlpha=fa; bctx.fillStyle='#fff';
-    bctx.fillRect(px(sx-15*s), px(gy-u.z-60*s), px(30*s), px(36*s));   // torso
-    bctx.fillRect(px(sx-11*s), px(gy-u.z-80*s), px(22*s), px(21*s));   // head
-    bctx.fillRect(px(sx-11*s), px(gy-u.z-26*s), px(22*s), px(26*s));   // legs
-    bctx.globalAlpha=1;
+    bctx.save();
+    bctx.globalAlpha=Math.min(.55,u.hitFlash);
+    bctx.globalCompositeOperation='lighter';
+    bctx.translate(sx, px(gy-u.z));
+    bctx.scale(f,1);
+    bctx.imageSmoothingEnabled=false;
+    bctx.drawImage(spr, -w*S/2, -h*S, w*S, h*S);
+    bctx.restore();
+    bctx.globalCompositeOperation='source-over';
   }
 
   if(!u.dead && u.hp<u.maxHp){
-    const bw=44;
-    bctx.fillStyle='rgba(0,0,0,.55)'; bctx.fillRect(px(sx-bw/2), px(gy-u.z-96*s), bw, 6);
-    bctx.fillStyle= blue? '#5aa9e6':'#e05a4e';
-    bctx.fillRect(px(sx-bw/2), px(gy-u.z-96*s), px(bw*Math.max(0,u.hp/u.maxHp)), 6);
+    const bw=Math.max(34, 30*u.scale);
+    const by=px(gy-u.z-h*S*0.92);
+    bctx.fillStyle='rgba(10,8,6,.78)'; bctx.fillRect(px(sx-bw/2), by, bw, 6);
+    bctx.fillStyle='#2b2118'; bctx.fillRect(px(sx-bw/2)+1, by+1, bw-2, 4);
+    bctx.fillStyle= blue? '#63b3ea':'#e2604f';
+    bctx.fillRect(px(sx-bw/2)+1, by+1, px((bw-2)*Math.max(0,u.hp/u.maxHp)), 4);
   }
   if(u.isChamp && !u.dead && G.mode!=='create'){
     bctx.fillStyle='#ffe9a8'; bctx.font='bold 13px sans-serif'; bctx.textAlign='center';
-    bctx.fillText('أنت', sx, px(gy-u.z-104*s));
+    bctx.fillText('أنت', sx, px(gy-u.z-h*S-8));
   }
 }
 
