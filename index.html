@@ -794,10 +794,19 @@ function applyDamage(a,t,dmg){
   if(t.dead) return;
   const facingAway=(a.x-t.x)*t.facing>0;
   if(t.state==='guard'&&facingAway){
-    t.st=Math.max(0,t.st-14); sBlock();
-    fxBurst(t.x,groundY()+laneOff(t.lane)-t.z-40,'dust2',Math.round(40*t.k),true);
-    spark(t.x,groundY()+laneOff(t.lane)-t.z-40,4,'#cfe6ff');
-    G.shake=Math.max(G.shake,3); return;
+    const cost=16;
+    if(t.st>=cost){
+      t.st-=cost; sBlock();
+      fxBurst(t.x,groundY()+laneOff(t.lane)-t.z-40,'dust2',Math.round(40*t.k),true);
+      spark(t.x,groundY()+laneOff(t.lane)-t.z-40,4,'#cfe6ff');
+      G.shake=Math.max(G.shake,3);
+      const chip=Math.max(1,Math.round(dmg*0.22));
+      t.hp-=chip; t.flash=.5;
+      dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+Math.round(chip),'#cfe6ff');
+      return;
+    }
+    t.state='idle'; t.st=0;
+    dmgText(t.x,groundY()+laneOff(t.lane)-t.z-108,'انكسر الدرع','#ffb0a0');
   }
   t.hp-=dmg; t.flash=1; t.hitT=.25;
   const dir=(t.x>=a.x)?1:-1;
@@ -864,6 +873,7 @@ function aiThink(u,dt){
   u.cd=Math.max(0,u.cd-dt);
 }
 function updateUnit(u,dt){
+  if(u.state!=='guard'&&u.state!=='atk'&&u.st<u.maxSt) u.st=Math.min(u.maxSt,u.st+13*dt);
   if(u.flash>0) u.flash=Math.max(0,u.flash-dt*5);
   if(u.hitT>0) u.hitT-=dt;
   if(u.dead){ u.deadT+=dt; u.vx*=.8; u.x+=u.vx*dt; return; }
@@ -882,7 +892,9 @@ function updateUnit(u,dt){
     const tot=u.w.windup+u.w.strike+u.w.recover;
     if(!u.hitDone&&u.t>=u.w.windup) hitCheck(u);
     if(u.t>=tot){ u.state='idle'; u.t=0; }
-  }else if(u.state==='guard'){
+  }
+    u.st=Math.max(0,u.st-16*dt);
+    if(u.st<=0){ u.state='idle'; }else if(u.state==='guard'){
     u.st-=dt*10; if(u.st<=0){ u.st=0; u.state='idle'; }
   }
   u.st=Math.min(u.maxSt,u.st+dt*10);

@@ -27,6 +27,15 @@ PROMOTE/UNDERLINGS AND THE SELF-MOVING WORLD ARE NEXT STAGE - do not attempt in 
 - Houses (x2) and a tower beside the road in the middle.
 - Next map pass if asked: castle hill is a flat blob, castle overlaps the القلعة node, top tree line reads like a hedge, houses slightly large.
 
+## NEXT RUN: guard is in code, playtests are owed (parent order: nothing else)
+Guard (v66, in index.html, committed): holding حماية costs 16 stamina per blocked blow, a held guard absorbs ~78% of the damage (22% chip) with a block FX and spark, holding it drains 16 stamina/second, stamina regenerates at 13/second when not guarding or attacking, and at zero stamina the guard breaks (state idle, "انكسر الدرع" text) so the next blow lands full. Guard only works when the attacker is in front (facingAway check already existed).
+
+Playtest protocol to run next:
+1. Set difficulty 1v1 on the map, stage 1, play with the on-screen controls only (no execute-js kills). Record: attempts to clear, champion HP at the end, soldiers lost, gold earned, shop prices at that moment.
+2. Same at 3v3 and at normal.
+3. Tune: stage-1 enemy HP/damage and gold, so a first-timer clears stage 1 on 1v1 without losing the champion, and shop prices are reachable in 2-3 wins.
+4. Record real numbers in the report, plus what changed after each run.
+
 ## Still to do (parent order)
 1. Guard: real block with stamina cost and a visible guard state (currently the button sets a state briefly).
 2. Play the loop end to end at least 3 times, one full run at 1v1 so a first-timer can clear stage 1. Tune gold/HP so stage 1 is winnable and shop prices mean something.
