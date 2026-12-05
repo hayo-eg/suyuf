@@ -1,5 +1,18 @@
 # Suyuf - next build (v59)
 
+## PARENT-ORDERED SEQUENCE (do in this order, no extra scope)
+1. Asset rebuild + monster scale done properly (integer snap, not a multiplier): real Tiny Swords terrain, Nanasha parallax, Combat Spark VFX, Oakhold/Tiny Swords UI, weather overlays.
+2. Real top-down campaign map screen: tap to move across territories, towns and monster camps drawn on the map, replacing the list of regions. Biggest visual jump.
+3. Difficulty setting: fighters per match, 1v1 up to large.
+4. Guard, and stamina that stops mashing.
+5. Play end to end at least 3 times, one full run with difficulty low enough for a first-timer to finish stage 1. Report with map screen + fight + celebration screenshots.
+PROMOTE/UNDERLINGS AND THE SELF-MOVING WORLD ARE NEXT STAGE - do not attempt in v59.
+
+## Ready to wire (already generated, not yet committed/deployed)
+- env-assets.js in /home/sandbox/suyuf: window.ENV2 with parallax.castle_town and parallax.dungeon_gate (5 layers each, 640x360), ground (Tilemap_Flat), elevation, water, bridge, tree, 18 deco tiles as data URIs. 700 KB. node --check passes.
+- Deploy step still needed: vault token, clone, copy index.html + env-assets.js, push, bump ?v=.
+
+
 ## Confirmed Deceron facts (from its own store/dev pages + player reviews; video unavailable)
 - Two sections: a top-down global map (tap to move/interact with towns, NPCs, enemies) and a separate 2D side-view combat screen.
 - Combat: hop-only movement (short/long jumps), stamina gates attack, hop and guard. Fights run up to 10v10.
