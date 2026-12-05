@@ -670,6 +670,19 @@ function drawBackground(){
     const h=22+Math.sin((x+G.camX*.22)*.012)*16+Math.sin((x+G.camX*.22)*.031)*7;
     bctx.fillRect(px(x), px(gy-h), 30, px(h));
   }
+  // treeline: a darker row of crowns just above the horizon (parallax 0.4)
+  bctx.fillStyle='#4f7a52';
+  for(let x=-40;x<Vw+40;x+=26){
+    const p=(x+G.camX*.4);
+    const h=13+Math.sin(p*.02)*5+Math.sin(p*.007)*7;
+    bctx.fillRect(px(x), px(gy-h-2), px(27), px(h+4));
+  }
+  bctx.fillStyle='#5f8f5e';
+  for(let x=-40;x<Vw+40;x+=26){
+    const p=(x+G.camX*.4);
+    const h=8+Math.sin(p*.02+.9)*4;
+    bctx.fillRect(px(x+4), px(gy-h-5), px(12), px(4));
+  }
   // trees (parallax)
   for(let i=0;i<7;i++){
     const tx = ((i*330 + 90) % (WORLD+200)) - G.camX*.55;
