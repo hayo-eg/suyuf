@@ -189,8 +189,9 @@
   .mnode.next .fl:after{border-left-color:#e05a3a}
   .mnode.fog .fl{background:#7d766a;opacity:.7}
   .mnode.fog .fl:after{border-left-color:#6b6257}
-  .mnode .nm{font-size:clamp(12px,3.4vw,15px);font-weight:900;color:#ffeec4;
-    text-shadow:0 1px 0 #000,0 0 5px #000,0 2px 3px rgba(0,0,0,.9);white-space:nowrap}
+  .mnode .nm{font-size:clamp(12px,3.4vw,15px);font-weight:900;color:#ffeec4;white-space:nowrap;
+    background:rgba(14,10,6,.72);padding:1px 6px;border-radius:4px;
+    border:1px solid rgba(201,164,74,.45);text-shadow:0 1px 2px #000}
   #champMark{position:absolute;transform:translate(-50%,-50%);transition:left .35s ease,top .35s ease;
     font-size:clamp(17px,5.2vw,24px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));pointer-events:none}
   .region{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
@@ -1022,7 +1023,7 @@ function paintMapLand(cvs,w,h){
   if(E3.castle&&E3.castle.complete&&E3.castle.naturalWidth){
     const cw=Math.min(w*0.21,T*4.2), ch2=cw*E3.castle.height/E3.castle.width;
     const nx=MNODE[4][0]/100*w, ny=MNODE[4][1]/100*h;
-    let px=nx-cw*0.55, py=ny-ch2*0.95;
+    let px=nx-cw*1.15, py=ny-ch2*0.80;
     px=Math.max(2,Math.min(w-cw-2,px)); py=Math.max(h*0.10,Math.min(h-ch2-2,py));
     cx.drawImage(E3.castle,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
   }
