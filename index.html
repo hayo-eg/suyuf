@@ -210,10 +210,10 @@ const P={
 const WORLD=1500;
 const LANE_FRAC=[0.10,0.19,0.28];
 const LANE_SCALE=[0.92,1.0,1.07];
-function laneOff(i){ return Vh*0.06 + i*0.86*88*K_BASE; }
+function laneOff(i){ return Vh*0.05 + i*0.92*88*K_BASE; }
 const GRAV=1900;
 
-function groundY(){ return Vh*0.52; }
+function groundY(){ return Vh*0.46; }
 
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
@@ -236,7 +236,7 @@ for(const k in ENV){ const im=new Image(); im.src=ENV[k]; im.decoding='async'; E
 
 /* ---------- look / factions ---------- */
 const SKINS=['#f2d0b0','#e6b98a','#d5a273','#bb7f54','#96603a','#6b4227'];
-const HAIRC=['#20170f','#4a3020','#7a5330','#a8794a','#d8c49a','#8c2f22'];
+const HAIRC=['#2b1e14','#553824','#7a5330','#a8794a','#d8c49a','#8c2f22'];
 const HAIRS=['قصير','طويل','كعكة','أصلع','ضفيرة','موهوك'];
 const BEARDS=['بدون','شارب','قصير','طويل'];
 const FACTIONS=[
@@ -703,7 +703,7 @@ function drawGround(){
   sh.addColorStop(0,'rgba(40,52,34,.45)'); sh.addColorStop(1,'rgba(40,52,34,0)');
   bctx.fillStyle=sh; bctx.fillRect(0,gy,Vw,26);
   /* packed-earth arena floor */
-  const top=gy+laneOff(0)-0.55*88*K_BASE, h=Vh-top+2;
+  const top=gy+laneOff(0)*0.62, h=Vh-top+2;
   bctx.fillStyle=P.earth; bctx.fillRect(0,top,Vw,h);
   bctx.fillStyle=P.earthDark; bctx.fillRect(0,top+Math.round(h*.30),Vw,Math.round(h*.70));
   bctx.fillStyle=P.earthLit; bctx.fillRect(0,top,Vw,3);
@@ -915,13 +915,14 @@ function champOverlays(g,ox,oy,s){
   const R=(x,y,w,h,col)=>{ g.fillStyle=col; g.fillRect(Math.round(ox+x*s),Math.round(oy+y*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s))); };
   const skin=SKINS[LOOK.skin], hair=HAIRC[LOOK.hairColor];
   g.globalAlpha=.50; R(84,66,30,30,skin); g.globalAlpha=1;
+  R(88,58,20,7,hair);                       /* hair at the nape */
   switch(LOOK.hair){
-    case 0: R(86,44,26,8,hair); R(84,52,8,12,hair); break;
-    case 1: R(86,42,26,9,hair); R(82,50,10,34,hair); R(108,50,8,26,hair); break;
-    case 2: R(96,26,10,14,hair); R(90,40,22,7,hair); break;
-    case 3: break;
-    case 4: R(84,48,8,44,hair); R(104,48,8,40,hair); break;
-    case 5: for(let i=0;i<5;i++) R(88+i*5,32+((i%2)?4:0),4,12,hair); break;
+    case 0: R(94,44,9,7,hair); R(96,40,5,5,hair); break;                       /* short crest */
+    case 1: R(94,30,8,20,hair); R(96,24,5,7,hair); break;                      /* long crest */
+    case 2: R(96,34,5,10,hair); R(92,24,13,9,hair); break;                     /* topknot */
+    case 3: break;                                                             /* bald */
+    case 4: R(92,44,6,14,hair); R(104,44,6,14,hair); R(96,50,8,5,hair); break; /* braid */
+    case 5: for(let i=0;i<4;i++) R(90+i*5,38-((i%2)?3:0),4,10,hair); break;    /* mohawk */
   }
   switch(LOOK.beard){
     case 0: break;
@@ -976,11 +977,16 @@ function drawPreview(){
   if(!img||!img.complete||!img.naturalWidth) return;
   const fs=img.height, n=Math.max(1,Math.round(img.width/fs));
   const fi=Math.floor(G.time*7)%n;
-  const s=1.95, frameH=fs*s, contentBottom=136*s;
+  const s=1.95, contentBottom=136*s;
   const ox=p.width/2-fs*s/2, oy=p.height-16-contentBottom;
-  /* shadow + stage */
-  g.fillStyle='rgba(0,0,0,.35)';
-  g.beginPath(); g.ellipse(p.width/2,p.height-14,58,9,0,0,6.283); g.fill();
+  /* plate */
+  g.fillStyle='rgba(24,14,10,.82)'; g.fillRect(6,6,p.width-12,p.height-12);
+  g.strokeStyle='#c9a44a'; g.lineWidth=3; g.strokeRect(7.5,7.5,p.width-15,p.height-15);
+  const glow=g.createRadialGradient(p.width/2,p.height*.62,10,p.width/2,p.height*.62,140);
+  glow.addColorStop(0,'rgba(232,190,110,.16)'); glow.addColorStop(1,'rgba(232,190,110,0)');
+  g.fillStyle=glow; g.fillRect(8,8,p.width-16,p.height-16);
+  g.fillStyle='rgba(0,0,0,.42)';
+  g.beginPath(); g.ellipse(p.width/2,p.height-16,58,9,0,0,6.283); g.fill();
   g.imageSmoothingEnabled=false;
   g.drawImage(img,fi*fs,0,fs,fs,ox,oy,fs*s,fs*s);
   champOverlays(g,ox,oy,s);
