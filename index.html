@@ -78,23 +78,27 @@
   .dot{width:13px;height:13px;border-radius:2px;border:1px solid rgba(0,0,0,.5)}
   .dot.blue{background:#3f6fa8}.dot.red{background:#a8302f}
 
-  #vitals{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(122px + env(safe-area-inset-bottom));
-    width:min(58vw,330px);z-index:5;pointer-events:none;padding:6px 7px 7px;border-radius:6px;
+  #vitals{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(178px + env(safe-area-inset-bottom));
+    width:min(76vw,360px);z-index:5;pointer-events:none;padding:7px 8px 8px;border-radius:7px;
     background:linear-gradient(#3a2318,#1b100c);border:2px solid var(--gold);
     box-shadow:inset 0 0 0 1px #0b0705, 0 6px 16px rgba(0,0,0,.6)}
-  .vbar{height:13px;border-radius:3px;background:#0d0806;border:1px solid #5a3f22;overflow:hidden;position:relative}
-  .vbar+.vbar{margin-top:5px;height:9px}
+  .vbar{height:17px;border-radius:3px;background:#0d0806;border:1px solid #5a3f22;overflow:hidden;position:relative}
+  .vbar+.vbar{margin-top:6px;height:12px}
   .vbar i{display:block;height:100%;width:100%;transition:width .12s}
   #hpfill{background:linear-gradient(#c23a2b,#7d1d15)}
   #stfill{background:linear-gradient(#e2c15f,#a3781f)}
   #stfill.low{background:linear-gradient(#d9503c,#8d2416)}
   #champTag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:9px;font-weight:900;color:rgba(255,240,205,.55);letter-spacing:1px}
+    font-size:clamp(10px,2.9vw,12px);font-weight:900;color:rgba(255,244,214,.92);
+    letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.85)}
 
   /* ---------- controls ---------- */
   #controls{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;
     display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;pointer-events:none;direction:ltr}
   .pad{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+  .caprow{display:flex;justify-content:center}
+  .cap{font-size:clamp(10px,2.8vw,12px);font-weight:900;color:#e6cf94;letter-spacing:1px;
+    text-shadow:0 1px 2px rgba(0,0,0,.9);pointer-events:none}
   .tbtn{border-radius:8px;border:2px solid var(--gold);
     background:linear-gradient(rgba(74,40,26,.86),rgba(26,14,10,.9));
     color:#f4e4c0;display:flex;align-items:center;justify-content:center;touch-action:none;
@@ -152,6 +156,23 @@
   .armyrow{display:flex;gap:5px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
   .pip{width:16px;height:16px;border-radius:3px;background:#8e2028;border:1px solid #c9a44a}
   .pip.off{background:#2a2420;border-color:#4a4034}
+  /* ---- top-down campaign map ---- */
+  #mapWrap{position:relative;width:min(560px,94vw);aspect-ratio:4/3;margin:2px auto 6px;
+    border-radius:14px;overflow:hidden;border:1px solid #4a3a26;
+    background:radial-gradient(120% 90% at 30% 20%,#7a8f56,#55693f 45%,#3c4a2e 100%);
+    box-shadow:inset 0 0 44px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.4);touch-action:manipulation}
+  #mapWrap svg{position:absolute;inset:0;width:100%;height:100%}
+  .mnode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
+    align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mnode .dot{width:clamp(30px,9vw,44px);height:clamp(30px,9vw,44px);border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4vw,19px);
+    background:#241d15;border:2px solid #6b5a3e;color:#cfc3ab;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+  .mnode.held .dot{background:#1f2a1c;border-color:#c9a44a;color:#e9c96b}
+  .mnode.next .dot{background:#3a1a18;border-color:#c23a2b;color:#ffd9c0;box-shadow:0 0 0 4px rgba(194,58,43,.20)}
+  .mnode.fog{opacity:.42}
+  .mnode .nm{font-size:clamp(10px,2.9vw,13px);color:#f0e7d3;text-shadow:0 1px 2px #000;white-space:nowrap}
+  #champMark{position:absolute;transform:translate(-50%,-50%);transition:left .35s ease,top .35s ease;
+    font-size:clamp(17px,5.2vw,24px);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));pointer-events:none}
   .region{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;
     border:1px solid #4a4034;background:linear-gradient(180deg,rgba(30,22,16,.92),rgba(20,15,11,.92));
     font-size:15px;color:#e8e2d4;position:relative;overflow:hidden}
@@ -200,19 +221,27 @@
 </div>
 
 <div id="controls" class="hidden">
-  <div class="pad" style="flex-direction:column;align-items:stretch">
+  <div class="pad" style="flex-direction:column;align-items:stretch;gap:6px">
+    <div class="caprow"><span class="cap">نطة</span></div>
     <div style="display:flex;gap:9px;justify-content:center">
       <div class="tbtn hopS" id="btnLeftS">◀</div>
       <div class="tbtn hopS" id="btnRightS">▶</div>
     </div>
+    <div class="caprow"><span class="cap">تحرّك</span></div>
     <div style="display:flex;gap:10px">
-      <div class="tbtn move" id="btnLeft">◀◀</div>
-      <div class="tbtn move" id="btnRight">▶▶</div>
+      <div class="tbtn move" id="btnLeft">◀</div>
+      <div class="tbtn move" id="btnRight">▶</div>
     </div>
   </div>
-  <div class="pad">
-    <div class="tbtn act block" id="btnBlock">🛡</div>
-    <div class="tbtn big" id="btnAtk">⚔</div>
+  <div class="pad" style="align-items:flex-end;gap:9px">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span class="cap">حماية</span>
+      <div class="tbtn act block" id="btnBlock">🛡</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span class="cap">هجوم</span>
+      <div class="tbtn big" id="btnAtk">⚔</div>
+    </div>
   </div>
 </div>
 
@@ -247,8 +276,10 @@
   <div class="empire"><div class="bar"><i id="empFill" style="width:0%"></i></div>
     <div class="cap" id="empCap">إمبراطوريتك</div></div>
   <div class="armyrow" id="armyRow"></div>
-  <div id="mapList" class="maplist"></div>
-  <button class="btn gold" id="mapShop">التطوير ⚒</button>
+  <div id="mapWrap"><svg id="mapSvg" viewBox="0 0 400 300" preserveAspectRatio="none"></svg><div id="champMark">🛡️</div></div>
+  <div id="mapHint" class="lbl" style="margin:0 0 7px"></div>
+  <button class="btn gold" id="mapGo">اهجم ⚔</button>
+  <button class="btn gold" id="mapShop" style="margin-top:9px">التطوير ⚒</button>
   <button class="btn small" id="mapLook" style="margin-top:9px">شخصيتك ⚔</button>
 </div>
 
@@ -891,20 +922,59 @@ function openMap(){
   for(let i=0;i<8;i++){
     const d=document.createElement('div'); d.className='pip'+(i<SAVE.army?'':' off'); pips.appendChild(d);
   }
-  const host=document.getElementById('mapList'); host.innerHTML='';
+  drawCampaignMap();
+  showScreen('map');
+}
+/* ---------- top-down campaign map ---------- */
+const MNODE=[[20,74],[34,58],[52,64],[70,42],[84,24]];
+let mapSel=1;
+function drawCampaignMap(){
+  const wrap=document.getElementById('mapWrap');
+  const svg=document.getElementById('mapSvg');
+  const pts=MNODE.map(([x,y])=>[x*4,y*3]);
+  let g='';
+  /* river and hills for a sense of land */
+  g+='<path d="M-10 250 C 70 232, 120 268, 190 244 S 320 214, 410 236" fill="none" stroke="#4a6b74" stroke-width="9" opacity=".55"/>';
+  g+='<path d="M-10 250 C 70 232, 120 268, 190 244 S 320 214, 410 236" fill="none" stroke="#6d97a0" stroke-width="4" opacity=".5"/>';
+  for(const [hx,hy,hr] of [[60,60,34],[150,40,26],[300,190,38],[350,120,24],[230,220,22]])
+    g+='<ellipse cx="'+hx+'" cy="'+hy+'" rx="'+hr+'" ry="'+(hr*.62)+'" fill="#3f5233" opacity=".55"/>';
+  /* roads */
+  let d='M '+pts.map(p=>p[0]+' '+p[1]).join(' L ');
+  g+='<path d="'+d+'" fill="none" stroke="#2b2418" stroke-width="7" opacity=".55"/>';
+  g+='<path d="'+d+'" fill="none" stroke="#c9b48a" stroke-width="3" stroke-dasharray="7 7" opacity=".65"/>';
+  svg.innerHTML=g;
+  /* nodes */
+  wrap.querySelectorAll('.mnode').forEach(e=>e.remove());
   STAGES.forEach((st,i)=>{
     const n=i+1, unlocked=n<=SAVE.stage, done=n<SAVE.stage;
-    const row=document.createElement('div');
-    row.className='region'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
-    row.innerHTML='<div class="flag">'+(done?'🚩':'')+'</div>'+
-      '<div class="nm">'+st.name+
-      '<div class="sub">'+(done?'أرضك · '+toArabic(st.n)+' أعداء':(unlocked?'جاهز للهجوم':'ضباب'))+'</div></div>';
-    const b=document.createElement('button'); b.className='go';
-    b.textContent=done?'أعد':(unlocked?'اهجم':'—'); b.disabled=!unlocked;
-    b.onclick=()=>startStage(n);
-    row.appendChild(b); host.appendChild(row);
+    const el=document.createElement('div');
+    el.className='mnode'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
+    el.style.left=MNODE[i][0]+'%'; el.style.top=MNODE[i][1]+'%';
+    el.innerHTML='<div class="dot">'+(done?'🚩':(unlocked?'⚔️':'🔒'))+'</div><div class="nm">'+st.name+'</div>';
+    el.onclick=()=>{
+      if(!unlocked) return;
+      mapSel=n; placeChampMark();
+      document.getElementById('mapHint').textContent=
+        st.name+' · '+toArabic(st.n)+' أعداء'+(done?' · أرضك':'');
+      document.getElementById('mapGo').textContent=done?'أعد المعركة ⚔':'اهجم ⚔';
+      document.getElementById('mapGo').disabled=false;
+    };
+    wrap.appendChild(el);
   });
-  showScreen('map');
+  if(mapSel<1||mapSel>SAVE.stage) mapSel=SAVE.stage;
+  placeChampMark();
+  const st=STAGES[mapSel-1];
+  document.getElementById('mapHint').textContent=st.name+' · '+toArabic(st.n)+' أعداء'+
+    (mapSel<SAVE.stage?' · أرضك':'');
+  const go=document.getElementById('mapGo');
+  go.textContent=mapSel<SAVE.stage?'أعد المعركة ⚔':'اهجم ⚔';
+  go.disabled=false;
+  go.onclick=()=>startStage(mapSel);
+}
+function placeChampMark(){
+  const m=document.getElementById('champMark');
+  m.style.left=MNODE[mapSel-1][0]+'%';
+  m.style.top=(MNODE[mapSel-1][1]-7)+'%';
 }
 function openShop(){
   G.mode='shop';
@@ -1160,6 +1230,15 @@ function drawGround(){
       bctx.fillRect(Math.round(x+4),Math.round(y+2),2,Math.round(4+s2*5));
     }
   }
+  /* raised far bank: a lip of taller grass at the back of the field */
+  const bank=gy+4;
+  bctx.fillStyle='rgba(38,50,28,.55)';
+  bctx.fillRect(0,bank,Vw,Math.round(10*K_BASE));
+  for(let i=0;i<Math.ceil(Vw/9)+2;i++){
+    const s3=rnd(i*3.3), x=i*9-((G.camX*1.02)%9);
+    bctx.fillStyle=s3>.5?'#4d6338':'#41562f';
+    bctx.fillRect(Math.round(x),Math.round(bank-(4+s3*7)),2,Math.round(5+s3*8));
+  }
   /* arena banner poles */
   bannerPole(30,gy,'#3f6fa8');
   bannerPole(WORLD-30,gy,P.banner);
@@ -1208,17 +1287,18 @@ function drawBackProps(){
 /* ---------- drawing units ---------- */
 function drawUnit(u){
   const sx=u.x-G.camX, gy=groundY()+laneOff(u.lane);
-  const d=192*u.k;
-  const sw=d*(u.dead?.17:.14), sh=Math.max(2,d*.030);
+  /* the drawn size of THIS sprite: 32px cells for monsters, 64px for soldiers */
+  const d=(u.mon?32:64)*u.k;
+  const sw=d*(u.dead?.17:.15), sh=Math.max(2,d*.034);
   bctx.globalAlpha=.22-Math.min(.14,u.z/420);
   bctx.fillStyle='#1b1a14';
   bctx.beginPath(); bctx.ellipse(sx,gy+1,sw,sh,0,0,6.283); bctx.fill();
   bctx.globalAlpha=1;
   drawSprite(u,sx,gy,animFor(u),u.flash>0?u.flash*.45:null);
   if(u.dead) return;
-  const top=u.mon?(gy-u.z-(u.hover||0)-d-12)
-                 :(gy-u.z-d*0.90+spriteTop(spriteKey(u,animFor(u)))*d-7);
-  const bw=Math.max(16,d*.17), bx=sx-bw/2;
+  /* bar sits just above this unit's own head at any zoom */
+  const top=gy-u.z-(u.hover||0)-d-9;
+  const bw=Math.max(20,d*.50), bx=sx-bw/2;
   if(u.isChamp){
     bctx.fillStyle='rgba(20,12,8,.85)'; bctx.fillRect(bx-1,top-1,bw+2,6);
     bctx.fillStyle='#c9a44a'; bctx.fillRect(bx,top,bw,1);
@@ -1229,6 +1309,36 @@ function drawUnit(u){
     bctx.fillStyle='rgba(20,12,8,.62)'; bctx.fillRect(bx,top,bw,3);
     bctx.fillStyle=u.team==='blue'?'#5f9bd8':'#c94a3d';
     bctx.fillRect(bx,top,bw*Math.max(0,u.hp/u.maxHp),3);
+  }
+}
+function drawForeground(){
+  /* near grass bank in front of the fighters: depth, and it frames the field */
+  const gy=groundY();
+  const T=64*K_BASE*1.7;
+  const top=gy+laneOff(2)+0.30*88*K_BASE;
+  if(top>Vh) return;
+  const off=(((G.camX*1.24)%T)+T)%T;
+  bctx.imageSmoothingEnabled=false;
+  if(E2.ground&&E2.ground.complete&&E2.ground.naturalWidth){
+    const rows=Math.ceil((Vh-top)/T)+1;
+    for(let r=0;r<rows;r++)for(let c=-1;c<Math.ceil(Vw/T)+2;c++){
+      bctx.drawImage(E2.ground,64,64,64,64,Math.round(c*T-off),Math.round(top+r*T),Math.ceil(T)+1,Math.ceil(T)+1);
+    }
+  }
+  const g=bctx.createLinearGradient(0,top-6,0,Vh);
+  g.addColorStop(0,'rgba(24,34,20,.72)'); g.addColorStop(.35,'rgba(26,36,22,.55)'); g.addColorStop(1,'rgba(18,26,16,.80)');
+  bctx.fillStyle=g; bctx.fillRect(0,top-6,Vw,Vh-top+6);
+  for(let i=0;i<Math.ceil(Vw/11)+2;i++){
+    const s3=rnd(i*7.7), x=i*11-((G.camX*1.24)%11);
+    bctx.fillStyle=s3>.5?'#3a4c2c':'#2f4025';
+    bctx.fillRect(Math.round(x),Math.round(top-(3+s3*10)),3,Math.round(6+s3*12));
+  }
+  const deco=E2.deco;
+  if(deco.length){
+    for(let i=0;i<5;i++){
+      const s3=rnd(i*17.3);
+      drawDeco(deco[[3,6,4,7,5][i%5]],i*Vw*0.28+40+s3*90,top+8+s3*22,1.24,(0.9+s3*0.7)*K_BASE,(i%2)===0);
+    }
   }
 }
 function drawParts(){
@@ -1290,6 +1400,7 @@ function render(){
     for(const u of sorted) drawUnit(u);
     drawParts(); drawFx(); drawTexts();
   }
+  drawForeground();
   vignette();
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.imageSmoothingEnabled=false;
