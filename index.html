@@ -682,13 +682,18 @@ function drawBackground(){
   bctx.fillStyle='#5f9645'; bctx.fillRect(0,px(gy),Vw,5);
   bctx.fillStyle='#76b257'; bctx.fillRect(0,px(gy+5),Vw,3);
   // worn earth band where the armies fight
-  const dirtTop = gy + LANES[0] - 6;
-  bctx.fillStyle='#8a7048'; bctx.fillRect(0, px(dirtTop), Vw, px(64));
-  bctx.fillStyle='#7d6440'; bctx.fillRect(0, px(dirtTop+18), Vw, px(30));
-  bctx.fillStyle='rgba(120,96,58,.55)';
-  for(let x=0;x<Vw;x+=17){ const w=10+((x*7)%13); bctx.fillRect(px(x+((x*11)%9)), px(dirtTop+4+((x*29)%40)), px(w), px(3)); }
-  bctx.fillStyle='rgba(160,132,86,.5)';
-  for(let x=0;x<Vw;x+=23){ bctx.fillRect(px(x+((x*17)%11)), px(dirtTop+30+((x*13)%22)), px(6), px(2)); }
+  const dirtTop = gy + LANES[0] - 8;
+  const dirtH = Math.max(20, Vh - dirtTop);
+  bctx.fillStyle='#8a7048'; bctx.fillRect(0, px(dirtTop), Vw, px(dirtH));
+  bctx.fillStyle='#7d6440'; bctx.fillRect(0, px(dirtTop+14), Vw, px(Math.max(10, dirtH-14)));
+  bctx.fillStyle='#93794e'; bctx.fillRect(0, px(dirtTop), Vw, px(4));
+  bctx.fillStyle='rgba(120,96,58,.5)';
+  for(let x=0;x<Vw;x+=17){ const w=10+((x*7)%13); bctx.fillRect(px(x+((x*11)%9)), px(dirtTop+6+((x*29)%Math.max(12,dirtH-10))), px(w), px(3)); }
+  bctx.fillStyle='rgba(166,140,94,.45)';
+  for(let x=0;x<Vw;x+=23){ bctx.fillRect(px(x+((x*17)%11)), px(dirtTop+18+((x*13)%Math.max(10,dirtH-20))), px(6), px(2)); }
+  // grass creeping over the top edge of the dirt
+  bctx.fillStyle='#5c9642';
+  for(let x=0;x<Vw;x+=9){ const hh=3+((x*5)%4); bctx.fillRect(px(x+((x*7)%5)), px(dirtTop-hh), px(3), px(hh)); }
   // grass tufts
   for(let x=0;x<Vw;x+=11){
     const seed=(Math.floor((x+G.camX)*0.7)*2654435761)>>>0;
@@ -818,14 +823,13 @@ const GRID = {
   ],
   shield: [
     '..kkkkkk..',
-    '.kaaaaaak.',
-    'kaLLaLLaak',
-    'kaaaaaaaak',
-    'kaaaggaaak',
-    'kaaaggaaak',
-    'kaaaaaaaak',
-    'kaAAAAAAak',
-    '.kaaaaaak.',
+    '.kaaaaak..',
+    'kattggttak',
+    'kattggttak',
+    'kattgttttk',
+    'kattgttttk',
+    'kattggttak',
+    '.kaaaaak..',
     '..kkkkkk..',
   ],
 };
