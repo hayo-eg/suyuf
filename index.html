@@ -1119,7 +1119,8 @@ function drawCampaignMap(){
     const el=document.createElement('div');
     el.className='mnode'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
     el.style.left=MNODE[i][0]+'%'; el.style.top=MNODE[i][1]+'%';
-    el.innerHTML='<div class="dot"><span class="fl"></span></div><div class="nm">'+st.name+'</div>';
+    const ico=done?'★':(unlocked?'▶':'•');
+    el.innerHTML='<div class="dot">'+ico+'</div><div class="nm">'+st.name+'</div>';
     el.onclick=()=>{
       if(!unlocked) return;
       mapSel=n; placeChampMark();
