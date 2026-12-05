@@ -492,7 +492,7 @@ function updateUnit(u, dt){
     for(const o of G.units){
       if(o===u||o.dead) continue;
       const d=u.x-o.x, ad=Math.abs(d);
-      if(ad<84){ u.x += Math.sign(d||1)*(84-ad)*2.1*dt; }
+      if(ad<108){ u.x += Math.sign(d||1)*(108-ad)*2.1*dt; }
     }
   }
 }
@@ -916,7 +916,7 @@ function tsDraw(u, sx, gy, anim, flash){
     bctx.rotate(-k*1.4); bctx.translate(0, -k*4);
     bctx.globalAlpha = u.deadT>7? Math.max(0,1-(u.deadT-7)*.6) : 1;
   } else if(u.state==='stunned'){ bctx.rotate(-0.10); }
-  bctx.drawImage(img, fi*fs, 0, fs, fs, -d/2, -d + 8*u.scale, d, d);
+  bctx.drawImage(img, fi*fs, 0, fs, fs, -d/2, -d + d*0.11, d, d);
   bctx.restore();
   return d;
 }
@@ -938,7 +938,7 @@ function drawUnit(u){
 
   if(!u.dead && u.hp<u.maxHp){
     const bw = Math.max(30, 26*u.scale);
-    const by = px(gy - u.z - d*0.94);
+    const by = px(gy - u.z - d*0.70);
     bctx.fillStyle='rgba(10,8,6,.78)'; bctx.fillRect(px(sx-bw/2), by, bw, 6);
     bctx.fillStyle='#2b2118'; bctx.fillRect(px(sx-bw/2)+1, by+1, bw-2, 4);
     bctx.fillStyle = blue? '#63b3ea':'#e2604f';
@@ -946,7 +946,7 @@ function drawUnit(u){
   }
   if(u.isChamp && !u.dead && G.mode!=='create'){
     bctx.fillStyle='#ffe9a8'; bctx.font='bold 13px sans-serif'; bctx.textAlign='center';
-    bctx.fillText('أنت', sx, px(gy-u.z-d*0.94-10));
+    bctx.fillText('أنت', sx, px(gy-u.z-d*0.70-10));
   }
 }
 
