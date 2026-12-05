@@ -950,11 +950,14 @@ function startStage(n){
 /* ---------- battle setup ---------- */
 let K_BASE=1;
 function setZoom(){
+  /* fit the whole formation on screen: bigger battles zoom out and shrink units,
+     instead of leaving half the army off-screen */
   const wide=W>H;
-  const targetH=wide?104:118;
-  const across=wide?7.6:3.2;
-  const unitW=targetH*(78/88);
-  Z=Math.max(.62,Math.min(2.4,W/(across*unitW)));
+  const baseSpan=wide?700:380;
+  const span=Math.max(baseSpan,(G&&G.fitSpan)||0);
+  Z=Math.max(.30,Math.min(2.4,W/span));
+  const baseH=wide?104:118;
+  const targetH=Math.max(wide?54:58,Math.min(baseH,baseH*Math.sqrt(baseSpan/span)));
   K_BASE=targetH/(88*Z);
   resize();
 }
@@ -970,18 +973,22 @@ function startBattle(){
   const mine=(SAVE.unlocked.length?SAVE.unlocked:KIND_LIST);
   for(let i=1;i<n;i++){
     const kind=mine[i%mine.length];
-    const u=makeUnit('blue',i%3,mid-150-(i*92+Math.random()*18),kind,KINDS[kind].weapons[0],false);
+    const u=makeUnit('blue',i%3,mid-150-(i*62+Math.random()*14),kind,KINDS[kind].weapons[0],false);
     u.dmgMul=1+0.12*SAVE.dmg;
     G.units.push(u);
   }
   const en=st.n, emul=1+(G.stage-1)*0.10;
   for(let i=0;i<en;i++){
     const mon=st.mons[i%st.mons.length];
-    const u=makeMonster('red',(i*2)%3,mid+110+i*92+Math.random()*18,mon);
+    const u=makeMonster('red',(i*2)%3,mid+100+i*62+Math.random()*14,mon);
     u.hp=u.maxHp=Math.round(u.maxHp*emul*(st.boss&&i===0?1.4:1));
     u.dmgMul=emul;
     G.units.push(u);
   }
+  /* frame the whole battle */
+  const xs=G.units.map(u=>u.x);
+  G.fitSpan=(Math.max(...xs)-Math.min(...xs))+190;
+  setZoom();
   G.camX=Math.max(0,champ.x-Vw*.42);
   document.getElementById('waveLbl').textContent=st.name+' '+toArabic(G.stage||1);
   document.getElementById('hud').classList.remove('hidden');
