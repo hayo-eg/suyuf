@@ -324,7 +324,7 @@ function startBattle(){
   const total = m + n;
   const frac = Math.max(.19, .45 - (total-2)*(.26/18));
   Z = Math.max(.9, Math.min(3.4, H*frac/158));
-  Z = Math.min(Z, W/200);   // never zoom so far in that the screen shows less than ~2 fighters
+  Z = Math.min(Z, W/300);   // keep roughly three fighters visible across the screen
   resize();
   startMusic(); startCrowd();
   document.getElementById('title').classList.add('hidden');
@@ -488,7 +488,7 @@ function updateUnit(u, dt){
     for(const o of G.units){
       if(o===u||o.dead) continue;
       const d=u.x-o.x, ad=Math.abs(d);
-      if(ad<72){ u.x += Math.sign(d||1)*(72-ad)*2.1*dt; }
+      if(ad<84){ u.x += Math.sign(d||1)*(84-ad)*2.1*dt; }
     }
   }
 }
