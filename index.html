@@ -404,6 +404,10 @@ const E3={trees:[]};
   const mk=u=>{ const im=new Image(); im.src=u; im.decoding='async'; return im; };
   ['house','tower'].forEach(k=>{ if(src[k]) E3[k]=mk(src[k]); });
 })();
+(function(){
+  const src=(typeof ENV5!=='undefined')?ENV5:(window.ENV5||null); if(!src) return;
+  if(src.castle){ const im=new Image(); im.src=src.castle; im.decoding='async'; E3.castle=im; }
+})();
 const GRASS_CELLS=[[1,1]];
 const SAND_CELLS=[[6,1]];
 function sceneKey(){ return ((G&&G.stage)||1)>=4?'dungeon_gate':'castle_town'; }
@@ -1026,17 +1030,19 @@ function paintMapLand(cvs,w,h){
       }
     }
     /* a woodland line closing the top edge of the land */
-    for(let i2=0;i2<14;i2++){
-      const t=E3.trees[i2%E3.trees.length];
-      if(!(t&&t.complete&&t.naturalWidth)) continue;
-      const rx=(i2/14)*w+T*0.4, th=T*(0.75+rnd(i2*3.7)*0.5), tw=th*t.width/t.height;
-      cx.drawImage(t,Math.round(rx-tw/2),Math.round(h*0.03-th*0.45),Math.round(tw),Math.round(th));
+    for(const [cxr,cwid] of [[0.10,0.14],[0.44,0.10],[0.82,0.13]]){
+      for(let i2=0;i2<4;i2++){
+        const t=E3.trees[(i2+Math.round(cxr*10))%E3.trees.length];
+        if(!(t&&t.complete&&t.naturalWidth)) continue;
+        const rx=(cxr+(rnd(i2*4.3+cxr*7)-.5)*cwid)*w, th=T*(0.7+rnd(i2*3.7+cxr)*0.6), tw=th*t.width/t.height;
+        cx.drawImage(t,Math.round(rx-tw/2),Math.round(h*0.035-th*0.42),Math.round(tw),Math.round(th));
+      }
     }
   }
   /* the castle: the destination of the campaign */
   if(E3.castle&&E3.castle.complete&&E3.castle.naturalWidth){
-    const cw=Math.min(w*0.27,T*5.6), ch2=cw*E3.castle.height/E3.castle.width;
-    const px=Math.max(2,Math.min(w-cw-2,w*0.56)), py=Math.max(h*0.10,h*0.20-ch2*0.55);
+    const cw=Math.min(w*0.22,T*4.4), ch2=cw*E3.castle.height/E3.castle.width;
+    const px=Math.max(2,Math.min(w-cw-2,w*0.47)), py=Math.max(h*0.11,h*0.22-ch2*0.62);
     /* hill under the castle */
     cx.fillStyle='#41562f';
     cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.94,cw*0.72,ch2*0.20,0,0,6.283); cx.fill();
@@ -1048,18 +1054,18 @@ function paintMapLand(cvs,w,h){
   }
   /* a settlement beside the road so the middle of the land has life */
   if(E3.house&&E3.house.complete&&E3.house.naturalWidth){
-    const hw=T*2.0, hh=hw*E3.house.height/E3.house.width;
-    for(const [hx,hy] of [[0.40,0.50],[0.56,0.40]]){
+    const hw=T*1.15, hh=hw*E3.house.height/E3.house.width;
+    for(const [hx,hy] of [[0.335,0.485],[0.415,0.565]]){
       cx.fillStyle='rgba(12,16,10,.30)';
       cx.beginPath(); cx.ellipse(hx*w,hy*h+hh*0.42,hw*0.55,hh*0.18,0,0,6.283); cx.fill();
       cx.drawImage(E3.house,Math.round(hx*w-hw/2),Math.round(hy*h-hh*0.5),Math.round(hw),Math.round(hh));
     }
   }
   if(E3.tower&&E3.tower.complete&&E3.tower.naturalWidth){
-    const tw2=T*1.5, th2=tw2*E3.tower.height/E3.tower.width;
+    const tw2=T*0.95, th2=tw2*E3.tower.height/E3.tower.width;
     cx.fillStyle='rgba(12,16,10,.30)';
-    cx.beginPath(); cx.ellipse(0.48*w,0.66*h+th2*0.42,tw2*0.5,th2*0.16,0,0,6.283); cx.fill();
-    cx.drawImage(E3.tower,Math.round(0.48*w-tw2/2),Math.round(0.66*h-th2*0.5),Math.round(tw2),Math.round(th2));
+    cx.beginPath(); cx.ellipse(0.365*w,0.455*h+th2*0.42,tw2*0.5,th2*0.16,0,0,6.283); cx.fill();
+    cx.drawImage(E3.tower,Math.round(0.365*w-tw2/2),Math.round(0.455*h-th2*0.5),Math.round(tw2),Math.round(th2));
   }
   /* river with banks and a bend */
   const water=E2.water;
