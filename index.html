@@ -210,7 +210,7 @@ const P={
 const WORLD=1500;
 const LANE_FRAC=[0.10,0.19,0.28];
 const LANE_SCALE=[0.92,1.0,1.07];
-function laneOff(i){ return Vh*0.555 + i*0.62*88*K_BASE; }
+function laneOff(i){ return Vh*0.08 + i*0.60*88*K_BASE; }
 const GRAV=1900;
 
 function groundY(){ return Vh*0.52; }
@@ -683,6 +683,11 @@ function drawGround(){
   const gy=groundY();
   bctx.fillStyle=P.grass; bctx.fillRect(0,gy,Vw,Vh-gy+2);
   tileBand('grass',gy,Vh-gy+2,1,.62);
+  /* depth: darker toward the horizon, warmer near the camera */
+  const dg=bctx.createLinearGradient(0,gy,0,Vh);
+  dg.addColorStop(0,'rgba(30,42,26,.42)'); dg.addColorStop(.35,'rgba(30,42,26,.10)');
+  dg.addColorStop(1,'rgba(120,110,70,.10)');
+  bctx.fillStyle=dg; bctx.fillRect(0,gy,Vw,Vh-gy+2);
   /* soft shadow under the treeline */
   const sh=bctx.createLinearGradient(0,gy,0,gy+26);
   sh.addColorStop(0,'rgba(40,52,34,.45)'); sh.addColorStop(1,'rgba(40,52,34,0)');
