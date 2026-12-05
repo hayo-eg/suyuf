@@ -8,7 +8,22 @@
 5. Play end to end at least 3 times, one full run with difficulty low enough for a first-timer to finish stage 1. Report with map screen + fight + celebration screenshots.
 PROMOTE/UNDERLINGS AND THE SELF-MOVING WORLD ARE NEXT STAGE - do not attempt in v59.
 
-## Ready to wire (already generated, not yet committed/deployed)
+## Done in v59-v62 (live)
+- Parallax backdrop (Nanasha castle_town / dungeon_gate by stage) + tiled Tiny Swords grass ground, deco props, foreground bank. env-assets.js wired.
+- Monsters on an integer pixel grid (px per monster in MON: 2 small, 3 medium, 4 cyclops).
+- Camera fits the whole formation; squad holds lanes and standoff slots; enemies clamped to their own half.
+- HP bars track their own sprite height; vitals readable above a labelled control pad (نطة / تحرّك / حماية / هجوم).
+- Top-down campaign map drawn on canvas from pack tiles: grass, water river, dirt road, deco, elevation shading, wooden frame. Flags + names on top.
+- Battle size setting 1v1 / 3v3 / normal, saved in SAVE.diff.
+- Celebration centred with clean stat rows.
+
+## Still to do (parent order)
+1. Guard: real block with stamina cost and a visible guard state (currently the button sets a state briefly).
+2. Play the loop end to end at least 3 times, one full run at 1v1 so a first-timer can clear stage 1. Tune gold/HP so stage 1 is winnable and shop prices mean something.
+3. Map polish: bridge tile where the road crosses the river; trees cut from Tree.png (768x576, 64px cells, trees occupy cols 0-3 rows 0-2) instead of bushes only.
+4. Unity project folder + Arabic README (parked until the game holds up).
+
+## Ready to wire (already generated)
 - env-assets.js in /home/sandbox/suyuf: window.ENV2 with parallax.castle_town and parallax.dungeon_gate (5 layers each, 640x360), ground (Tilemap_Flat), elevation, water, bridge, tree, 18 deco tiles as data URIs. 700 KB. node --check passes.
 - Deploy step still needed: vault token, clone, copy index.html + env-assets.js, push, bump ?v=.
 
