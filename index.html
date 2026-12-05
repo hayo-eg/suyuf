@@ -184,7 +184,11 @@
     box-shadow:0 0 0 2px rgba(10,7,4,.85),0 3px 8px rgba(0,0,0,.7)}
   .mnode.held .dot{background:#1f2a1c;border-color:#c9a44a;color:#e9c96b}
   .mnode.next .dot{background:#3a1a18;border-color:#c23a2b;color:#ffd9c0;box-shadow:0 0 0 4px rgba(194,58,43,.20)}
-  .mnode.fog{opacity:.42}
+  .mnode.fog{opacity:.85}
+  .mnode.fog .dot{border-color:#8f8168;color:#cfc3ab;
+    background:radial-gradient(circle at 40% 32%,#2b2a22,#14120d 78%);
+    box-shadow:0 0 0 2px rgba(10,7,4,.8),0 2px 6px rgba(0,0,0,.6)}
+  .mnode.fog .nm{color:#cfc3ab;border-color:rgba(143,129,104,.5);background:rgba(14,10,6,.6)}
   .mnode .fl{position:relative;width:3px;height:18px;background:#e9c96b;border-radius:1px}
   .mnode .fl:after{content:'';position:absolute;left:3px;top:0;width:0;height:0;
     border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:11px solid #c23a2b}
@@ -394,6 +398,11 @@ const E3={trees:[]};
   const mk=u=>{ const im=new Image(); im.src=u; im.decoding='async'; return im; };
   E3.trees=(src.trees||[]).map(mk);
   ['castle','ridge','bridge'].forEach(k=>{ if(src[k]) E3[k]=mk(src[k]); });
+})();
+(function(){
+  const src=(typeof ENV4!=='undefined')?ENV4:(window.ENV4||null); if(!src) return;
+  const mk=u=>{ const im=new Image(); im.src=u; im.decoding='async'; return im; };
+  ['house','tower'].forEach(k=>{ if(src[k]) E3[k]=mk(src[k]); });
 })();
 const GRASS_CELLS=[[1,1]];
 const SAND_CELLS=[[6,1]];
@@ -992,41 +1001,65 @@ function paintMapLand(cvs,w,h){
   const vg=cx.createRadialGradient(w*.45,h*.42,Math.min(w,h)*.15,w*.5,h*.5,Math.max(w,h)*.72);
   vg.addColorStop(0,'rgba(255,244,200,.10)'); vg.addColorStop(.55,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(12,18,10,.55)');
   cx.fillStyle=vg; cx.fillRect(0,0,w,h);
-  /* mountain ridge along the top edge */
-  if(E3.ridge&&E3.ridge.complete&&E3.ridge.naturalWidth){
-    const rh=h*0.26, rw=rh*E3.ridge.width/E3.ridge.height;
-    for(let x=-20;x<w+rw;x+=rw) cx.drawImage(E3.ridge,Math.round(x),Math.round(-rh*0.16),Math.round(rw),Math.round(rh));
-    const sh=cx.createLinearGradient(0,0,0,h*0.34);
-    sh.addColorStop(0,'rgba(16,22,14,.55)'); sh.addColorStop(1,'rgba(16,22,14,0)');
-    cx.fillStyle=sh; cx.fillRect(0,0,w,h*0.34);
-  }
   /* forests: clusters of real tree sprites on the left and right flanks */
   if(E3.trees.length){
-    const zones=[[0.02,0.30],[0.66,0.98]];
+    const zones=[[0.00,0.26],[0.70,1.00]];
     let ti=0;
     for(const z of zones){
-      for(let i=0;i<16;i++){
-        const rx=(z[0]+rnd(i*3.9+z[0]*10)*(z[1]-z[0]))*w;
-        const ry=(0.16+rnd(i*7.1+z[1]*10)*0.62)*h;
-        if(ry<h*0.30) continue;
-        let near=false;
-        for(const nn of MNODE) if(Math.hypot(rx-nn[0]/100*w,ry-nn[1]/100*h)<T*2.1) near=true;
-        if(near) continue;
-        const t=E3.trees[(ti++)%E3.trees.length];
-        if(!(t&&t.complete&&t.naturalWidth)) continue;
-        const th=T*(1.7+rnd(i*2.3)*1.5), tw=th*t.width/t.height;
-        cx.globalAlpha=.97;
-        cx.drawImage(t,Math.round(rx-tw/2),Math.round(ry-th),Math.round(tw),Math.round(th));
-        cx.globalAlpha=1;
+      for(let k=0;k<5;k++){
+        const bx=(z[0]+rnd(k*3.1+z[0]*9)*(z[1]-z[0]))*w;
+        const by=(0.18+rnd(k*6.7+z[1]*9)*0.62)*h;
+        for(let m=0;m<3;m++){
+          const rx=bx+(rnd(k*11.3+m*4.1)-.5)*T*1.9;
+          const ry=by+(rnd(k*5.7+m*8.3)-.5)*T*1.5;
+          if(ry<h*0.14) continue;
+          let near=false;
+          for(const nn of MNODE) if(Math.hypot(rx-nn[0]/100*w,ry-nn[1]/100*h)<T*1.9) near=true;
+          if(near) continue;
+          const t=E3.trees[(ti++)%E3.trees.length];
+          if(!(t&&t.complete&&t.naturalWidth)) continue;
+          const th=T*(0.85+rnd(k*2.3+m*1.7)*0.65), tw=th*t.width/t.height;
+          cx.globalAlpha=.97;
+          cx.drawImage(t,Math.round(rx-tw/2),Math.round(ry-th),Math.round(tw),Math.round(th));
+          cx.globalAlpha=1;
+        }
       }
+    }
+    /* a woodland line closing the top edge of the land */
+    for(let i2=0;i2<14;i2++){
+      const t=E3.trees[i2%E3.trees.length];
+      if(!(t&&t.complete&&t.naturalWidth)) continue;
+      const rx=(i2/14)*w+T*0.4, th=T*(0.75+rnd(i2*3.7)*0.5), tw=th*t.width/t.height;
+      cx.drawImage(t,Math.round(rx-tw/2),Math.round(h*0.03-th*0.45),Math.round(tw),Math.round(th));
     }
   }
   /* the castle: the destination of the campaign */
   if(E3.castle&&E3.castle.complete&&E3.castle.naturalWidth){
-    const cw=Math.min(w*0.21,T*4.2), ch2=cw*E3.castle.height/E3.castle.width;
-    const nx=MNODE[4][0]/100*w, ny=MNODE[4][1]/100*h;
-    let px=w*0.60, py=h*0.02;
+    const cw=Math.min(w*0.27,T*5.6), ch2=cw*E3.castle.height/E3.castle.width;
+    const px=Math.max(2,Math.min(w-cw-2,w*0.56)), py=Math.max(h*0.10,h*0.20-ch2*0.55);
+    /* hill under the castle */
+    cx.fillStyle='#41562f';
+    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.94,cw*0.72,ch2*0.20,0,0,6.283); cx.fill();
+    cx.fillStyle='rgba(30,42,22,.55)';
+    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.99,cw*0.72,ch2*0.13,0,0,6.283); cx.fill();
+    cx.fillStyle='rgba(10,14,8,.35)';
+    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.95,cw*0.55,ch2*0.09,0,0,6.283); cx.fill();
     cx.drawImage(E3.castle,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
+  }
+  /* a settlement beside the road so the middle of the land has life */
+  if(E3.house&&E3.house.complete&&E3.house.naturalWidth){
+    const hw=T*2.0, hh=hw*E3.house.height/E3.house.width;
+    for(const [hx,hy] of [[0.40,0.50],[0.56,0.40]]){
+      cx.fillStyle='rgba(12,16,10,.30)';
+      cx.beginPath(); cx.ellipse(hx*w,hy*h+hh*0.42,hw*0.55,hh*0.18,0,0,6.283); cx.fill();
+      cx.drawImage(E3.house,Math.round(hx*w-hw/2),Math.round(hy*h-hh*0.5),Math.round(hw),Math.round(hh));
+    }
+  }
+  if(E3.tower&&E3.tower.complete&&E3.tower.naturalWidth){
+    const tw2=T*1.5, th2=tw2*E3.tower.height/E3.tower.width;
+    cx.fillStyle='rgba(12,16,10,.30)';
+    cx.beginPath(); cx.ellipse(0.48*w,0.66*h+th2*0.42,tw2*0.5,th2*0.16,0,0,6.283); cx.fill();
+    cx.drawImage(E3.tower,Math.round(0.48*w-tw2/2),Math.round(0.66*h-th2*0.5),Math.round(tw2),Math.round(th2));
   }
   /* river with banks and a bend */
   const water=E2.water;
