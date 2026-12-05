@@ -288,9 +288,9 @@
   <div class="armyrow" id="armyRow"></div>
   <div id="mapWrap"><svg id="mapSvg" viewBox="0 0 400 300" preserveAspectRatio="none"></svg><div id="champMark">🛡️</div></div>
   <div id="mapHint" class="lbl" style="margin:0 0 7px"></div>
-  <button class="btn gold" id="mapGo">اهجم ⚔</button>
-  <button class="btn gold" id="mapShop" style="margin-top:9px">التطوير ⚒</button>
-  <button class="btn small" id="mapLook" style="margin-top:9px">شخصيتك ⚔</button>
+  <button class="btn gold" id="mapGo">اهجم</button>
+  <button class="btn gold" id="mapShop" style="margin-top:9px">التطوير</button>
+  <button class="btn small" id="mapLook" style="margin-top:9px">شخصيتك</button>
 </div>
 
 <div id="shop" class="screen hidden">
@@ -970,7 +970,7 @@ function drawCampaignMap(){
       mapSel=n; placeChampMark();
       document.getElementById('mapHint').textContent=
         st.name+' · '+toArabic(st.n)+' أعداء'+(done?' · أرضك':'');
-      document.getElementById('mapGo').textContent=done?'أعد المعركة ⚔':'اهجم ⚔';
+      document.getElementById('mapGo').textContent=done?'أعد المعركة':'اهجم';
       document.getElementById('mapGo').disabled=false;
     };
     wrap.appendChild(el);
@@ -981,7 +981,7 @@ function drawCampaignMap(){
   document.getElementById('mapHint').textContent=st.name+' · '+toArabic(st.n)+' أعداء'+
     (mapSel<SAVE.stage?' · أرضك':'');
   const go=document.getElementById('mapGo');
-  go.textContent=mapSel<SAVE.stage?'أعد المعركة ⚔':'اهجم ⚔';
+  go.textContent=mapSel<SAVE.stage?'أعد المعركة':'اهجم';
   go.disabled=false;
   go.onclick=()=>startStage(mapSel);
 }
