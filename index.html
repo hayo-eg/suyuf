@@ -284,7 +284,7 @@ const KINDS={
 const KIND_LIST=['warrior','warrior2','lancer','pawnAxe','pawnKnife'];
 
 /* ---------- state ---------- */
-const G={mode:'title',battle:1,armySize:4,units:[],parts:[],texts:[],decals:[],
+const G={mode:'title',battle:1,armySize:4,units:[],parts:[],fx:[],texts:[],decals:[],
   camX:0,shake:0,hitstop:0,slowmo:0,time:0,champion:null,kills:0,muted:false,uid:1};
 
 /* ---------- audio: everything synthesized here ---------- */
@@ -408,6 +408,17 @@ function lookFrame(key,img,fi,fs){
         }
       }
     }
+    if(key.indexOf('_atk')>=0){
+      const gold=[233,201,107];
+      for(let i2=0;i2<N;i2++){
+        if(!solid[i2]) continue;
+        const r=px[i2*4], gg=px[i2*4+1], b=px[i2*4+2];
+        if(gg>=r&&gg>=b&&gg>185&&(r+b)>gg*1.2){
+          const l=Math.min(1.15,(r*0.3+gg*0.59+b*0.11)/235);
+          px[i2*4]=Math.min(255,gold[0]*l); px[i2*4+1]=Math.min(255,gold[1]*l); px[i2*4+2]=Math.min(255,gold[2]*l);
+        }
+      }
+    }
     g.putImageData(d,0,0);
     const col=HAIRC[LOOK.hairColor];
     const put=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!solid[y*fs+x]){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
@@ -469,8 +480,13 @@ function drawSprite(u,sx,gy,anim,flash){
   const fs=img.height, n=Math.max(1,Math.round(img.width/fs));
   let fi;
   if(anim==='atk'){
+    const m=atkMeta(key,img), c=Math.min(n-1,m.contact);
     const tot=Math.max(.05,u.w.windup+u.w.strike+u.w.recover);
-    fi=Math.min(n-1,Math.floor(Math.min(.999,u.t/tot)*n));
+    const tt=Math.min(.999,tot);
+    if(tt<u.w.windup) fi=Math.min(c,Math.floor(tt/Math.max(.001,u.w.windup)*c));
+    else if(tt<u.w.windup+u.w.strike) fi=c;
+    else { const after=Math.max(1,n-1-c);
+      fi=Math.min(n-1,c+1+Math.floor((tt-u.w.windup-u.w.strike)/Math.max(.001,u.w.recover)*after)); }
   }else{
     const fps=anim==='run'?12:(anim==='guard'?6:7);
     fi=Math.floor((G.time+u.id*.17)*fps)%n;
@@ -527,6 +543,40 @@ function dust(x,y,n){
     G.parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:260,life:.4+Math.random()*.3,t:0,s:3+Math.random()*3,c:'rgba(196,178,140,.8)'});
   }
 }
+/* attack sheets: frame count and the frame where the weapon meets the arc.
+   The arc frame is the one with the most opaque pixels, so the blow lands on it. */
+const ATMETA=new Map();
+function atkMeta(key,img){
+  let m=ATMETA.get(key); if(m) return m;
+  const fs=img.height, n=Math.max(1,Math.round(img.width/fs));
+  m={n:n,contact:Math.max(0,n-2)};
+  try{
+    const c=document.createElement('canvas'); c.width=img.width; c.height=fs;
+    const g=c.getContext('2d'); g.drawImage(img,0,0);
+    const d=g.getImageData(0,0,img.width,fs).data;
+    const cnt=[];
+    for(let i=0;i<n;i++){
+      let c2=0;
+      for(let y=0;y<fs;y++){ const row=y*img.width+i*fs;
+        for(let x=0;x<fs;x++){ if(d[(row+x)*4+3]>40) c2++; } }
+      cnt.push(c2);
+    }
+    /* a frame carrying the slash arc has far more ink than its neighbours */
+    const sorted=cnt.slice().sort((a,b)=>a-b);
+    const med=sorted[Math.floor(sorted.length/2)];
+    let best=-1,bestI=-1;
+    for(let i=0;i<n;i++) if(cnt[i]>best){ best=cnt[i]; bestI=i; }
+    m.contact=(best>med*1.35)?bestI:Math.floor(n/2);
+    if(m.contact>n-1) m.contact=n-1;
+  }catch(e){}
+  ATMETA.set(key,m); return m;
+}
+/* impact effects drawn from the pack's own particle sheets */
+function fxBurst(x,y,key,size,flip){
+  const img=ENV_IMG[key]; if(!img||!img.complete||!img.naturalWidth) return;
+  const fs=img.height, n=Math.max(1,Math.round(img.width/fs));
+  G.fx.push({x:x,y:y,key:key,fs:fs,n:n,size:size||58,flip:flip?-1:1,t:0,life:.30});
+}
 function dmgText(x,y,txt,col){ G.texts.push({x,y,txt,c:col||'#ffe9bd',t:0,life:.75}); }
 
 /* ---------- combat ---------- */
@@ -535,14 +585,17 @@ function applyDamage(a,t,dmg){
   const facingAway=(a.x-t.x)*t.facing>0;
   if(t.state==='guard'&&facingAway){
     t.st=Math.max(0,t.st-14); sBlock();
-    spark(t.x,groundY()+laneOff(t.lane)-t.z-40,6,'#cfe6ff');
+    fxBurst(t.x,groundY()+laneOff(t.lane)-t.z-40,'dust2',Math.round(40*t.k),true);
+    spark(t.x,groundY()+laneOff(t.lane)-t.z-40,4,'#cfe6ff');
     G.shake=Math.max(G.shake,3); return;
   }
   t.hp-=dmg; t.flash=1; t.hitT=.25;
   const dir=(t.x>=a.x)?1:-1;
   t.vx=dir*a.w.kb*1.6; t.vz=90;
   if(a.w.stun){ t.state='stun'; t.t=0; t.stunT=a.w.stun; }
-  spark(t.x,groundY()+laneOff(t.lane)-t.z-46,9);
+  const hy=groundY()+laneOff(t.lane)-t.z-46;
+  fxBurst(t.x-dir*6,hy,'explosion1',Math.round(58*t.k),true);
+  spark(t.x,hy,4);
   dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+Math.round(dmg),t.team==='red'?'#ffd9a8':'#ffb0a0');
   G.hitstop=Math.max(G.hitstop,.055); G.shake=Math.max(G.shake,5);
   if(t.isChamp) G.shake=Math.max(G.shake,8);
@@ -640,7 +693,7 @@ function setZoom(){
   resize();
 }
 function startBattle(){
-  G.units=[]; G.parts=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
+  G.units=[]; G.parts=[]; G.fx=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
   setZoom();
   const n=G.armySize, mid=WORLD/2;
   const champ=makeUnit('blue',1,mid-150,'warrior','sword',true);
@@ -899,6 +952,20 @@ function drawParts(){
   }
   bctx.globalAlpha=1;
 }
+function drawFx(){
+  bctx.save(); bctx.imageSmoothingEnabled=false;
+  for(const f of G.fx){
+    const img=ENV_IMG[f.key]; if(!img||!img.complete||!img.naturalWidth) continue;
+    const p=Math.min(.999,f.t/f.life), fi=Math.floor(p*f.n), s=f.size;
+    bctx.save();
+    bctx.translate(Math.round(f.x-G.camX),Math.round(f.y));
+    bctx.scale(f.flip,1);
+    bctx.globalAlpha=Math.min(1,(1-p)*2.4);
+    bctx.drawImage(img,fi*f.fs,0,f.fs,f.fs,-s/2,-s/2,s,s);
+    bctx.restore();
+  }
+  bctx.globalAlpha=1; bctx.restore();
+}
 function drawTexts(){
   bctx.textAlign='center';
   for(const t of G.texts){
@@ -934,7 +1001,7 @@ function render(){
   if(G.mode==='fight'||G.mode==='over'){
     const sorted=[...G.units].sort((a,b)=>(laneOff(a.lane)-laneOff(b.lane))||(a.x-b.x));
     for(const u of sorted) drawUnit(u);
-    drawParts(); drawTexts();
+    drawParts(); drawFx(); drawTexts();
   }
   vignette();
   ctx.setTransform(DPR,0,0,DPR,0,0);
@@ -956,6 +1023,8 @@ function frame(now){
     for(const u of G.units) updateUnit(u,dt);
     for(const p of G.parts){ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=p.g*dt; }
     G.parts=G.parts.filter(p=>p.t<p.life);
+    for(const f of G.fx) f.t+=dt;
+    G.fx=G.fx.filter(f=>f.t<f.life);
     for(const t of G.texts){ t.t+=dt; t.y-=44*dt; }
     G.texts=G.texts.filter(t=>t.t<t.life);
     if(G.shake>0) G.shake=Math.max(0,G.shake-rdt*34);
