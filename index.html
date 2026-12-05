@@ -208,11 +208,12 @@ const P={
 };
 
 const WORLD=1500;
-const LANES=[26,58,90];
-const LANE_SCALE=[0.94,1.0,1.07];
+const LANE_FRAC=[0.10,0.19,0.28];
+const LANE_SCALE=[0.92,1.0,1.07];
+function laneOff(i){ return Vh*LANE_FRAC[i]; }
 const GRAV=1900;
 
-function groundY(){ return Vh*0.60; }
+function groundY(){ return Vh*0.44; }
 
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
@@ -376,7 +377,7 @@ function drawSprite(u,sx,gy,anim,flash){
     const fps=anim==='run'?12:(anim==='guard'?6:7);
     fi=Math.floor((G.time+u.id*.17)*fps)%n;
   }
-  const d=fs*u.k*Z, sc=u.facing;
+  const d=fs*u.k, sc=u.facing;
   bctx.save();
   bctx.imageSmoothingEnabled=false;
   bctx.translate(sx, gy-u.z);
@@ -424,7 +425,7 @@ function makeUnit(team,lane,x,kind,weapon,isChamp){
   const hp=kd.hp*(isChamp?1.35:1)*(1+(G.battle-1)*.05);
   return {id:G.uid++,team,lane,x,z:0,vx:0,vz:0,facing:team==='blue'?1:-1,
     kind,weapon,w,hp,maxHp:hp,st:100,maxSt:100,state:'idle',t:0,cd:Math.random()*.5,
-    flash:0,dead:false,deadT:0,isChamp:!!isChamp,k:.52*(isChamp?1.12:1)*(isChamp?LOOK.height/100:1)*LANE_SCALE[lane],
+    flash:0,dead:false,deadT:0,isChamp:!!isChamp,k:K_BASE*(isChamp?1.10:1)*(isChamp?LOOK.height/100:1)*LANE_SCALE[lane],
     laneShift:0};
 }
 function aliveUnits(team){ return G.units.filter(u=>u.team===team&&!u.dead); }
@@ -432,7 +433,7 @@ function nearestEnemy(u){
   let best=null,bd=1e9;
   for(const o of G.units){
     if(o.dead||o.team===u.team) continue;
-    const d=Math.abs(o.x-u.x)+Math.abs(LANES[o.lane]-LANES[u.lane])*1.5;
+    const d=Math.abs(o.x-u.x)+Math.abs(laneOff(o.lane)-laneOff(u.lane))*1.5;
     if(d<bd){bd=d;best=o;}
   }
   return best;
@@ -459,22 +460,22 @@ function applyDamage(a,t,dmg){
   const facingAway=(a.x-t.x)*t.facing>0;
   if(t.state==='guard'&&facingAway){
     t.st=Math.max(0,t.st-14); sBlock();
-    spark(t.x,groundY()+LANES[t.lane]-t.z-40,6,'#cfe6ff');
+    spark(t.x,groundY()+laneOff(t.lane)-t.z-40,6,'#cfe6ff');
     G.shake=Math.max(G.shake,3); return;
   }
   t.hp-=dmg; t.flash=1; t.hitT=.25;
   const dir=(t.x>=a.x)?1:-1;
   t.vx=dir*a.w.kb*1.6; t.vz=90;
   if(a.w.stun){ t.state='stun'; t.t=0; t.stunT=a.w.stun; }
-  spark(t.x,groundY()+LANES[t.lane]-t.z-46,9);
-  dmgText(t.x,groundY()+LANES[t.lane]-t.z-96,'-'+Math.round(dmg),t.team==='red'?'#ffd9a8':'#ffb0a0');
+  spark(t.x,groundY()+laneOff(t.lane)-t.z-46,9);
+  dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+Math.round(dmg),t.team==='red'?'#ffd9a8':'#ffb0a0');
   G.hitstop=Math.max(G.hitstop,.055); G.shake=Math.max(G.shake,5);
   if(t.isChamp) G.shake=Math.max(G.shake,8);
   sHurt();
   if(t.hp<=0){
     t.hp=0; t.dead=true; t.deadT=0; t.state='idle';
     G.decals.push({x:t.x,lane:t.lane,a:.5,w:26+Math.random()*14});
-    dust(t.x,groundY()+LANES[t.lane]-6,8); sDeath();
+    dust(t.x,groundY()+laneOff(t.lane)-6,8); sDeath();
     if(a.isChamp) G.kills++;
   }
 }
@@ -499,7 +500,7 @@ function hop(u,dir,big){
   u.vx=dir*(big?250:130); u.vz=big?430:300; sHop();
 }
 function onLand(u){
-  if(Math.abs(u.vx)>60){ dust(u.x,groundY()+LANES[u.lane]-4,4); sLand(); }
+  if(Math.abs(u.vx)>60){ dust(u.x,groundY()+laneOff(u.lane)-4,4); sLand(); }
   u.vx*=.25;
 }
 function aiThink(u,dt){
@@ -543,12 +544,15 @@ function updateUnit(u,dt){
 }
 
 /* ---------- battle setup ---------- */
+let K_BASE=1;
 function setZoom(){
-  const wide=W>H, total=G.armySize*2;
-  let z=wide?1.15:1.45;
-  const need=200+total*15;
-  z=Math.min(z,Math.max(.78,W/need));
-  Z=z; resize();
+  const wide=W>H;
+  const targetH=wide?104:120;
+  const across=wide?7.5:3.6;
+  const unitW=targetH*(78/88);
+  Z=Math.max(.62,Math.min(2.4,W/(across*unitW)));
+  K_BASE=targetH/(88*Z);
+  resize();
 }
 function startBattle(){
   G.units=[]; G.parts=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
@@ -684,7 +688,7 @@ function drawGround(){
   sh.addColorStop(0,'rgba(40,52,34,.45)'); sh.addColorStop(1,'rgba(40,52,34,0)');
   bctx.fillStyle=sh; bctx.fillRect(0,gy,Vw,26);
   /* packed-earth arena floor */
-  const top=gy+LANES[0]-18, h=Vh-top+2;
+  const top=gy+laneOff(0)-18, h=Vh-top+2;
   bctx.fillStyle=P.earth; bctx.fillRect(0,top,Vw,h);
   bctx.fillStyle=P.earthDark; bctx.fillRect(0,top+Math.round(h*.30),Vw,Math.round(h*.70));
   bctx.fillStyle=P.earthLit; bctx.fillRect(0,top,Vw,3);
@@ -724,7 +728,7 @@ function drawGround(){
     const dx=Math.round(d.x-G.camX);
     if(dx<-40||dx>Vw+40) continue;
     bctx.fillStyle='rgba(52,40,28,'+d.a+')';
-    bctx.fillRect(dx-Math.round(d.w/2),Math.round(groundY()+LANES[d.lane]+2),Math.round(d.w),4);
+    bctx.fillRect(dx-Math.round(d.w/2),Math.round(groundY()+laneOff(d.lane)+2),Math.round(d.w),4);
   }
   /* arena banner poles */
   bannerPole(30,gy,'#3f6fa8');
@@ -750,17 +754,17 @@ function drawBackProps(){
     const s=rnd(i*13.7);
     const wx=i*150+40+s*90;
     const par=.55;
-    if(s>.5) prop('bush'+(1+(i%4)),wx,gy+LANES[0]-4,par,.55,(i%2)===0);
-    else prop('rock'+(1+(i%4)),wx+40,gy+LANES[0]-2,par,.7,(i%3)===0);
+    if(s>.5) prop('bush'+(1+(i%4)),wx,gy+laneOff(0)-4,par,.55,(i%2)===0);
+    else prop('rock'+(1+(i%4)),wx+40,gy+laneOff(0)-2,par,.7,(i%3)===0);
   }
 }
 
 /* ---------- drawing units ---------- */
 function drawUnit(u){
-  const sx=u.x-G.camX, gy=groundY()+LANES[u.lane];
-  const d=192*u.k*Z;
-  const sw=d*(u.dead?.42:.34), sh=Math.max(2,d*.055);
-  bctx.globalAlpha=.30-Math.min(.16,u.z/420);
+  const sx=u.x-G.camX, gy=groundY()+laneOff(u.lane);
+  const d=192*u.k;
+  const sw=d*(u.dead?.40:.30), sh=Math.max(2,d*.048);
+  bctx.globalAlpha=.22-Math.min(.14,u.z/420);
   bctx.fillStyle='#1b1a14';
   bctx.beginPath(); bctx.ellipse(sx,gy+1,sw,sh,0,0,6.283); bctx.fill();
   bctx.globalAlpha=1;
@@ -821,7 +825,7 @@ function render(){
   drawGround();
   drawBackProps();
   if(G.mode==='fight'||G.mode==='over'){
-    const sorted=[...G.units].sort((a,b)=>(LANES[a.lane]-LANES[b.lane])||(a.x-b.x));
+    const sorted=[...G.units].sort((a,b)=>(laneOff(a.lane)-laneOff(b.lane))||(a.x-b.x));
     for(const u of sorted) drawUnit(u);
     drawParts(); drawTexts();
   }
