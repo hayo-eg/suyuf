@@ -219,16 +219,16 @@ const THEMES = {
     tuft1:'#5c9642', tuft2:'#4e8338', stone1:'#8d8a80', stone2:'#a9a69a', rim:false },
   dark:{ sky:['#3b4048','#5d6165','#75766d'], sun:null, sunGlow:null, hill:'#4d534e',
     tree1:'#333a31', tree2:'#3d453a', trunk:'#3a2f24', leaf1:'#2c3a2a', leaf2:'#35452f',
-    grass:'#4b5d3a', grassEdge:'rgba(20,30,16,.45)', dirt1:'#4a4238', dirt2:'#413a30', dirt3:'#544b3e',
-    tuft1:'#3d4f30', tuft2:'#354529', stone1:'#5a5c58', stone2:'#6b6d67', rim:false },
+    grass:'#586b41', grassEdge:'rgba(20,30,16,.35)', dirt1:'#5d5347', dirt2:'#524940', dirt3:'#6d6252',
+    tuft1:'#4a5d38', tuft2:'#40512f', stone1:'#6a6c66', stone2:'#7d7f76', rim:true, rimA:.15 },
   story:{ sky:['#8fd3f4','#cfeeff','#eafaf0'], sun:'#fffbe8', sunGlow:'rgba(255,251,232,.45)', hill:'#b6dca8',
     tree1:'#6fb45f', tree2:'#86c771', trunk:'#8a5f3a', leaf1:'#63b455', leaf2:'#7fc96a',
     grass:'#8ccb63', grassEdge:'rgba(120,190,90,.30)', dirt1:'#c8a877', dirt2:'#bd9a67', dirt3:'#d8bb8b',
     tuft1:'#79bd57', tuft2:'#68a94a', stone1:'#c9c4b4', stone2:'#ded9c8', rim:false },
   arcade:{ sky:['#2a1b4a','#b03a5b','#f2a13c'], sun:'#ffe14d', sunGlow:'rgba(255,225,77,.35)', hill:'#2a1b3a',
-    tree1:'#241a30', tree2:'#2f2140', trunk:'#241a30', leaf1:'#1e1630', leaf2:'#2a1e3e',
+    tree1:'#3a2450', tree2:'#4a2e63', trunk:'#2a1a3a', leaf1:'#3b2552', leaf2:'#4c3166',
     grass:'#2f7a5a', grassEdge:'rgba(10,40,30,.45)', dirt1:'#8a5a2f', dirt2:'#7a4c26', dirt3:'#a06a38',
-    tuft1:'#276b4e', tuft2:'#1f5b42', stone1:'#6b5a7a', stone2:'#8a7a9a', rim:true },
+    tuft1:'#276b4e', tuft2:'#1f5b42', stone1:'#6b5a7a', stone2:'#8a7a9a', rim:true, rimA:.30 },
 };
 const TH = THEMES[THEME];
 if(THEME!=='classic') document.body.classList.add('t-'+THEME);
@@ -764,8 +764,11 @@ function drawBackground(){
   bctx.fillStyle=SKY; bctx.fillRect(0,0,W,px(gy));
   // sun
   if(TH.sun){
-    bctx.fillStyle=TH.sunGlow; bctx.fillRect(px(Vw*.8)-9, px(Vh*.1)-9, 52, 52);
-    bctx.fillStyle=TH.sun; bctx.fillRect(px(Vw*.8), px(Vh*.1), 34, 34);
+    const scx=px(Vw*.8)+16, scy=px(Vh*.1)+16;
+    bctx.fillStyle=TH.sunGlow;
+    bctx.beginPath(); bctx.arc(scx, scy, 34, 0, 6.284); bctx.fill();
+    bctx.fillStyle=TH.sun;
+    bctx.beginPath(); bctx.arc(scx, scy, 15, 0, 6.284); bctx.fill();
   }
   // clouds
   // clouds: three parallax layers of drawn cloud art
@@ -1093,7 +1096,7 @@ function tsDraw(u, sx, gy, anim, flash){
   } else if(u.state==='stunned'){ bctx.rotate(-0.10); }
   bctx.drawImage(srcImg, srcX, 0, fs, fs, -d/2, -d + d*0.11, d, d);
   if(TH.rim && !u.dead && flash==null){
-    bctx.globalCompositeOperation='lighter'; bctx.globalAlpha=.30;
+    bctx.globalCompositeOperation='lighter'; bctx.globalAlpha=(TH.rimA||.30);
     bctx.drawImage(srcImg, srcX, 0, fs, fs, -d/2 + 3, -d + d*0.11, d, d);
     bctx.globalAlpha=1; bctx.globalCompositeOperation='source-over';
   }
@@ -1179,8 +1182,8 @@ function themeFX(){
     const bg=bctx.createLinearGradient(0,bh*.42,0,bh);
     bg.addColorStop(0,'rgba(255,120,40,0)'); bg.addColorStop(1,'rgba(255,110,30,.24)');
     bctx.fillStyle=bg; bctx.fillRect(0,bh*.42,bw,bh*.58);
-    bctx.strokeStyle='rgba(255,225,120,.15)'; bctx.lineWidth=2; bctx.beginPath();
-    for(let i=0;i<6;i++){ const y=bh*(.18+i*.11); bctx.moveTo(bw*.08,y); bctx.lineTo(bw*.92,y+7); }
+    bctx.strokeStyle='rgba(255,225,120,.10)'; bctx.lineWidth=2; bctx.beginPath();
+    for(let i=0;i<4;i++){ const y=bh*(.30+i*.13); bctx.moveTo(bw*.10,y); bctx.lineTo(bw*.90,y+7); }
     bctx.stroke();
     const vg=bctx.createRadialGradient(bw*.5,bh*.5,bh*.20,bw*.5,bh*.5,bh*.80);
     vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(10,0,22,.62)');
