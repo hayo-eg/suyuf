@@ -1006,6 +1006,9 @@ function paintMapLand(cvs,w,h){
         const rx=(z[0]+rnd(i*3.9+z[0]*10)*(z[1]-z[0]))*w;
         const ry=(0.16+rnd(i*7.1+z[1]*10)*0.62)*h;
         if(ry<h*0.30) continue;
+        let near=false;
+        for(const nn of MNODE) if(Math.hypot(rx-nn[0]/100*w,ry-nn[1]/100*h)<T*2.1) near=true;
+        if(near) continue;
         const t=E3.trees[(ti++)%E3.trees.length];
         if(!(t&&t.complete&&t.naturalWidth)) continue;
         const th=T*(1.7+rnd(i*2.3)*1.5), tw=th*t.width/t.height;
@@ -1017,9 +1020,11 @@ function paintMapLand(cvs,w,h){
   }
   /* the castle: the destination of the campaign */
   if(E3.castle&&E3.castle.complete&&E3.castle.naturalWidth){
-    const cw=Math.min(w*0.30,T*6), ch2=cw*E3.castle.height/E3.castle.width;
+    const cw=Math.min(w*0.21,T*4.2), ch2=cw*E3.castle.height/E3.castle.width;
     const nx=MNODE[4][0]/100*w, ny=MNODE[4][1]/100*h;
-    cx.drawImage(E3.castle,Math.round(nx-cw/2),Math.round(ny-ch2*0.72),Math.round(cw),Math.round(ch2));
+    let px=nx-cw*0.55, py=ny-ch2*0.95;
+    px=Math.max(2,Math.min(w-cw-2,px)); py=Math.max(h*0.10,Math.min(h-ch2-2,py));
+    cx.drawImage(E3.castle,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
   }
   /* river with banks and a bend */
   const water=E2.water;
@@ -1047,7 +1052,7 @@ function paintMapLand(cvs,w,h){
   }
   const bx=w*0.47, by=riverY(bx);
   if(E3.bridge&&E3.bridge.complete&&E3.bridge.naturalWidth){
-    const bw2=T*2.4, bh2=bw2*E3.bridge.height/E3.bridge.width;
+    const bw2=T*1.9, bh2=bw2*E3.bridge.height/E3.bridge.width;
     cx.drawImage(E3.bridge,Math.round(bx-bw2/2),Math.round(by-T*0.35),Math.round(bw2),Math.round(bh2));
   }
   /* road: dirt tiles along the node path */
