@@ -1,3 +1,21 @@
+# Suyuf - state at v87 (2026-12-06 09:23)
+
+## LIVE v87
+https://hayo-eg.github.io/suyuf/?v=87
+
+## DONE SINCE v79 (all deployed and checked on screen)
+- v80/v81/v82/v83 MAP: the castle is the full Tiny Swords keep (castle.png, 320x256, in the repo and in the SW precache list), sized to own the north-east corner, fully inside the card, contact shadow only, no node disc on it, القلعة plate centred under the gate, trees excluded from a margin around it, road drawn as one narrow dark path instead of a staircase of tiles, locked territories show a lock glyph.
+- v83 CELEBRATION: the boxes were already 25px apart; the real defect was no visual separation, so the kills line now has 26px of air plus a thin gold rule above it.
+- v84/v85 HEALTH BARS: instrumented the bar draw and read the log. Bars were drawn at each unit's own head height, so a short monster in front of a soldier painted its bar across that chest. Now soldier bars sit above their own heads, monster bars under their feet, damaged units only, champion none.
+- v86/v87 DECO: the teal spiky sprite was a blue-green bush in a warm set, plus an oversized foreground bush row cut off at the bottom edge. Index 8 dropped from the ground scatter, the whole foreground bush row dropped.
+- UPGRADE RUN (shop selector fixed: rows are #shopRows .maprow, first row's button is the damage upgrade): 1v1 win (+70 gold), buy damage 40 (gold 30, dmgMul 1.12), then normal = WIN at 67/189, 0 soldiers lost, +74 gold. Normal without the upgrade: one loss (champ 66/189, 1 soldier dead) and one narrow win (102/189) - a coin flip rather than a reliable loss.
+
+## STILL OWED / NEXT
+1. Parent's question: my own read on whether the map makes you want to conquer it (asked twice, not yet answered).
+2. Stage 2 items from the original order: promote/underlings, the self-moving world (parked until asked).
+3. One true cold offline launch of the installed PWA.
+4. Castle label plate could be a touch larger; road still crosses under the node discs (acceptable but not elegant).
+
 # Suyuf - state at v79 (2026-12-06)
 
 ## LIVE / DEPLOYED
