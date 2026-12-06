@@ -95,7 +95,8 @@
 
   #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(276px + env(safe-area-inset-bottom));
     z-index:7;padding:6px 12px;border-radius:6px;background:rgba(20,12,8,.86);border:1px solid var(--gold);
-    color:#ffe9bd;font-size:13px;font-weight:800;white-space:nowrap}
+    color:#ffe9bd;font-size:clamp(13px,3.7vw,16px);font-weight:800;white-space:normal;
+    max-width:calc(100vw - 28px);text-align:center;line-height:1.45}
 
   /* ---------- controls ---------- */
   #controls{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;
@@ -348,8 +349,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=100"></script>
-<script src="env-assets.js?v=100"></script>
+<script src="assets.js?v=101"></script>
+<script src="env-assets.js?v=101"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1893,6 +1894,7 @@ function drawPreview(){
 
 /* ---------- battle end ---------- */
 function endBattle(win){
+  if(TUT.on) tutEnd();
   G.mode='over'; G.lastWin=win; stopMusic(); stopCrowd();
   const st=STAGES[(G.stage||1)-1]||STAGES[0];
   const t=document.getElementById('endTitle'), s=document.getElementById('endStats'), b=document.getElementById('endBtn');
