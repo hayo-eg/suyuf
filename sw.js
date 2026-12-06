@@ -2,7 +2,7 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VNUM='72';
+const VNUM='73';
 const VERSION='v'+VNUM;
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
@@ -26,7 +26,9 @@ async function precache(){
   return res;
 }
 self.addEventListener('install',e=>{
-  e.waitUntil(precache().then(()=>self.skipWaiting()));
+  /* Never block activation on network: a stalled precache must not leave the app
+     uncontrolled. The cache is created here and filled by activate + first use. */
+  e.waitUntil(caches.open(CACHE).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(
