@@ -109,6 +109,10 @@
   .dbtn.on{background:linear-gradient(#8e2028,#4d1014);border-color:var(--gold);color:#ffe9bd}
   .erow{margin-top:15px;line-height:1.6;font-size:clamp(14px,3.9vw,19px)}
   .erow.dim{color:#c0b294;font-size:clamp(12px,3.3vw,15px);margin-top:26px;padding-top:12px;border-top:1px solid rgba(201,164,74,.35);line-height:1.5}
+  .endcard{background:linear-gradient(rgba(30,20,13,.965),rgba(15,9,6,.975));
+    border:2px solid var(--gold);border-radius:12px;padding:18px 16px 16px;
+    box-shadow:0 12px 32px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.55);
+    max-width:min(460px,94vw);width:100%;box-sizing:border-box;margin-bottom:18px;text-align:center}
   #endStats .crown{color:#e9c96b;font-weight:900;font-size:clamp(15px,4.2vw,21px);display:block;margin-bottom:4px}
   .caprow{display:flex;justify-content:center}
   .cap{font-size:clamp(10px,2.8vw,12px);font-weight:900;color:#e6cf94;letter-spacing:1px;
@@ -343,14 +347,16 @@
 </div>
 
 <div id="end" class="screen hidden" style="padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;justify-content:center;gap:0">
-  <div id="endTitle" style="font-size:clamp(34px,9.5vw,58px);font-weight:900;margin-bottom:8px">النصر!</div>
-  <div id="endStats" style="font-size:clamp(14px,3.9vw,19px);color:#e2d2ac;line-height:1.55;margin-bottom:20px;max-width:min(440px,92vw)"></div>
+  <div class="endcard">
+    <div id="endTitle" style="font-size:clamp(30px,8.6vw,54px);font-weight:900;margin-bottom:8px">النصر!</div>
+    <div id="endStats" style="font-size:clamp(14px,3.9vw,19px);color:#e2d2ac;line-height:1.55;max-width:100%"></div>
+  </div>
   <button class="btn gold" id="endBtn">المعركة التالية ⚔</button>
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=101"></script>
-<script src="env-assets.js?v=101"></script>
+<script src="assets.js?v=102"></script>
+<script src="env-assets.js?v=102"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1920,7 +1926,7 @@ function endBattle(win){
       '<div class="erow">+'+toArabic(gold)+' ذهب · +'+toArabic(st.xp)+' خبرة</div>'+
       (ups?'<div class="erow">مستوى '+toArabic(SAVE.lvl)+' — ترقّيت</div>':'')+
       (gained.length?'<div class="erow">'+gained.join('<br>')+'</div>':'')+
-      '<div class="erow dim">قتلاتك بإيدك: '+toArabic(G.kills)+'</div>';
+      (G.kills>0?'<div class="erow dim">قتلاتك بإيدك: '+toArabic(G.kills)+'</div>':'');
     b.textContent='الخريطة'; sWin();
   }else{
     t.textContent='سقط البطل'; t.style.color='#d0685a';
