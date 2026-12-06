@@ -1,3 +1,57 @@
+# Suyuf - state at v76 (2026-12-06)
+
+## LIVE v76
+https://hayo-eg.github.io/suyuf/?v=76 (index.html, sw.js VNUM=76, manifest start_url, assets.js?v=76, env-assets.js?v=76)
+
+## DONE AFTER THE FIRST REPORT (parent's four items)
+1. Soldier spacing (v75): every team-mate keeps a personal gap - 118px in the same lane, 70px in a neighbouring lane - and slides apart instead of overlapping, including after crossing the midline. Was: same-lane only, minD 110.
+2. Champion health read (v75): its own green bar, fills from the right (RTL), label "صحة البطل" plus numbers (e.g. صحة البطل ١٧٦ / ١٨٩). The bar under it is now labelled اللياقة (stamina). The old red bar with the same label was the problem.
+3. Difficulty means something (v75/v76): normal keeps the head count but strengthens the monsters (damage x1.06, HP x1.18) instead of adding soldiers; button reads "عادي +". 1v1 monster damage x0.88, 3v3 x0.92.
+4. Playtests on v75/v76, stage 1, fresh save, naive on-screen player (attacks when in range, never guards, never retreats):
+   - 1v1: WIN, champ 185/189, 0 soldiers lost, +70 gold, 7 attacks.
+   - 3v3: WIN, champ 122/189, 0 soldiers lost, +70 gold, 10 attacks.
+   - normal: WIN this run at 102/189, 0 soldiers lost, +74 gold, 22 attacks. An earlier normal run on v75 (identical normal numbers) was heading to a LOSS: one soldier dead, champ 66/189, one monster left. So normal sits on the edge for naive play - roughly a coin flip.
+
+## STILL OWED
+1. "Win normal after one upgrade": buy the 40-gold damage upgrade after one win and run normal again. Not done yet.
+2. Phone-width check of the new bars: this run's screenshots came from a wide lease (1493px). The bars are correct at that width; the phone media query (vitals top-right) was not re-checked.
+3. First-fight hint line ("اضغط هجوم لما تقرب") - parent ordered it after the four items; not added yet.
+4. One true cold offline launch of the installed PWA (no airplane mode in the cloud browser).
+
+# Suyuf - state at v74 (2026-12-06)
+
+## LIVE
+v74 at https://hayo-eg.github.io/suyuf/?v=74 (index.html, sw.js VNUM=74, manifest start_url, assets.js?v=74, env-assets.js?v=74).
+
+## DONE THIS RUN
+1. Service worker cache fix (parent-ordered, data-loss bug):
+   - sw.js only ever deletes caches whose name starts with "suyuf-", never a blanket delete.
+   - Verified: seeded a fake "bono-model-parts" cache with 1 entry, then unregistered all workers, deleted every suyuf-* cache, re-registered fresh. Result: keys = ["bono-model-parts","suyuf-v73"], bono still had its 1 entry.
+   - Fresh install fills the shell: 8/8 entries in suyuf-v74 (./, index.html, assets.js?v=74, env-assets.js?v=74, manifest.json, 3 icons), page controlled (navigator.serviceWorker.controller true).
+   - Caveat: the cloud browser has no airplane mode, so a real cold offline launch was not executed. What was verified is that every shell entry is present in the cache and the navigation handler falls back to caches.match('./index.html'). Still owed: one true offline launch (phone or devtools offline).
+   - Note: a stale sw.js served from the HTTP cache made an earlier test look broken (the running worker was still v71). Registration with {updateViaCache:'none'} reproduced a clean install. Consider adding that option to the register call in index.html.
+2. Guard, visible in play: screenshot /downloads/cloud-browser-20261206-033641.png. Blocked hit: champ 189 -> 187 (2 chip), stamina 66 and falling, guard button lit, white block spark at the contact point.
+3. Playtest 1, stage 1, 1v1, fresh save, on-screen buttons only:
+   - WIN in ~13 s. 11 attacks, 1 hop. Champion 154/189 (lost 35). Soldiers lost 0. Gold +70 (70 total).
+   - Shop at that moment: dmg 40, hp 35, stam 30, army 45 -> first upgrade after one win.
+4. BUG FOUND AND FIXED (v74): monsters held a standoff slot (reach*0.86 + slot*20) that could exceed their own reach while the champion was walled at the midline 30px past centre. 3v3 stage 1 stalled with the last monster 72px away: 106 hops, 11 attacks, no damage either way, fight could never end.
+   - Fix: standoff capped at min(reach*0.92, reach*0.86+slot*20); midline clamp widened from +-30 to +-90 so units can close.
+5. Playtest 2, stage 1, 3v3, v74, fresh save, same naive bot (attacks whenever in reach, never guards, never retreats):
+   - Monsters now engage. 2 of 3 killed, 0 soldiers lost, champion ground down 189 -> 8 and about to fall (40 attacks, 1 hop). Naive play LOSES stage 1 at 3v3 with default gear.
+   - Screenshot: /downloads/cloud-browser-20261206-033905.png
+6. Finding: with army=3 (the starting army) "3v3" and "normal" are the same fight - cap = min(army, diff cap) so both give champ + 2 soldiers vs 3 monsters. They only diverge after the army grows.
+
+## VISUAL PROBLEMS SEEN IN THE 3v3 SCREENSHOT
+- The two soldiers stack on top of each other once they cross the midline; the separation push (minD 110, same lane only) does not hold when lanes converge. Champion is hard to pick out of the pile.
+- Champion HP bar at 8/189 reads as an almost empty red sliver, easy to misread as a full bar with a red cap.
+
+## NEXT RUN (parent order: nothing but guard + playtests until the numbers are in)
+1. Re-run stage 1 at 3v3/normal and record a full outcome (win/lose, champ HP, soldiers lost, gold) - this run left it at champ 8/189, fight still live.
+2. Tune so a first-timer clears stage 1 at 1v1 without losing the champion (already true: -35 HP, 0 losses) and so 3v3/normal at stage 1 is survivable with default gear (currently a naive player loses).
+3. Fix soldier stacking across the midline.
+4. Still owed: one true cold offline launch of the installed PWA.
+5. Unity folder parked.
+
 # Suyuf - next build (v59)
 
 ## PARENT-ORDERED SEQUENCE (do in this order, no extra scope)
