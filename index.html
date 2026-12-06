@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=88"></script>
-<script src="env-assets.js?v=88"></script>
+<script src="assets.js?v=89"></script>
+<script src="env-assets.js?v=89"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1598,6 +1598,16 @@ function drawUnit(u){
   bctx.beginPath(); bctx.ellipse(sx,gy+1,sw,sh,0,0,6.283); bctx.fill();
   bctx.globalAlpha=1;
   drawSprite(u,sx,gy,animFor(u),u.flash>0?u.flash*.45:null);
+  /* rank chevrons over a promoted soldier: one gold bar per rank, unmistakable at phone size */
+  if(u.rank>0&&!u.dead){
+    const cxr=sx, cyr=gy-u.z-d-4;
+    for(let r=0;r<u.rank;r++){
+      bctx.fillStyle='#e9c96b';
+      bctx.fillRect(Math.round(cxr-7), Math.round(cyr-r*5), 14, 2);
+      bctx.fillStyle='rgba(0,0,0,.45)';
+      bctx.fillRect(Math.round(cxr-7), Math.round(cyr-r*5+2), 14, 1);
+    }
+  }
   if(u.dead) return;
   /* bar sits just above this unit's own head at any zoom */
   const top=gy-u.z-(u.hover||0)-d-9;
