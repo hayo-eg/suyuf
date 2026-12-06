@@ -329,8 +329,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=73"></script>
-<script src="env-assets.js?v=73"></script>
+<script src="assets.js?v=74"></script>
+<script src="env-assets.js?v=74"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -859,7 +859,8 @@ function aiThink(u,dt){
   if(u.lane!==foe.lane&&Math.random()<dt*1.1*(u.laneStick||.55)) u.lane=foe.lane;
   u.facing=dx>=0?1:-1;
   const reach=u.w.reach;
-  const want=reach*0.86+(u.slot||0)*20;
+  /* standoff must stay inside striking reach, or a unit sits where neither side can close (3v3 playtest: champ walled at the midline, last monster 72px away, fight never ended) */
+  const want=Math.min(reach*0.92, reach*0.86+(u.slot||0)*20);
   if(adx>want){
     u.vx=u.facing*58;
     if(u.z<=0&&Math.random()<dt*1.2) u.vz=210;
@@ -884,8 +885,8 @@ function updateUnit(u,dt){
   u.x=Math.max(24,Math.min(WORLD-24,u.x));
   /* each side holds its own half: nobody walks into the other formation */
   if(G.midX){
-    if(u.team==='red') u.x=Math.max(u.x,G.midX-30);
-    else u.x=Math.min(u.x,G.midX+30);
+    if(u.team==='red') u.x=Math.max(u.x,G.midX-90);
+    else u.x=Math.min(u.x,G.midX+90);
   }
   if(u.state==='atk'){
     u.t+=dt;
