@@ -8,6 +8,8 @@ Live: v93 — https://hayo-eg.github.io/suyuf/?v=93
    Badge: gold-edged dark plate above the head, one chevron per rank, anchored per kind via
    BADGE_OFF in index.html (pawns 1.55, lancer 2.42 in sprite-size units).
 2. Monster variety per region — NOT STARTED.
+   Monster kinds with full sprite sets already in assets.js: cactus, crab, cyclops, fire_imp, frog,
+   haunted_sword, mimic, mole, owl, rat, scorpion, sandworm (each idle/move/attack/hit/death).
    STAGES (index.html ~line 970) already name region-appropriate monsters; the work is making each
    region look distinct (art/scale/palette, more monsters from the Willosuna pack), not just renaming.
 3. Staged first-fight tutorial — NOT STARTED. Replaces the single #hint line (9 s, once per device, key suyuf-hint)
