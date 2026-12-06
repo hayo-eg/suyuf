@@ -2,12 +2,12 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VNUM='79';
+const VNUM='80';
 const VERSION='v'+VNUM;
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
 /* every entry carries the same version as index.html, so the precache matches what the page asks for */
-const SHELL=['./','./index.html','./assets.js?v='+VNUM,'./env-assets.js?v='+VNUM,'./manifest.json',
+const SHELL=['./','./index.html','./assets.js?v='+VNUM,'./env-assets.js?v='+VNUM,'./manifest.json','./castle.png',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 
 let PRECACHE_LOG=[];

@@ -335,8 +335,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=79"></script>
-<script src="env-assets.js?v=79"></script>
+<script src="assets.js?v=80"></script>
+<script src="env-assets.js?v=80"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -414,6 +414,8 @@ const E3={trees:[]};
   const src=(typeof ENV5!=='undefined')?ENV5:(window.ENV5||null); if(!src) return;
   if(src.castle){ const im=new Image(); im.src=src.castle; im.decoding='async'; E3.castle=im; }
 })();
+/* the campaign castle: the full Tiny Swords keep (320x256), not a crop */
+const CASTLE_IMG=(function(){ const im=new Image(); im.src='castle.png'; im.decoding='async'; return im; })();
 const GRASS_CELLS=[[1,1]];
 const SAND_CELLS=[[6,1]];
 function sceneKey(){ return ((G&&G.stage)||1)>=4?'dungeon_gate':'castle_town'; }
@@ -1062,9 +1064,11 @@ function paintMapLand(cvs,w,h){
     }
   }
   /* the castle: the destination of the campaign */
-  if(E3.castle&&E3.castle.complete&&E3.castle.naturalWidth){
-    const cw=Math.min(w*0.22,T*4.4), ch2=cw*E3.castle.height/E3.castle.width;
-    const px=Math.max(2,Math.min(w-cw-2,w*0.47)), py=Math.max(h*0.11,h*0.22-ch2*0.62);
+  const CAS=(CASTLE_IMG&&CASTLE_IMG.complete&&CASTLE_IMG.naturalWidth)?CASTLE_IMG:((E3.castle&&E3.castle.complete&&E3.castle.naturalWidth)?E3.castle:null);
+  if(CAS){
+    /* القلعة node sits at 84% / 24%: the keep has to own that corner, not float in the middle */
+    const cw=Math.min(w*0.34,T*8.2), ch2=cw*CAS.height/CAS.width;
+    const px=Math.max(2,Math.min(w-cw-2,w*0.815-cw*0.5)), py=Math.max(h*0.02,h*0.235-ch2*0.84);
     /* hill under the castle */
     cx.fillStyle='#41562f';
     cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.94,cw*0.72,ch2*0.20,0,0,6.283); cx.fill();
@@ -1072,7 +1076,7 @@ function paintMapLand(cvs,w,h){
     cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.99,cw*0.72,ch2*0.13,0,0,6.283); cx.fill();
     cx.fillStyle='rgba(10,14,8,.35)';
     cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.95,cw*0.55,ch2*0.09,0,0,6.283); cx.fill();
-    cx.drawImage(E3.castle,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
+    cx.drawImage(CAS,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
   }
   /* a settlement beside the road so the middle of the land has life */
   if(E3.house&&E3.house.complete&&E3.house.naturalWidth){
