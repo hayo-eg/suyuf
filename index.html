@@ -338,8 +338,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=85"></script>
-<script src="env-assets.js?v=85"></script>
+<script src="assets.js?v=86"></script>
+<script src="env-assets.js?v=86"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1155,7 +1155,7 @@ function paintMapLand(cvs,w,h){
       let onRoad=false;
       for(const [nx,ny] of roadPts) if(Math.hypot(rx-nx,ry-ny)<T*1.1) onRoad=true;
       if(onRoad) continue;
-      const img=D[[3,6,7,4,8,5,9,1,2][i%9]];
+      const img=D[[3,6,7,4,7,5,9,1,2][i%9]];
       if(!(img&&img.complete&&img.naturalWidth)) continue;
       const sc=T*(0.45+rnd(i*2.7)*0.45);
       cx.globalAlpha=.95;
@@ -1532,7 +1532,8 @@ function drawBackProps(){
   const have=E2.deco.length>0;
   if(!have) return;
   /* deco index: 0-2 mushrooms, 3-5 rocks, 6-9 bushes, 10-12 plants, 13-14 bones */
-  const PICK=[3,6,7,4,10,8,5,9,11];
+  /* index 8 (the big teal bush) is dropped: in a warm palette it reads as a broken sprite */
+  const PICK=[3,6,7,4,10,7,5,9,11];
   for(let i=0;i<26;i++){
     const s2=rnd(i*13.7), s3=rnd(i*4.9);
     const wx=i*96+30+s2*70;
