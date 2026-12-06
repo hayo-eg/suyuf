@@ -335,8 +335,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=80"></script>
-<script src="env-assets.js?v=80"></script>
+<script src="assets.js?v=81"></script>
+<script src="env-assets.js?v=81"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1067,8 +1067,8 @@ function paintMapLand(cvs,w,h){
   const CAS=(CASTLE_IMG&&CASTLE_IMG.complete&&CASTLE_IMG.naturalWidth)?CASTLE_IMG:((E3.castle&&E3.castle.complete&&E3.castle.naturalWidth)?E3.castle:null);
   if(CAS){
     /* القلعة node sits at 84% / 24%: the keep has to own that corner, not float in the middle */
-    const cw=Math.min(w*0.34,T*8.2), ch2=cw*CAS.height/CAS.width;
-    const px=Math.max(2,Math.min(w-cw-2,w*0.815-cw*0.5)), py=Math.max(h*0.02,h*0.235-ch2*0.84);
+    const cw=Math.min(w*0.30,T*7.2), ch2=cw*CAS.height/CAS.width;
+    const px=Math.max(2,Math.min(w-cw-2,w*0.835-cw*0.5)), py=Math.max(h*0.015,h*0.335-ch2);
     /* hill under the castle */
     cx.fillStyle='#41562f';
     cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.94,cw*0.72,ch2*0.20,0,0,6.283); cx.fill();
