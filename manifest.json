@@ -4,7 +4,7 @@
   "description": "لعبة معارك بالمصري: جيش، وحوش، تطوير",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./?v=103",
+  "start_url": "./?v=104",
   "scope": "./",
   "display": "standalone",
   "display_override": [
