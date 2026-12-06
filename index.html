@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=107"></script>
-<script src="env-assets.js?v=107"></script>
+<script src="assets.js?v=108"></script>
+<script src="env-assets.js?v=108"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -870,7 +870,7 @@ function applyDamage(a,t,dmg){
       G.shake=Math.max(G.shake,3);
       const chip=Math.max(1,Math.round(dmg*0.22));
       t.hp-=chip; t.flash=.5;
-      dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+Math.round(chip),'#cfe6ff');
+      dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+toArabic(Math.round(chip)),'#cfe6ff');
       return;
     }
     t.state='idle'; t.st=0;
@@ -883,7 +883,7 @@ function applyDamage(a,t,dmg){
   const hy=groundY()+laneOff(t.lane)-t.z-46;
   fxBurst(t.x-dir*6,hy,'explosion1',Math.round(58*t.k),true);
   spark(t.x,hy,4);
-  dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+Math.round(dmg),t.team==='red'?'#ffd9a8':'#ffb0a0');
+  dmgText(t.x,groundY()+laneOff(t.lane)-t.z-96,'-'+toArabic(Math.round(dmg)),t.team==='red'?'#ffd9a8':'#ffb0a0');
   G.hitstop=Math.max(G.hitstop,.055); G.shake=Math.max(G.shake,5);
   if(t.isChamp) G.shake=Math.max(G.shake,8);
   sHurt();
