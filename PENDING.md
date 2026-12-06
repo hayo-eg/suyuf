@@ -4,7 +4,7 @@
 v79 pushed (index.html, sw.js VNUM=79, manifest, assets ?v=79). GitHub Pages had not served v79 after 4 minutes of polling at the end of the run, so v79 is DEPLOYED BUT NOT YET SEEN LIVE. First thing next run: poll https://hayo-eg.github.io/suyuf/sw.js for VNUM='79', then verify the celebration spacing.
 
 ## PARENT ORDER, REMAINING (in this order)
-1. Celebration line spacing - v79 sets .erow line-height 1.55, margin-top 11px (dim row 16px). Unverified on screen because Pages had not caught up.
+1. Celebration line spacing - STILL OVERLAPPING ON SCREEN IN v79. v79 sets .erow line-height 1.55, margin-top 11px (dim row 16px), and #endStats already carries line-height 1.55 inline, yet the capture at v79 (/downloads/cloud-browser-20261206-035552.png) shows the join line and the dim line about 18px apart, i.e. as if line-height were 1.05. The rule is NOT inside a media query, so the suspicion is that the tab rendered a cached copy rather than v79: next run must first confirm which version the tab is actually running (read the served index.html marker from inside the page, e.g. fetch('./index.html',{cache:'no-store'}) and look for the v79 marker), then look for a second .erow rule or an inline style on the rows.
 2. Map castle: the blue-roofed round building reads as a gazebo. Needs a large proper keep sprite from Tiny Swords dominating the القلعة corner.
 3. Teal spiky deco at the bottom left of the ground deco row (next to a blue rock): check its crop/palette, fix or drop it.
 4. The normal-difficulty run after buying the damage upgrade, with numbers. The shop click script (/tmp/buy.js) failed to find the buy button (bought:false) - fix the selector first.
