@@ -107,7 +107,7 @@
     border-radius:6px;border:1px solid var(--gold-d);background:linear-gradient(#3a2418,#1d110c)}
   .dbtn.on{background:linear-gradient(#8e2028,#4d1014);border-color:var(--gold);color:#ffe9bd}
   .erow{margin-top:15px;line-height:1.6;font-size:clamp(14px,3.9vw,19px)}
-  .erow.dim{color:#a89a7e;font-size:clamp(12px,3.3vw,15px);margin-top:24px;line-height:1.5}
+  .erow.dim{color:#c0b294;font-size:clamp(12px,3.3vw,15px);margin-top:26px;padding-top:12px;border-top:1px solid rgba(201,164,74,.35);line-height:1.5}
   #endStats .crown{color:#e9c96b;font-weight:900;font-size:clamp(15px,4.2vw,21px);display:block;margin-bottom:4px}
   .caprow{display:flex;justify-content:center}
   .cap{font-size:clamp(10px,2.8vw,12px);font-weight:900;color:#e6cf94;letter-spacing:1px;
@@ -338,8 +338,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=82"></script>
-<script src="env-assets.js?v=82"></script>
+<script src="assets.js?v=83"></script>
+<script src="env-assets.js?v=83"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1046,6 +1046,10 @@ function paintMapLand(cvs,w,h){
           if(ry<h*0.14) continue;
           let near=false;
           for(const nn of MNODE) if(Math.hypot(rx-nn[0]/100*w,ry-nn[1]/100*h)<T*1.9) near=true;
+          /* nothing grows on the keep either: same exclusion as the nodes, a bit wider */
+          const cw0=Math.min(w*0.27,T*6.5), ch0=cw0*256/320;
+          const cx0=Math.max(3,Math.min(w-cw0-4,w*0.80-cw0*0.5)), cy0=Math.max(h*0.02,h*0.335-ch0);
+          if(rx>cx0-T*0.9&&rx<cx0+cw0+T*0.9&&ry>cy0-T*0.7&&ry<cy0+ch0+T*0.7) near=true;
           if(near) continue;
           const t=E3.trees[(ti++)%E3.trees.length];
           if(!(t&&t.complete&&t.naturalWidth)) continue;
@@ -1129,11 +1133,11 @@ function paintMapLand(cvs,w,h){
     const off=(i%2?1:-1)*Math.min(22,Math.hypot(x1-x0,y1-y0)*0.13);
     const cxp=mx-off, cyp=my+off*0.5;
     cx.lineCap='round';
-    cx.strokeStyle='rgba(70,54,32,.30)'; cx.lineWidth=T*0.78;
+    cx.strokeStyle='rgba(58,44,26,.34)'; cx.lineWidth=T*0.42;
     cx.beginPath(); cx.moveTo(x0,y0); cx.quadraticCurveTo(cxp,cyp,x1,y1); cx.stroke();
-    cx.strokeStyle='#b09468'; cx.lineWidth=T*0.62;
+    cx.strokeStyle='#8a7350'; cx.lineWidth=T*0.30;
     cx.beginPath(); cx.moveTo(x0,y0); cx.quadraticCurveTo(cxp,cyp,x1,y1); cx.stroke();
-    cx.strokeStyle='#cbb083'; cx.lineWidth=T*0.34;
+    cx.strokeStyle='rgba(160,132,92,.85)'; cx.lineWidth=T*0.14;
     cx.beginPath(); cx.moveTo(x0,y0); cx.quadraticCurveTo(cxp,cyp,x1,y1); cx.stroke();
     /* a few pebbles for texture */
     for(let k=0;k<6;k++){
@@ -1189,8 +1193,8 @@ function drawCampaignMap(){
     const el=document.createElement('div');
     el.className='mnode'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
     el.style.left=MNODE[i][0]+'%'; el.style.top=MNODE[i][1]+'%';
-    const ico=done?'★':(unlocked?'▶':'•');
-    if(i===STAGES.length-1){ el.classList.add('castle'); el.style.top=(MNODE[i][1]+9)+'%'; }
+    const ico=done?'★':(unlocked?'▶':'🔒');
+    if(i===STAGES.length-1){ el.classList.add('castle'); el.style.left='80%'; el.style.top='34.5%'; }
     el.innerHTML='<div class="dot">'+ico+'</div><div class="nm">'+st.name+'</div>';
     el.onclick=()=>{
       if(!unlocked) return;
