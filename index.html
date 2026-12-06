@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=96"></script>
-<script src="env-assets.js?v=96"></script>
+<script src="assets.js?v=97"></script>
+<script src="env-assets.js?v=97"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -431,7 +431,8 @@ const E3={trees:[]};
 const CASTLE_IMG=(function(){ const im=new Image(); im.src='castle.png'; im.decoding='async'; return im; })();
 const GRASS_CELLS=[[1,1]];
 const SAND_CELLS=[[6,1]];
-function sceneKey(){ return ((G&&G.stage)||1)>=4?'dungeon_gate':'castle_town'; }
+/* the first two regions fight in the open town, caves/walls/castle in the dark stone gate */
+function sceneKey(){ return ((G&&G.stage)||1)>=3?'dungeon_gate':'castle_town'; }
 
 /* ---------- look / factions ---------- */
 const SKINS=['#f2d0b0','#e6b98a','#d5a273','#bb7f54','#96603a','#6b4227'];
@@ -974,10 +975,10 @@ const STAGES=[
   /* each region gets its own roster, its own monster size and its own light, so a player can
      tell the five fights apart with the sound off. tint is painted over the whole scene. */
   {name:'الوادي',   mons:['rat','rat','crab','rat'],                n:3, gold:70, xp:34,  msz:.92, tint:'rgba(255,196,90,.10)'},
-  {name:'الغابة',   mons:['frog','mole','owl','frog'],              n:4, gold:90, xp:48,  msz:1.00, tint:'rgba(70,160,80,.13)'},
-  {name:'الكهوف',   mons:['fire_imp','scorpion','owl','fire_imp'],  n:4, gold:120, xp:64, msz:1.06, tint:'rgba(28,54,112,.22)'},
-  {name:'السور',    mons:['haunted_sword','mimic','scorpion','haunted_sword'], n:5, gold:150, xp:82, msz:1.10, tint:'rgba(120,130,150,.16)'},
-  {name:'القلعة',   mons:['cyclops','haunted_sword','sandworm','mimic','cyclops'], n:5, gold:200, xp:110, msz:1.15, tint:'rgba(92,44,124,.22)', boss:true}
+  {name:'الغابة',   mons:['frog','mole','owl','frog'],              n:4, gold:90, xp:48,  msz:1.00, tint:'rgba(60,150,74,.17)'},
+  {name:'الكهوف',   mons:['fire_imp','scorpion','owl','fire_imp'],  n:4, gold:120, xp:64, msz:1.06, tint:'rgba(26,48,108,.27)'},
+  {name:'السور',    mons:['haunted_sword','mimic','scorpion','haunted_sword'], n:5, gold:150, xp:82, msz:1.10, tint:'rgba(110,122,146,.21)'},
+  {name:'القلعة',   mons:['cyclops','haunted_sword','sandworm','mimic','cyclops'], n:5, gold:200, xp:110, msz:1.15, tint:'rgba(88,40,120,.26)', boss:true}
 ];
 const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0, diff:0, ranks:[],
   unlocked:['warrior','pawnKnife']};
