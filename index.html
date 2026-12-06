@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=93"></script>
-<script src="env-assets.js?v=93"></script>
+<script src="assets.js?v=94"></script>
+<script src="env-assets.js?v=94"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -463,6 +463,9 @@ const KINDS={
   pawnKnife:{weapons:['dagger'],hp:82}
 };
 const KIND_LIST=['warrior','warrior2','lancer','pawnAxe','pawnKnife'];
+/* how far above the ground anchor each kind's head sits, in sprite-size units: the rank badge
+   hangs off this so it clears the helmet on the tall lancer as well as the short pawns */
+const BADGE_OFF={warrior:1.55,warrior2:1.55,pawnAxe:1.55,lancer:2.15,pawnKnife:1.55};
 
 /* ---------- state ---------- */
 const G={mode:'title',battle:1,armySize:4,units:[],parts:[],fx:[],texts:[],decals:[],
@@ -1601,7 +1604,7 @@ function drawUnit(u){
   /* rank chevrons over a promoted soldier: one gold bar per rank, unmistakable at phone size */
   if(u.rank>0&&!u.dead){
     /* a small rank badge: dark plate, gold edge, one chevron per rank inside it */
-    const t2=gy-u.z-(u.hover||0)-d*1.55-2;
+    const t2=gy-u.z-(u.hover||0)-d*(BADGE_OFF[u.kind]||1.55)-2;
     const pw=3+u.rank*7, ph=8;
     const bx0=Math.round(sx-pw/2), by0=Math.round(t2-ph);
     bctx.fillStyle='#14121c'; bctx.fillRect(bx0, by0, pw, ph);
