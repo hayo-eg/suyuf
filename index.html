@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=92"></script>
-<script src="env-assets.js?v=92"></script>
+<script src="assets.js?v=93"></script>
+<script src="env-assets.js?v=93"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1602,19 +1602,19 @@ function drawUnit(u){
   if(u.rank>0&&!u.dead){
     /* a small rank badge: dark plate, gold edge, one chevron per rank inside it */
     const t2=gy-u.z-(u.hover||0)-d*1.55-2;
-    const pw=u.rank>1?15:9, ph=7;
+    const pw=3+u.rank*7, ph=8;
     const bx0=Math.round(sx-pw/2), by0=Math.round(t2-ph);
     bctx.fillStyle='#14121c'; bctx.fillRect(bx0, by0, pw, ph);
     bctx.fillStyle='#e9c96b';
     bctx.fillRect(bx0, by0, pw, 1); bctx.fillRect(bx0, by0+ph-1, pw, 1);
     bctx.fillRect(bx0, by0, 1, ph); bctx.fillRect(bx0+pw-1, by0, 1, ph);
-    const nch=u.rank, step=6, x0=Math.round(sx-((nch-1)*step)/2);
+    const nch=u.rank, step=7, x0=Math.round(sx-((nch-1)*step)/2);
     for(let c=0;c<nch;c++){
       const cxm=x0+c*step, cym=by0+3;
       bctx.fillStyle='#ffe27a';
-      bctx.fillRect(cxm-2, cym-1, 1, 1); bctx.fillRect(cxm+2, cym-1, 1, 1);
-      bctx.fillRect(cxm-1, cym, 1, 1);   bctx.fillRect(cxm+1, cym, 1, 1);
-      bctx.fillRect(cxm, cym+1, 1, 1);
+      bctx.fillRect(cxm-3, cym, 2, 1);   bctx.fillRect(cxm+2, cym, 2, 1);
+      bctx.fillRect(cxm-2, cym+1, 2, 1); bctx.fillRect(cxm+1, cym+1, 2, 1);
+      bctx.fillRect(cxm-1, cym+2, 2, 1); bctx.fillRect(cxm, cym+2, 2, 1);
     }
   }
   if(u.dead) return;
