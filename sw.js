@@ -2,7 +2,7 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VERSION='v68';
+const VERSION='v69';
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
 const SHELL=['./','./index.html','./assets.js?v=67','./env-assets.js?v=67','./manifest.json',
@@ -48,4 +48,13 @@ self.addEventListener('fetch',e=>{
     if(r&&r.ok){ const cp=r.clone(); caches.open(CACHE).then(c=>c.put(req,cp)).catch(()=>{}); }
     return r;
   }).catch(()=>hit)));
+});
+
+/* diagnostics: ask the worker to re-run the precache and report each failure */
+self.addEventListener('message',e=>{
+  if(!e.data||e.data.cmd!=='precache-now') return;
+  const port=e.ports&&e.ports[0];
+  caches.open(CACHE).then(c=>
+    Promise.all(SHELL.map(u=>c.add(u).then(()=>({u,ok:true})).catch(err=>({u,ok:false,err:String((err&&err.message)||err)}))))
+  ).then(res=>{ if(port) port.postMessage({cache:CACHE,res}); });
 });
