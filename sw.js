@@ -2,7 +2,7 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VERSION='v67';
+const VERSION='v68';
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
 const SHELL=['./','./index.html','./assets.js?v=67','./env-assets.js?v=67','./manifest.json',
@@ -10,10 +10,10 @@ const SHELL=['./','./index.html','./assets.js?v=67','./env-assets.js?v=67','./ma
 
 self.addEventListener('install',e=>{
   e.waitUntil(
-    caches.open(CACHE)
-      .then(c=>c.addAll(SHELL))
-      .then(()=>self.skipWaiting())
-      .catch(err=>{ console.warn('suyuf precache incomplete',err); return self.skipWaiting(); })
+    caches.open(CACHE).then(c=>
+      /* one entry at a time: a single failed request must not void the whole precache */
+      Promise.allSettled(SHELL.map(u=>c.add(u).catch(err=>console.warn('suyuf precache miss',u,err))))
+    ).then(()=>self.skipWaiting())
   );
 });
 
