@@ -3,10 +3,10 @@
 Live: v93 — https://hayo-eg.github.io/suyuf/?v=93
 
 ## Parent's ordered queue
-1. Army growth through promotion — DONE (v88 stats/list, v91 badge above head, v92/v93 per-rank art + chevron badge).
-   Known defect: the rank badge's height uses one formula (gy - z - d*1.55 - 2) for every kind.
-   It reads right over the axe pawn (rank 1) but sits too high over the taller lancer (rank 2).
-   Fix: anchor the badge on the sprite's drawn top per kind, i.e. same anchor the health bar uses, then re-capture.
+1. Army growth through promotion — DONE at v95. Ranks: مجند (sword pawn) / محارب (axe pawn, 50g) /
+   فارس (lancer knight, 110g). Stats: hp x1.30 per rank, dmg x1.24 per rank, laneStick 0.10.
+   Badge: gold-edged dark plate above the head, one chevron per rank, anchored per kind via
+   BADGE_OFF in index.html (pawns 1.55, lancer 2.42 in sprite-size units).
 2. Monster variety per region — NOT STARTED.
    STAGES (index.html ~line 970) already name region-appropriate monsters; the work is making each
    region look distinct (art/scale/palette, more monsters from the Willosuna pack), not just renaming.
