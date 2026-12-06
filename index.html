@@ -338,8 +338,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=86"></script>
-<script src="env-assets.js?v=86"></script>
+<script src="assets.js?v=87"></script>
+<script src="env-assets.js?v=87"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1599,13 +1599,9 @@ function drawForeground(){
     bctx.fillStyle=s3>.5?'#3a4c2c':'#2f4025';
     bctx.fillRect(Math.round(x),Math.round(top-(3+s3*10)),3,Math.round(6+s3*12));
   }
-  const deco=E2.deco;
-  if(deco.length){
-    for(let i=0;i<5;i++){
-      const s3=rnd(i*17.3);
-      drawDeco(deco[[3,6,4,7,5][i%5]],i*Vw*0.28+40+s3*90,top+8+s3*22,1.24,(0.9+s3*0.7)*K_BASE,(i%2)===0);
-    }
-  }
+  /* the big foreground bushes are gone: scaled up 1.5x and cut off by the bottom edge they
+     read as broken sprites (the teal blob at the bottom left). The grass bank carries the
+     depth on its own. */
 }
 function drawParts(){
   for(const p of G.parts){
