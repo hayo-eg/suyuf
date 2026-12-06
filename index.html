@@ -338,8 +338,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=84"></script>
-<script src="env-assets.js?v=84"></script>
+<script src="assets.js?v=85"></script>
+<script src="env-assets.js?v=85"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1567,10 +1567,11 @@ function drawUnitBar(u){
   if(u.hp>=u.maxHp-0.01) return;
   const sx=u.x-G.camX, gy=groundY()+laneOff(u.lane);
   const d=(u.mon?32:64)*u.k;
-  /* one bar band above EVERY sprite's head: a short monster standing in front of a soldier
-     must not paint its bar across that soldier's chest (the stripe the parent saw twice) */
-  const top=gy-(u.mon?96:84);
-  const bw=Math.max(16,d*.40), bx=sx-bw/2;
+  /* soldiers: just above their own head. monsters: a short bar UNDER their feet, because a
+     monster standing in front of a soldier would otherwise paint its bar across that chest
+     (the stripe the parent saw twice). No bar can cross a body this way. */
+  const top=u.mon?(gy+5):(gy-u.z-(u.hover||0)-d-13);
+  const bw=u.mon?Math.max(14,d*.46):Math.max(16,d*.40), bx=sx-bw/2;
   bctx.fillStyle='rgba(14,9,6,.78)'; bctx.fillRect(bx-1,top-1,bw+2,4);
   bctx.fillStyle=u.team==='blue'?'#5f9bd8':'#d8604f';
   bctx.fillRect(bx,top,bw*Math.max(0,u.hp/u.maxHp),2);
