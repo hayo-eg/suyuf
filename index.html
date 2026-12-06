@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=106"></script>
-<script src="env-assets.js?v=106"></script>
+<script src="assets.js?v=107"></script>
+<script src="env-assets.js?v=107"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1884,7 +1884,7 @@ const ARMOR_AR=['أصلي','أزرق','قرمزي','أخضر','بنفسجي','ذ
 const HEIGHTS=[85,90,95,100,105,110,115];
 const ROWS=[
   {key:'name',label:'الاسم',type:'text'},
-  {key:'height',label:'الطول',vals:HEIGHTS,get:()=>LOOK.height,set:v=>LOOK.height=v,show:v=>v+'%'},
+  {key:'height',label:'الطول',vals:HEIGHTS,get:()=>LOOK.height,set:v=>LOOK.height=v,show:v=>toArabic(v)+'٪'},
   {key:'skin',label:'لون البشرة',vals:[0,1,2,3,4,5],get:()=>LOOK.skin,set:v=>LOOK.skin=v,show:v=>SKIN_AR[v]},
   {key:'hair',label:'الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hair,set:v=>LOOK.hair=v,show:v=>HAIRS[v]},
   {key:'hairColor',label:'لون الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hairColor,set:v=>LOOK.hairColor=v,show:v=>HAIRC_AR[v]},
