@@ -2,22 +2,31 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VERSION='v70';
+const VERSION='v71';
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
 /* every entry carries the same version as index.html, so the precache matches what the page asks for */
 const SHELL=['./','./index.html','./assets.js?'+VERSION,'./env-assets.js?'+VERSION,'./manifest.json',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 
+let PRECACHE_LOG=[];
+async function precache(){
+  const c=await caches.open(CACHE);
+  const res=[];
+  for(const u of SHELL){
+    try{ await c.add(u); res.push({u,ok:true}); }
+    catch(e1){
+      /* one retry: install-time fetches can be aborted while the page is still loading */
+      try{ await c.add(u); res.push({u,ok:true,retry:true}); }
+      catch(e2){ res.push({u,ok:false,err:String((e2&&e2.message)||e2)}); }
+    }
+  }
+  PRECACHE_LOG=res;
+  return res;
+}
 self.addEventListener('install',e=>{
-  e.waitUntil(
-    caches.open(CACHE).then(c=>
-      /* one entry at a time: a single failed request must not void the whole precache */
-      Promise.allSettled(SHELL.map(u=>c.add(u).catch(err=>console.warn('suyuf precache miss',u,err))))
-    ).then(()=>self.skipWaiting())
-  );
+  e.waitUntil(precache().then(()=>self.skipWaiting()));
 });
-
 self.addEventListener('activate',e=>{
   e.waitUntil(
     caches.keys()
@@ -26,6 +35,7 @@ self.addEventListener('activate',e=>{
       .then(keys=>keys.filter(k=>k.startsWith(PREFIX)&&k!==CACHE))
       .then(old=>Promise.all(old.map(k=>caches.delete(k))))
       .then(()=>self.clients.claim())
+      .then(()=>precache().catch(()=>{}))   /* top-up if the install-time pass came up short */
   );
 });
 
@@ -53,6 +63,7 @@ self.addEventListener('fetch',e=>{
 
 /* diagnostics: ask the worker to re-run the precache and report each failure */
 self.addEventListener('message',e=>{
+  if(e.data&&e.data.cmd==='log'){ const port0=e.ports&&e.ports[0]; if(port0) port0.postMessage({log:PRECACHE_LOG,cache:CACHE}); return; }
   if(!e.data||e.data.cmd!=='precache-now') return;
   const port=e.ports&&e.ports[0];
   caches.open(CACHE).then(c=>
