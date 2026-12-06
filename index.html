@@ -88,10 +88,14 @@
   #hpfill{background:linear-gradient(#6fd06a,#2b7a35)}
   #hpTag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,2.9vw,12px);font-weight:900;color:#f6ffe9;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.9)}
   #stfill{background:linear-gradient(#e2c15f,#a3781f)}
-  #stfill.low{background:linear-gradient(#d9503c,#8d2416)}
+  #stfill.low{background:linear-gradient(#c79a3a,#7a5a18)}
   #champTag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:clamp(10px,2.9vw,12px);font-weight:900;color:rgba(255,244,214,.92);
     letter-spacing:1px;text-shadow:0 1px 2px rgba(0,0,0,.85)}
+
+  #hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(276px + env(safe-area-inset-bottom));
+    z-index:7;padding:6px 12px;border-radius:6px;background:rgba(20,12,8,.86);border:1px solid var(--gold);
+    color:#ffe9bd;font-size:13px;font-weight:800;white-space:nowrap}
 
   /* ---------- controls ---------- */
   #controls{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;
@@ -248,6 +252,7 @@
   <div class="vbar"><i id="stfill"></i><span id="champTag">اللياقة</span></div>
 </div>
 
+<div id="hint" class="hidden">اضغط «هجوم» لما تقرب من العدو</div>
 <div id="controls" class="hidden">
   <div class="pad" style="flex-direction:column;align-items:stretch;gap:6px">
     <div class="caprow"><span class="cap">نطة</span></div>
@@ -330,8 +335,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=76"></script>
-<script src="env-assets.js?v=76"></script>
+<script src="assets.js?v=77"></script>
+<script src="env-assets.js?v=77"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1300,6 +1305,13 @@ function startBattle(){
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('vitals').classList.remove('hidden');
   document.getElementById('controls').classList.remove('hidden');
+  /* one-line first-fight hint, once per device */
+  try{
+    if(!localStorage.getItem('suyuf-hint')){
+      const h=document.getElementById('hint'); h.classList.remove('hidden');
+      setTimeout(()=>{ h.classList.add('hidden'); localStorage.setItem('suyuf-hint','1'); },9000);
+    }
+  }catch(e){}
   startMusic(); startCrowd(); sLand();
 }
 function toArabic(n){
@@ -1532,16 +1544,13 @@ function drawUnit(u){
   /* bar sits just above this unit's own head at any zoom */
   const top=gy-u.z-(u.hover||0)-d-9;
   const bw=Math.max(20,d*.50), bx=sx-bw/2;
-  if(u.isChamp){
-    bctx.fillStyle='rgba(20,12,8,.85)'; bctx.fillRect(bx-1,top-1,bw+2,6);
-    bctx.fillStyle='#c9a44a'; bctx.fillRect(bx,top,bw,1);
-    bctx.fillStyle='#c23a2b'; bctx.fillRect(bx,top+1,bw*Math.max(0,u.hp/u.maxHp),3);
-    bctx.fillStyle='#ffe9bd'; bctx.font='bold 11px sans-serif'; bctx.textAlign='center';
-    bctx.fillText(LOOK.name,sx,top-5);
-  }else{
-    bctx.fillStyle='rgba(20,12,8,.62)'; bctx.fillRect(bx,top,bw,3);
+  /* the champion never gets an in-world bar: his health lives in the HUD, and a bar drawn
+     at sprite height lands across his chest */
+  if(!u.isChamp){
+    const t2=top-4;
+    bctx.fillStyle='rgba(20,12,8,.62)'; bctx.fillRect(bx,t2,bw,3);
     bctx.fillStyle=u.team==='blue'?'#5f9bd8':'#c94a3d';
-    bctx.fillRect(bx,top,bw*Math.max(0,u.hp/u.maxHp),3);
+    bctx.fillRect(bx,t2,bw*Math.max(0,u.hp/u.maxHp),3);
   }
 }
 function drawForeground(){
