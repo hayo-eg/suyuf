@@ -335,8 +335,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=77"></script>
-<script src="env-assets.js?v=77"></script>
+<script src="assets.js?v=78"></script>
+<script src="env-assets.js?v=78"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1544,14 +1544,20 @@ function drawUnit(u){
   /* bar sits just above this unit's own head at any zoom */
   const top=gy-u.z-(u.hover||0)-d-9;
   const bw=Math.max(20,d*.50), bx=sx-bw/2;
-  /* the champion never gets an in-world bar: his health lives in the HUD, and a bar drawn
-     at sprite height lands across his chest */
-  if(!u.isChamp){
-    const t2=top-4;
-    bctx.fillStyle='rgba(20,12,8,.62)'; bctx.fillRect(bx,t2,bw,3);
-    bctx.fillStyle=u.team==='blue'?'#5f9bd8':'#c94a3d';
-    bctx.fillRect(bx,t2,bw*Math.max(0,u.hp/u.maxHp),3);
-  }
+}
+/* Unit bars are a SEPARATE pass, drawn after every sprite, so a bar can never sit under a
+   neighbour's body and read as a stripe across the champion's chest. The champion has no
+   in-world bar at all (his health is the HUD bar), and an undamaged unit shows nothing. */
+function drawUnitBar(u){
+  if(u.isChamp||u.dead) return;
+  if(u.hp>=u.maxHp-0.01) return;
+  const sx=u.x-G.camX, gy=groundY()+laneOff(u.lane);
+  const d=(u.mon?32:64)*u.k;
+  const top=gy-u.z-(u.hover||0)-d-13;
+  const bw=Math.max(18,d*.44), bx=sx-bw/2;
+  bctx.fillStyle='rgba(14,9,6,.78)'; bctx.fillRect(bx-1,top-1,bw+2,4);
+  bctx.fillStyle=u.team==='blue'?'#5f9bd8':'#d8604f';
+  bctx.fillRect(bx,top,bw*Math.max(0,u.hp/u.maxHp),2);
 }
 function drawForeground(){
   /* near grass bank in front of the fighters: depth, and it frames the field */
@@ -1640,6 +1646,7 @@ function render(){
   if(G.mode==='fight'||G.mode==='over'){
     const sorted=[...G.units].sort((a,b)=>(laneOff(a.lane)-laneOff(b.lane))||(a.x-b.x));
     for(const u of sorted) drawUnit(u);
+    for(const u of sorted) drawUnitBar(u);
     drawParts(); drawFx(); drawTexts();
   }
   drawForeground();
