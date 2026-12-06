@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=97"></script>
-<script src="env-assets.js?v=97"></script>
+<script src="assets.js?v=98"></script>
+<script src="env-assets.js?v=98"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1489,16 +1489,20 @@ function tileField(cells,y0,h,par){
 function drawGround(){
   const gy=groundY();
   const T=64*K_BASE;
-  bctx.fillStyle=P.grassDark; bctx.fillRect(0,gy,Vw,Vh-gy+2);
+  /* the town stages fight on grass; caves, walls and castle fight on bare stone */
+  const stone=((G&&G.stage)||1)>=3;
+  bctx.fillStyle=stone?'#3b382f':P.grassDark; bctx.fillRect(0,gy,Vw,Vh-gy+2);
   const haveTiles=!!(E2.ground&&E2.ground.complete&&E2.ground.naturalWidth);
   if(haveTiles){
     bctx.imageSmoothingEnabled=false;
-    tileField(GRASS_CELLS,gy-2,Vh-gy+4,1);
+    tileField(stone?SAND_CELLS:GRASS_CELLS,gy-2,Vh-gy+4,1);
+    if(stone){ bctx.fillStyle='rgba(52,50,46,.62)'; bctx.fillRect(0,gy,Vw,Vh-gy+2); }
   }
   /* depth: darker toward the horizon, warmer near the camera */
   const dg=bctx.createLinearGradient(0,gy,0,Vh);
-  dg.addColorStop(0,'rgba(26,36,22,.32)'); dg.addColorStop(.28,'rgba(30,42,26,.06)');
-  dg.addColorStop(1,'rgba(120,110,70,.10)');
+  dg.addColorStop(0,stone?'rgba(18,18,20,.42)':'rgba(26,36,22,.32)');
+  dg.addColorStop(.28,stone?'rgba(20,20,24,.10)':'rgba(30,42,26,.06)');
+  dg.addColorStop(1,stone?'rgba(70,66,62,.12)':'rgba(120,110,70,.10)');
   bctx.fillStyle=dg; bctx.fillRect(0,gy,Vw,Vh-gy+2);
   /* trodden ground where the fighting happens: soft earth tint, no hard band */
   const top=gy+laneOff(0)-0.50*88*K_BASE;
