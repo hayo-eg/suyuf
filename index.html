@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=105"></script>
-<script src="env-assets.js?v=105"></script>
+<script src="assets.js?v=106"></script>
+<script src="env-assets.js?v=106"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -457,7 +457,7 @@ const FACTIONS=[
   {name:'ذهبي', letter:'y', cloth:'#c9a44a', dark:'#8a6a22'},
   {name:'أسود', letter:'k', cloth:'#3b3f47', dark:'#22252a'}
 ];
-const LOOK={name:'سيوف',height:100,skin:1,hair:0,hairColor:0,beard:1,faction:0,armor:0};
+const LOOK={name:'سيوف',height:100,skin:1,hair:0,hairColor:0,beard:1,faction:0,armor:0,helm:1};
 /* plate colours: 0 keeps the sprite's own steel, the rest tint armour pixels only */
 const ARMOR=['#000000','#3f6fa8','#a8322f','#3f7a45','#6b4a8f','#c9a44a','#4a4a52'];
 
@@ -571,7 +571,7 @@ const LOOK_CACHE=new Map();
    crest colour, a hairline that follows the crown, and a beard on the chin.
    Nothing is drawn as a free rectangle, so nothing can land across the face. */
 function lookFrame(key,img,fi,fs){
-  const ck=key+'|'+fi+'|'+LOOK.skin+'|'+LOOK.hairColor+'|'+LOOK.hair+'|'+LOOK.beard+'|'+LOOK.armor;
+  const ck=key+'|'+fi+'|'+LOOK.skin+'|'+LOOK.hairColor+'|'+LOOK.hair+'|'+LOOK.beard+'|'+LOOK.armor+'|'+LOOK.helm;
   let c=LOOK_CACHE.get(ck); if(c) return c;
   c=document.createElement('canvas'); c.width=fs; c.height=fs;
   const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
@@ -603,8 +603,9 @@ function lookFrame(key,img,fi,fs){
           else if(hair){ const l=Math.min(1.15,lum);
             px[i2]=Math.min(255,skin[0]*l); px[i2+1]=Math.min(255,skin[1]*l); px[i2+2]=Math.min(255,skin[2]*l); }
         }else if(hair||crest){
-          const l=Math.min(1.2,lum);
-          px[i2]=Math.min(255,hc[0]*l); px[i2+1]=Math.min(255,hc[1]*l); px[i2+2]=Math.min(255,hc[2]*l);
+          if(crest&&LOOK.helm===0){ px[i2+3]=0; }
+          else{ const l=Math.min(1.2,lum);
+            px[i2]=Math.min(255,hc[0]*l); px[i2+1]=Math.min(255,hc[1]*l); px[i2+2]=Math.min(255,hc[2]*l); }
         }
       }
     }
@@ -637,6 +638,18 @@ function lookFrame(key,img,fi,fs){
     }
     g.putImageData(d,0,0);
     const col=HAIRC[LOOK.hairColor];
+    /* taller plume: grow the helmet crest up from its own top pixel */
+    if(LOOK.helm===2){
+      let ty=fs, tx=-1;
+      for(let y=y0;y<Math.round(band);y++)for(let x=x0;x<=x1;x++){
+        const k=y*fs+x; if(!solid[k]) continue;
+        const r=px[k*4], gg=px[k*4+1], b=px[k*4+2];
+        if(gg>r+30&&b>gg-18&&b>120&&y<ty){ ty=y; tx=x; }
+      }
+      if(tx>=0){ for(let n=1;n<=4;n++)for(let w=0;w<2;w++){
+        const xx=tx+w, yy=ty-n;
+        if(xx>=0&&xx<fs&&yy>=0&&yy<fs){ g.fillStyle=col; g.fillRect(xx,yy,1,1); } } }
+    }
     const put=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!solid[y*fs+x]){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
     const crownTop=()=>{ let t=fs; for(let x=x0;x<=x1;x++){ let r=-1;
       for(let y=y0;y<=y1;y++){ if(solid[y*fs+x]){ r=y; break; } } if(r>=0&&r<t)t=r; } return t; };
@@ -1866,6 +1879,7 @@ function frame(now){
 /* ---------- creator ---------- */
 const SKIN_AR=['فاتح','قمحي','ذهبي','زيتوني','بني','داكن'];
 const HAIRC_AR=['أسود','بني غامق','بني','بني فاتح','أشقر','أحمر'];
+const HELM_AR=['بدون','عادية','برِيشة كبيرة'];
 const ARMOR_AR=['أصلي','أزرق','قرمزي','أخضر','بنفسجي','ذهبي','أسود'];
 const HEIGHTS=[85,90,95,100,105,110,115];
 const ROWS=[
@@ -1875,6 +1889,7 @@ const ROWS=[
   {key:'hair',label:'الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hair,set:v=>LOOK.hair=v,show:v=>HAIRS[v]},
   {key:'hairColor',label:'لون الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hairColor,set:v=>LOOK.hairColor=v,show:v=>HAIRC_AR[v]},
   {key:'beard',label:'شعر الوجه',vals:[0,1,2,3],get:()=>LOOK.beard,set:v=>LOOK.beard=v,show:v=>BEARDS[v]},
+  {key:'helm',label:'الخوذة',vals:[0,1,2],get:()=>LOOK.helm,set:v=>LOOK.helm=v,show:v=>HELM_AR[v]},
   {key:'armor',label:'لون الدروع',vals:[0,1,2,3,4,5,6],get:()=>LOOK.armor,set:v=>LOOK.armor=v,show:v=>ARMOR_AR[v]},
   {key:'faction',label:'الفصيل',vals:[0,1,2,3],get:()=>LOOK.faction,set:v=>LOOK.faction=v,show:v=>FACTIONS[v].name}
 ];
