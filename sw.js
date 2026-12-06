@@ -2,7 +2,7 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VNUM='89';
+const VNUM='90';
 const VERSION='v'+VNUM;
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
