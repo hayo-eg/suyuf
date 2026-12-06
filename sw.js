@@ -2,10 +2,11 @@
    Cache Storage is shared by every app on this origin (hayo-eg.github.io), so this
    worker only ever touches caches whose name starts with "suyuf-". It never deletes
    another app's cache. */
-const VERSION='v69';
+const VERSION='v70';
 const PREFIX='suyuf-';
 const CACHE=PREFIX+VERSION;
-const SHELL=['./','./index.html','./assets.js?v=67','./env-assets.js?v=67','./manifest.json',
+/* every entry carries the same version as index.html, so the precache matches what the page asks for */
+const SHELL=['./','./index.html','./assets.js?'+VERSION,'./env-assets.js?'+VERSION,'./manifest.json',
   './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 
 self.addEventListener('install',e=>{
