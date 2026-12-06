@@ -82,10 +82,11 @@
     width:min(76vw,360px);z-index:5;pointer-events:none;padding:7px 8px 8px;border-radius:7px;
     background:linear-gradient(#3a2318,#1b100c);border:2px solid var(--gold);
     box-shadow:inset 0 0 0 1px #0b0705, 0 6px 16px rgba(0,0,0,.6)}
-  .vbar{height:17px;border-radius:3px;background:#0d0806;border:1px solid #5a3f22;overflow:hidden;position:relative}
+  .vbar{height:17px;border-radius:3px;background:#0d0806;border:1px solid #5a3f22;overflow:hidden;position:relative;direction:rtl}
   .vbar+.vbar{margin-top:6px;height:12px}
   .vbar i{display:block;height:100%;width:100%;transition:width .12s}
-  #hpfill{background:linear-gradient(#c23a2b,#7d1d15)}
+  #hpfill{background:linear-gradient(#6fd06a,#2b7a35)}
+  #hpTag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(10px,2.9vw,12px);font-weight:900;color:#f6ffe9;letter-spacing:.5px;text-shadow:0 1px 2px rgba(0,0,0,.9)}
   #stfill{background:linear-gradient(#e2c15f,#a3781f)}
   #stfill.low{background:linear-gradient(#d9503c,#8d2416)}
   #champTag{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -243,8 +244,8 @@
 </div>
 
 <div id="vitals" class="hidden">
-  <div class="vbar"><i id="hpfill"></i></div>
-  <div class="vbar"><i id="stfill"></i><span id="champTag">البطل</span></div>
+  <div class="vbar"><i id="hpfill"></i><span id="hpTag">صحة البطل</span></div>
+  <div class="vbar"><i id="stfill"></i><span id="champTag">اللياقة</span></div>
 </div>
 
 <div id="controls" class="hidden">
@@ -306,7 +307,7 @@
   <div class="diffrow"><span class="caplbl">حجم المعركة</span>
     <button class="dbtn" data-d="1">١×١</button>
     <button class="dbtn" data-d="3">٣×٣</button>
-    <button class="dbtn" data-d="0">عادي</button>
+    <button class="dbtn" data-d="0">عادي +</button>
   </div>
   <div id="mapWrap"><canvas id="mapCv"></canvas><div id="champMark">🛡️</div></div>
   <div id="mapHint" class="lbl" style="margin:0 0 7px"></div>
@@ -329,8 +330,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=74"></script>
-<script src="env-assets.js?v=74"></script>
+<script src="assets.js?v=75"></script>
+<script src="env-assets.js?v=75"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -902,10 +903,13 @@ function updateUnit(u,dt){
   if(G.mode==='fight'){
     let push=0;
     for(const o of G.units){
-      if(o===u||o.dead||o.team!==u.team||o.lane!==u.lane) continue;
+      if(o===u||o.dead||o.team!==u.team) continue;
       const dx=o.x-u.x;
-      const minD=110;
-      if(Math.abs(dx)<minD) push+=(dx>=0?-1:1)*(minD-Math.abs(dx))*0.9;
+      const sameLane=o.lane===u.lane;
+      /* personal spacing in both axes: same lane keeps a wide gap, a neighbouring lane a
+         narrow one, so sprites never stack even after they cross the midline */
+      const minD=sameLane?118:70;
+      if(Math.abs(dx)<minD) push+=(dx>=0?-1:1)*(minD-Math.abs(dx))*(sameLane?0.95:0.85);
     }
     u.x+=push*dt;
   }
@@ -1275,11 +1279,15 @@ function startBattle(){
     G.units.push(u);
   }
   const en=Math.max(1,Math.min(st.n,cap)), emul=1+(G.stage-1)*0.10;
+  /* 1v1 is the gentle setting, 3v3 the fair fight, normal keeps the same head count but
+     strengthens the monsters (with three soldiers the head count is already at its cap) */
+  const dmgScale=SAVE.diff===1?0.88:(SAVE.diff===3?0.72:1.06);
+  const hpScale=SAVE.diff===0?1.18:1;
   for(let i=0;i<en;i++){
     const mon=st.mons[i%st.mons.length];
     const u=makeMonster('red',(i*2)%3,mid+100+i*46+Math.random()*10,mon);
-    u.hp=u.maxHp=Math.round(u.maxHp*emul*(st.boss&&i===0?1.4:1));
-    u.dmgMul=emul; u.slot=i; u.laneStick=.35+Math.random()*.5;
+    u.hp=u.maxHp=Math.round(u.maxHp*emul*hpScale*(st.boss&&i===0?1.4:1));
+    u.dmgMul=emul*dmgScale; u.slot=i; u.laneStick=.35+Math.random()*.5;
     G.units.push(u);
   }
   /* frame the whole battle */
@@ -1667,6 +1675,8 @@ function frame(now){
       const c=G.champion;
       if(c){
         document.getElementById('hpfill').style.width=Math.max(0,c.hp/c.maxHp*100)+'%';
+        const hpT=document.getElementById('hpTag');
+        if(hpT) hpT.textContent='صحة البطل '+toArabic(Math.max(0,Math.round(c.hp)))+' / '+toArabic(Math.round(c.maxHp));
         const stf=document.getElementById('stfill');
         stf.style.width=Math.max(0,c.st/c.maxSt*100)+'%';
         stf.classList.toggle('low',c.st<26);
