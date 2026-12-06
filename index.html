@@ -355,8 +355,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=102"></script>
-<script src="env-assets.js?v=102"></script>
+<script src="assets.js?v=103"></script>
+<script src="env-assets.js?v=103"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -452,7 +452,9 @@ const FACTIONS=[
   {name:'ذهبي', letter:'y', cloth:'#c9a44a', dark:'#8a6a22'},
   {name:'أسود', letter:'k', cloth:'#3b3f47', dark:'#22252a'}
 ];
-const LOOK={name:'سيوف',height:100,skin:1,hair:0,hairColor:0,beard:1,faction:0};
+const LOOK={name:'سيوف',height:100,skin:1,hair:0,hairColor:0,beard:1,faction:0,armor:0};
+/* plate colours: 0 keeps the sprite's own steel, the rest tint armour pixels only */
+const ARMOR=['#000000','#3f6fa8','#a8322f','#3f7a45','#6b4a8f','#c9a44a','#4a4a52'];
 
 /* ---------- weapons ---------- */
 const WEAPONS={
@@ -564,7 +566,7 @@ const LOOK_CACHE=new Map();
    crest colour, a hairline that follows the crown, and a beard on the chin.
    Nothing is drawn as a free rectangle, so nothing can land across the face. */
 function lookFrame(key,img,fi,fs){
-  const ck=key+'|'+fi+'|'+LOOK.skin+'|'+LOOK.hairColor+'|'+LOOK.hair+'|'+LOOK.beard;
+  const ck=key+'|'+fi+'|'+LOOK.skin+'|'+LOOK.hairColor+'|'+LOOK.hair+'|'+LOOK.beard+'|'+LOOK.armor;
   let c=LOOK_CACHE.get(ck); if(c) return c;
   c=document.createElement('canvas'); c.width=fs; c.height=fs;
   const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
@@ -599,6 +601,22 @@ function lookFrame(key,img,fi,fs){
           const l=Math.min(1.2,lum);
           px[i2]=Math.min(255,hc[0]*l); px[i2+1]=Math.min(255,hc[1]*l); px[i2+2]=Math.min(255,hc[2]*l);
         }
+      }
+    }
+    /* armour: steel and neutral pixels below the head take the chosen plate colour.
+       70% blend keeps blades and mail reading as metal instead of flat paint. */
+    if(LOOK.armor>0){
+      const ar=hex2rgb(ARMOR[LOOK.armor]);
+      for(let y=Math.round(band);y<fs;y++)for(let x=0;x<fs;x++){
+        const k=y*fs+x; if(!solid[k]||face[k]) continue;
+        const i2=k*4, r=px[i2], gg=px[i2+1], b=px[i2+2];
+        const mx=Math.max(r,gg,b), mn=Math.min(r,gg,b);
+        const steel=(b>r+10&&b>=gg-4&&b>60)||(mx-mn<24&&mx>55&&mx<215);
+        if(!steel) continue;
+        const l=Math.min(1.35,Math.max(.40,(r*0.3+gg*0.59+b*0.11)/175));
+        px[i2]=Math.min(255,Math.round(ar[0]*l*.7+r*.3));
+        px[i2+1]=Math.min(255,Math.round(ar[1]*l*.7+gg*.3));
+        px[i2+2]=Math.min(255,Math.round(ar[2]*l*.7+b*.3));
       }
     }
     if(key.indexOf('_atk')>=0){
@@ -997,6 +1015,7 @@ let SAVE=(function(){
   return Object.assign({},DEF_SAVE);
 })();
 function persist(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){} }
+try{ if(SAVE.look) Object.assign(LOOK,SAVE.look); }catch(e){}
 function normRanks(){
   if(!Array.isArray(SAVE.ranks)) SAVE.ranks=[];
   while(SAVE.ranks.length<Math.max(1,SAVE.army-1)) SAVE.ranks.push(0);
@@ -1841,6 +1860,7 @@ function frame(now){
 /* ---------- creator ---------- */
 const SKIN_AR=['فاتح','قمحي','ذهبي','زيتوني','بني','داكن'];
 const HAIRC_AR=['أسود','بني غامق','بني','بني فاتح','أشقر','أحمر'];
+const ARMOR_AR=['أصلي','أزرق','قرمزي','أخضر','بنفسجي','ذهبي','أسود'];
 const HEIGHTS=[85,90,95,100,105,110,115];
 const ROWS=[
   {key:'name',label:'الاسم',type:'text'},
@@ -1849,9 +1869,11 @@ const ROWS=[
   {key:'hair',label:'الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hair,set:v=>LOOK.hair=v,show:v=>HAIRS[v]},
   {key:'hairColor',label:'لون الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hairColor,set:v=>LOOK.hairColor=v,show:v=>HAIRC_AR[v]},
   {key:'beard',label:'شعر الوجه',vals:[0,1,2,3],get:()=>LOOK.beard,set:v=>LOOK.beard=v,show:v=>BEARDS[v]},
+  {key:'armor',label:'لون الدروع',vals:[0,1,2,3,4,5,6],get:()=>LOOK.armor,set:v=>LOOK.armor=v,show:v=>ARMOR_AR[v]},
   {key:'faction',label:'الفصيل',vals:[0,1,2,3],get:()=>LOOK.faction,set:v=>LOOK.faction=v,show:v=>FACTIONS[v].name}
 ];
 let previewRAF=null;
+function saveLook(){ try{ SAVE.look=Object.assign({},LOOK); persist(); }catch(e){} }
 function buildCreator(){
   const host=document.getElementById('crows'); host.innerHTML='';
   for(const r of ROWS){
@@ -1859,14 +1881,14 @@ function buildCreator(){
     const lab=document.createElement('div'); lab.className='clabel'; lab.textContent=r.label;
     if(r.type==='text'){
       const inp=document.createElement('input'); inp.className='cname'; inp.value=LOOK.name; inp.maxLength=12;
-      inp.oninput=()=>{ LOOK.name=inp.value||'سيوف'; };
+      inp.oninput=()=>{ LOOK.name=inp.value||'سيوف'; saveLook(); };
       row.appendChild(lab); row.appendChild(inp);
     }else{
       const prev=document.createElement('button'); prev.className='carr'; prev.textContent='▶';
       const val=document.createElement('div'); val.className='cval';
       const next=document.createElement('button'); next.className='carr'; next.textContent='◀';
       const refresh=()=>{ val.textContent=r.show(r.get()); };
-      const step=(d)=>{ const vs=r.vals, i=vs.indexOf(r.get()); const ni=(i+d+vs.length)%vs.length; r.set(vs[ni]); refresh(); };
+      const step=(d)=>{ const vs=r.vals, i=vs.indexOf(r.get()); const ni=(i+d+vs.length)%vs.length; r.set(vs[ni]); refresh(); saveLook(); };
       prev.onclick=()=>step(-1); next.onclick=()=>step(1);
       refresh();
       row.appendChild(lab); row.appendChild(prev); row.appendChild(val); row.appendChild(next);
