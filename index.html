@@ -330,8 +330,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=75"></script>
-<script src="env-assets.js?v=75"></script>
+<script src="assets.js?v=76"></script>
+<script src="env-assets.js?v=76"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1281,7 +1281,7 @@ function startBattle(){
   const en=Math.max(1,Math.min(st.n,cap)), emul=1+(G.stage-1)*0.10;
   /* 1v1 is the gentle setting, 3v3 the fair fight, normal keeps the same head count but
      strengthens the monsters (with three soldiers the head count is already at its cap) */
-  const dmgScale=SAVE.diff===1?0.88:(SAVE.diff===3?0.72:1.06);
+  const dmgScale=SAVE.diff===1?0.88:(SAVE.diff===3?0.92:1.06);
   const hpScale=SAVE.diff===0?1.18:1;
   for(let i=0;i<en;i++){
     const mon=st.mons[i%st.mons.length];
