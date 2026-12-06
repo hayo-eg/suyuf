@@ -106,8 +106,8 @@
   .dbtn{font:inherit;font-size:clamp(11px,3.1vw,13px);font-weight:900;color:#f0dfb8;padding:5px 10px;
     border-radius:6px;border:1px solid var(--gold-d);background:linear-gradient(#3a2418,#1d110c)}
   .dbtn.on{background:linear-gradient(#8e2028,#4d1014);border-color:var(--gold);color:#ffe9bd}
-  .erow{margin-top:11px;line-height:1.55;font-size:clamp(14px,3.9vw,19px)}
-  .erow.dim{color:#a89a7e;font-size:clamp(12px,3.3vw,15px);margin-top:16px;line-height:1.5}
+  .erow{margin-top:15px;line-height:1.6;font-size:clamp(14px,3.9vw,19px)}
+  .erow.dim{color:#a89a7e;font-size:clamp(12px,3.3vw,15px);margin-top:24px;line-height:1.5}
   #endStats .crown{color:#e9c96b;font-weight:900;font-size:clamp(15px,4.2vw,21px);display:block;margin-bottom:4px}
   .caprow{display:flex;justify-content:center}
   .cap{font-size:clamp(10px,2.8vw,12px);font-weight:900;color:#e6cf94;letter-spacing:1px;
@@ -180,6 +180,9 @@
     box-shadow:inset 0 0 44px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.4);touch-action:manipulation}
   #mapWrap canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
   #mapWrap{border-radius:4px;border:3px solid #6b5a3e;outline:2px solid #241a10;outline-offset:2px}
+  .mnode.castle .dot{display:none}
+  .mnode.castle{min-width:74px}
+  .mnode.castle .nm{background:rgba(20,12,8,.72);border:1px solid var(--gold);border-radius:5px;padding:1px 7px}
   .mnode{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;
     align-items:center;gap:1px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .mnode .dot{width:clamp(34px,10vw,48px);height:clamp(34px,10vw,48px);border-radius:50%;
@@ -335,8 +338,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=81"></script>
-<script src="env-assets.js?v=81"></script>
+<script src="assets.js?v=82"></script>
+<script src="env-assets.js?v=82"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1067,15 +1070,11 @@ function paintMapLand(cvs,w,h){
   const CAS=(CASTLE_IMG&&CASTLE_IMG.complete&&CASTLE_IMG.naturalWidth)?CASTLE_IMG:((E3.castle&&E3.castle.complete&&E3.castle.naturalWidth)?E3.castle:null);
   if(CAS){
     /* القلعة node sits at 84% / 24%: the keep has to own that corner, not float in the middle */
-    const cw=Math.min(w*0.30,T*7.2), ch2=cw*CAS.height/CAS.width;
-    const px=Math.max(2,Math.min(w-cw-2,w*0.835-cw*0.5)), py=Math.max(h*0.015,h*0.335-ch2);
-    /* hill under the castle */
-    cx.fillStyle='#41562f';
-    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.94,cw*0.72,ch2*0.20,0,0,6.283); cx.fill();
-    cx.fillStyle='rgba(30,42,22,.55)';
-    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.99,cw*0.72,ch2*0.13,0,0,6.283); cx.fill();
-    cx.fillStyle='rgba(10,14,8,.35)';
-    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.95,cw*0.55,ch2*0.09,0,0,6.283); cx.fill();
+    const cw=Math.min(w*0.27,T*6.5), ch2=cw*CAS.height/CAS.width;
+    const px=Math.max(3,Math.min(w-cw-4,w*0.80-cw*0.5)), py=Math.max(h*0.02,h*0.335-ch2);
+    /* contact shadow only: no flat green ellipse pretending to be a hill */
+    cx.fillStyle='rgba(14,20,10,.30)';
+    cx.beginPath(); cx.ellipse(px+cw/2,py+ch2*0.965,cw*0.44,ch2*0.085,0,0,6.283); cx.fill();
     cx.drawImage(CAS,Math.round(px),Math.round(py),Math.round(cw),Math.round(ch2));
   }
   /* a settlement beside the road so the middle of the land has life */
@@ -1122,20 +1121,26 @@ function paintMapLand(cvs,w,h){
     const bw2=T*1.9, bh2=bw2*E3.bridge.height/E3.bridge.width;
     cx.drawImage(E3.bridge,Math.round(bx-bw2/2),Math.round(by-T*0.35),Math.round(bw2),Math.round(bh2));
   }
-  /* road: dirt tiles along the node path */
+  /* road: one drawn path along the node route, dirt edge then a lighter core */
   const roadPts=MNODE.map(([x,y])=>[x/100*w,y/100*h]);
   for(let i=0;i<roadPts.length-1;i++){
     const x0=roadPts[i][0], y0=roadPts[i][1], x1=roadPts[i+1][0], y1=roadPts[i+1][1];
     const mx=(x0+x1)/2, my=(y0+y1)/2;
-    const off=(i%2?1:-1)*Math.min(26,Math.hypot(x1-x0,y1-y0)*0.16);
-    const cxp=mx-off, cyp=my+off*0.6;
-    const steps=Math.ceil((Math.hypot(x1-x0,y1-y0)+Math.abs(off)*2)/(T*.42));
-    for(let k=0;k<=steps;k++){
-      const t=k/steps, it=1-t;
+    const off=(i%2?1:-1)*Math.min(22,Math.hypot(x1-x0,y1-y0)*0.13);
+    const cxp=mx-off, cyp=my+off*0.5;
+    cx.lineCap='round';
+    cx.strokeStyle='rgba(70,54,32,.30)'; cx.lineWidth=T*0.78;
+    cx.beginPath(); cx.moveTo(x0,y0); cx.quadraticCurveTo(cxp,cyp,x1,y1); cx.stroke();
+    cx.strokeStyle='#b09468'; cx.lineWidth=T*0.62;
+    cx.beginPath(); cx.moveTo(x0,y0); cx.quadraticCurveTo(cxp,cyp,x1,y1); cx.stroke();
+    cx.strokeStyle='#cbb083'; cx.lineWidth=T*0.34;
+    cx.beginPath(); cx.moveTo(x0,y0); cx.quadraticCurveTo(cxp,cyp,x1,y1); cx.stroke();
+    /* a few pebbles for texture */
+    for(let k=0;k<6;k++){
+      const t=(k+.5)/6, it=1-t;
       const x=it*it*x0+2*it*t*cxp+t*t*x1, y=it*it*y0+2*it*t*cyp+t*t*y1;
-      cx.drawImage(g,384,64,64,64,Math.round(x-T*.28),Math.round(y-T*.28),Math.round(T*.56)+1,Math.round(T*.56)+1);
-      cx.fillStyle='rgba(92,70,42,.26)';
-      cx.fillRect(Math.round(x-T*.28),Math.round(y-T*.28),Math.round(T*.56),Math.round(T*.56));
+      cx.fillStyle='rgba(96,78,50,.35)';
+      cx.fillRect(Math.round(x+(rnd(k*3.1+i)-.5)*T*.3),Math.round(y+(rnd(k*7.7+i)-.5)*T*.3),2,2);
     }
   }
   /* deco: bushes, rocks, mushrooms scattered off the road */
@@ -1185,6 +1190,7 @@ function drawCampaignMap(){
     el.className='mnode'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
     el.style.left=MNODE[i][0]+'%'; el.style.top=MNODE[i][1]+'%';
     const ico=done?'★':(unlocked?'▶':'•');
+    if(i===STAGES.length-1){ el.classList.add('castle'); el.style.top=(MNODE[i][1]+9)+'%'; }
     el.innerHTML='<div class="dot">'+ico+'</div><div class="nm">'+st.name+'</div>';
     el.onclick=()=>{
       if(!unlocked) return;
