@@ -1,3 +1,19 @@
+# Suyuf - state at v78 (2026-12-06)
+
+## LIVE v78
+https://hayo-eg.github.io/suyuf/?v=78
+
+## PARENT ORDER FOR THE NEXT RUN (in this order)
+1. Kill the red bar over the champion - INSTRUMENT, do not guess: log every bar draw with world position and owning entity, play one fight, read the log. Parent's pixel read: short red bar with a dark brown tail at the champion's waist pointing right, about a weapon's length; if it is a weapon sprite with the wrong tint that is the answer.
+2. Celebration overlap: "انضم مقاتل جديد للجيش" collides with the dimmed line under it. Space the lines.
+3. Map castle: the thing on the map reads as a blue-roofed gazebo, not a castle. Use a proper large keep/castle sprite from Tiny Swords so القلعة dominates its corner.
+4. Phone-size captures of fight + map + celebration at 390x844. The parent states earlier screenshots (v53-v65) came back at exactly 390x844 from the same browser, so a config that produces that width exists. Try config-c and config-selfhosted-nimble; config-b gives 1493x900 and config-h gives 1280x720.
+5. The normal-difficulty run after buying the damage upgrade (the shop-click script failed: bought:false).
+
+## WHAT v77/v78 CHANGED
+- v77: champion's in-world health bar removed (HUD bar only); low stamina is dim amber, never red; first-fight hint line "اضغط «هجوم» لما تقرب من العدو" shows 9s once per device.
+- v78: unit bars moved to a second pass drawn after all sprites, drawn only when a unit is damaged, champion excluded. The red bar at the champion's waist is GONE in the v78 capture (/downloads/cloud-browser-20261206-035105.png) - most likely it was a monster's bar drawn under the champion's sprite. Still to confirm with the instrumented log as the parent asked.
+
 # Suyuf - state at v76 (2026-12-06)
 
 ## LIVE v76
