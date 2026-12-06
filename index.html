@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=90"></script>
-<script src="env-assets.js?v=90"></script>
+<script src="assets.js?v=91"></script>
+<script src="env-assets.js?v=91"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1601,7 +1601,7 @@ function drawUnit(u){
   /* rank chevrons over a promoted soldier: one gold bar per rank, unmistakable at phone size */
   if(u.rank>0&&!u.dead){
     /* sits on the same line the health bar uses, dark outline so it reads on any ground */
-    const t2=gy-u.z-(u.hover||0)-d-9;
+    const t2=gy-u.z-(u.hover||0)-d*1.55-3;
     for(let r=0;r<u.rank;r++){
       const yy=Math.round(t2-5-r*6);
       bctx.fillStyle='#14121c'; bctx.fillRect(Math.round(sx-10), yy-1, 20, 6);
