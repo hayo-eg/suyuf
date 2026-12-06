@@ -348,8 +348,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=98"></script>
-<script src="env-assets.js?v=98"></script>
+<script src="assets.js?v=99"></script>
+<script src="env-assets.js?v=99"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1321,6 +1321,40 @@ function setZoom(){
   K_BASE=targetH/(88*Z);
   resize();
 }
+/* ---------- staged first-fight tutorial ----------
+   Three lessons, one at a time, each replaced by the next only when the player actually
+   does the thing. A 15 s fallback moves on so it can never stall a fight. */
+const TUT={on:false,step:0,timer:0};
+const TUT_TEXT=[
+  '١ · اضغط «هجوم» لما العدو يبقى في متناول سيفك',
+  '٢ · اضغط «حماية» واستمر لما العدو يضرب',
+  '٣ · اضغط سهم «نطة» تقرب أو تبعد'
+];
+function tutEl(){ return document.getElementById('hint'); }
+function tutShow(){
+  const h=tutEl(); if(!h) return;
+  h.textContent=TUT_TEXT[TUT.step-1]||'';
+  h.classList.remove('hidden');
+  clearTimeout(TUT.timer);
+  TUT.timer=setTimeout(()=>{ tutAdvance(TUT.step); },15000);
+}
+function tutMaybeStart(){
+  if(G.stage!==1) return;
+  let done=false; try{ done=!!localStorage.getItem('suyuf-tut'); }catch(e){}
+  if(done) return;
+  TUT.on=true; TUT.step=1; tutShow();
+}
+function tutAdvance(step){
+  if(!TUT.on||TUT.step!==step) return;
+  TUT.step++;
+  if(TUT.step>TUT_TEXT.length){ tutEnd(); return; }
+  tutShow();
+}
+function tutEnd(){
+  TUT.on=false; TUT.step=0; clearTimeout(TUT.timer);
+  const h=tutEl(); if(h) h.classList.add('hidden');
+  try{ localStorage.setItem('suyuf-tut','1'); }catch(e){}
+}
 function startBattle(){
   G.units=[]; G.parts=[]; G.fx=[]; G.texts=[]; G.decals=[]; G.kills=0; G.mode='fight'; G.uid=1;
   setZoom();
@@ -1368,13 +1402,8 @@ function startBattle(){
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('vitals').classList.remove('hidden');
   document.getElementById('controls').classList.remove('hidden');
-  /* one-line first-fight hint, once per device */
-  try{
-    if(!localStorage.getItem('suyuf-hint')){
-      const h=document.getElementById('hint'); h.classList.remove('hidden');
-      setTimeout(()=>{ h.classList.add('hidden'); localStorage.setItem('suyuf-hint','1'); },9000);
-    }
-  }catch(e){}
+  /* first fight only: the three-lesson tutorial */
+  tutMaybeStart();
   startMusic(); startCrowd(); sLand();
 }
 function toArabic(n){
@@ -1906,19 +1935,19 @@ function bindHold(el,onDown,onUp){
 }
 function wireControls(){
   const c=()=>G.champion;
-  bindHold(document.getElementById('btnLeft'),()=>{ if(c()) hop(c(),-1,true); });
-  bindHold(document.getElementById('btnRight'),()=>{ if(c()) hop(c(),1,true); });
-  bindHold(document.getElementById('btnLeftS'),()=>{ if(c()) hop(c(),-1,false); });
-  bindHold(document.getElementById('btnRightS'),()=>{ if(c()) hop(c(),1,false); });
-  bindHold(document.getElementById('btnAtk'),()=>{ if(c()) tryAttack(c()); });
-  bindHold(document.getElementById('btnBlock'),()=>{ const ch=c(); if(ch&&ch.st>10&&ch.state!=='atk'){ ch.state='guard'; } },
+  bindHold(document.getElementById('btnLeft'),()=>{ if(c()){ hop(c(),-1,true); tutAdvance(3); } });
+  bindHold(document.getElementById('btnRight'),()=>{ if(c()){ hop(c(),1,true); tutAdvance(3); } });
+  bindHold(document.getElementById('btnLeftS'),()=>{ if(c()){ hop(c(),-1,false); tutAdvance(3); } });
+  bindHold(document.getElementById('btnRightS'),()=>{ if(c()){ hop(c(),1,false); tutAdvance(3); } });
+  bindHold(document.getElementById('btnAtk'),()=>{ if(c()){ tryAttack(c()); tutAdvance(1); } });
+  bindHold(document.getElementById('btnBlock'),()=>{ const ch=c(); if(ch&&ch.st>10&&ch.state!=='atk'){ ch.state='guard'; tutAdvance(2); } },
     ()=>{ const ch=c(); if(ch&&ch.state==='guard') ch.state='idle'; });
   window.addEventListener('keydown',e=>{
     const ch=G.champion; if(!ch||G.mode!=='fight') return;
-    if(e.key==='ArrowLeft') hop(ch,-1,true);
-    else if(e.key==='ArrowRight') hop(ch,1,true);
-    else if(e.key===' '||e.key==='z') tryAttack(ch);
-    else if(e.key==='Shift') ch.state='guard';
+    if(e.key==='ArrowLeft'){ hop(ch,-1,true); tutAdvance(3); }
+    else if(e.key==='ArrowRight'){ hop(ch,1,true); tutAdvance(3); }
+    else if(e.key===' '||e.key==='z'){ tryAttack(ch); tutAdvance(1); }
+    else if(e.key==='Shift'){ ch.state='guard'; tutAdvance(2); }
   });
   window.addEventListener('keyup',e=>{ const ch=G.champion; if(ch&&e.key==='Shift'&&ch.state==='guard') ch.state='idle'; });
   document.getElementById('muteBtn').onclick=()=>{
