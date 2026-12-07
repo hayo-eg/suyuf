@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=112"></script>
-<script src="env-assets.js?v=112"></script>
+<script src="assets.js?v=113"></script>
+<script src="env-assets.js?v=113"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -657,11 +657,11 @@ function lookFrame(key,img,fi,fs){
     if(LOOK.cape>0){
       const cc=hex2rgb(CAPE[LOOK.cape]);
       const bw=Math.max(6,x1-x0+1);
-      const yS=Math.round(y0+(y1-y0)*0.30), yB=Math.round(y0+(y1-y0)*0.99);
+      const yS=Math.round(y0+(y1-y0)*0.35), yB=Math.round(y0+(y1-y0)*0.99);
       /* anchor on the back of the shoulder, so the shield edge cannot shape the cloth */
       let xa=-1; for(let x=x0;x<=x1;x++){ if(solid[yS*fs+x]){ xa=x; break; } }
       if(xa>1){
-        const maxW=Math.max(4,Math.round(bw*0.36));
+        const maxW=Math.max(4,Math.round(bw*0.32));
         const tone=(sh)=>'rgb('+Math.round(cc[0]*sh)+','+Math.round(cc[1]*sh)+','+Math.round(cc[2]*sh)+')';
         for(let y=yS;y<=yB;y++){
           const p=(y-yS)/Math.max(1,yB-yS);
