@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=116"></script>
-<script src="env-assets.js?v=116"></script>
+<script src="assets.js?v=117"></script>
+<script src="env-assets.js?v=117"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -597,7 +597,9 @@ function lookFrame(key,img,fi,fs){
         for(let y=y0;y<=y1;y++){ const k=y*fs+x;
           if(!solid[k]) continue;
           const r=px[k*4], gg=px[k*4+1], b=px[k*4+2];
-          if(!(b>r+25&&b>gg+10&&b>110)){ if(y<t) t=y; break; } } }
+          const lum=(r*0.3+gg*0.59+b*0.11);
+          /* skip the plume and its dark navy outline: the crown is bright metal */
+          if(!(b>r+25&&b>gg+10&&b>110)&&lum>90){ if(y<t) t=y; break; } } }
       return t; };
     for(let y=0;y<fs;y++)for(let x=0;x<fs;x++){
       const k=y*fs+x; if(!solid[k]) continue;
@@ -720,13 +722,13 @@ function lookFrame(key,img,fi,fs){
       /* horns: two bone spikes growing out of the helmet dome, curving outward */
       const bone=['#c8b994','#e2d7bb','#f5efdb'];
       for(const dir of [1,-1]){
-        const xb=cx+dir*Math.round(half*0.60);
+        const xb=cx+dir*Math.round(half*0.58);
         let ty=-1;
         for(let y=y0;y<=y1;y++){ if(sol2(xb,y)){ ty=y; break; } }
         if(ty<0) continue;
-        for(let n=1;n<=6;n++){
-          const out=(n>3)?dir:0;
-          const wide=(n<=2)?2:1;
+        for(let n=1;n<=9;n++){
+          const out=(n>4)?dir*(1+Math.floor((n-5)/3)):0;
+          const wide=(n<=3)?3:(n<=6?2:1);
           for(let w=0;w<wide;w++){
             const xx=xb+dir*w+out, yy=ty-n;
             if(xx<0||xx>=fs||yy<0) continue;
