@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="suyuf-build" content="v127">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1210">
@@ -363,8 +364,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=130"></script>
-<script src="env-assets.js?v=130"></script>
+<script src="assets.js?v=127"></script>
+<script src="env-assets.js?v=127"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1098,7 +1099,7 @@ const MON={
   owl:          {hp:44, dmg:10, reach:54, size:.56, kb:50, bh:.5, flyer:true, px:2},
   haunted_sword:{hp:52, dmg:13, reach:56, size:.60, kb:60, bh:.625, flyer:true, px:2},
   sandworm:     {hp:96, dmg:13, reach:50, size:.86, kb:70, bh:.438, px:3},
-  cyclops:      {hp:230,dmg:15, reach:66, size:1.55,kb:120,bh:.688, boss:true, px:4}
+  cyclops:      {hp:230,dmg:18, reach:66, size:1.25,kb:120,bh:.688, boss:true, px:4}
 };
 const MON_ANIM={idle:'idle', run:'move', atk:'attack', guard:'idle'};
 function makeMonster(team,lane,x,mon,mul){
@@ -1118,11 +1119,11 @@ const SAVE_KEY='suyuf.save.v1';
 const STAGES=[
   /* each region gets its own roster, its own monster size and its own light, so a player can
      tell the five fights apart with the sound off. tint is painted over the whole scene. */
-  {name:'الوادي',   mons:['rat','rat','crab','rat'],                n:3, gold:70, xp:60,  msz:.92, hp:1.00, dm:1.00, tint:'rgba(255,196,90,.10)'},
-  {name:'الغابة',   mons:['frog','mole','owl','frog'],              n:4, gold:95, xp:95,  msz:1.00, hp:1.15, dm:1.06, tint:'rgba(60,150,74,.17)'},
-  {name:'الكهوف',   mons:['fire_imp','scorpion','owl','fire_imp'],  n:4, gold:130, xp:130, msz:1.06, hp:1.50, dm:1.18, tint:'rgba(26,48,108,.27)'},
-  {name:'السور',    mons:['haunted_sword','mimic','scorpion','haunted_sword'], n:5, gold:165, xp:165, msz:1.10, hp:1.80, dm:1.26, tint:'rgba(110,122,146,.21)'},
-  {name:'القلعة',   mons:['cyclops','haunted_sword','sandworm','mimic','cyclops'], n:5, gold:205, xp:205, msz:1.15, hp:2.00, dm:1.20, tint:'rgba(88,40,120,.26)', boss:true}
+  {name:'الوادي',   mons:['rat','rat','crab','rat'],                n:3, gold:70, xp:60,  msz:.92, tint:'rgba(255,196,90,.10)'},
+  {name:'الغابة',   mons:['frog','mole','owl','frog'],              n:4, gold:95, xp:95,  msz:1.00, tint:'rgba(60,150,74,.17)'},
+  {name:'الكهوف',   mons:['fire_imp','scorpion','owl','fire_imp'],  n:4, gold:130, xp:130, msz:1.06, tint:'rgba(26,48,108,.27)'},
+  {name:'السور',    mons:['haunted_sword','mimic','scorpion','haunted_sword'], n:5, gold:165, xp:165, msz:1.10, tint:'rgba(110,122,146,.21)'},
+  {name:'القلعة',   mons:['cyclops','haunted_sword','sandworm','mimic','cyclops'], n:5, gold:205, xp:205, msz:1.15, tint:'rgba(88,40,120,.26)', boss:true}
 ];
 const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0, diff:0, ranks:[], wins:[],
   unlocked:['warrior','pawnKnife']};
@@ -1542,10 +1543,7 @@ function startBattle(){
     u.laneStick=rank>0?0.10:(.35+Math.random()*.5);
     G.units.push(u);
   }
-  const en=Math.max(1,Math.min(st.n,cap));
-  /* each land carries its own health and damage multiplier, so a fight can be tuned on its
-     own instead of one slope for the whole campaign (v129: 3 and 4 were free, 5 was a wall) */
-  const emul=st.hp||1, emulD=st.dm||1;
+  const en=Math.max(1,Math.min(st.n,cap)), emul=1+(G.stage-1)*0.10;
   /* 1v1 is the gentle setting, 3v3 the fair fight, normal keeps the same head count but
      strengthens the monsters (with three soldiers the head count is already at its cap) */
   const dmgScale=SAVE.diff===1?0.88:(SAVE.diff===3?0.92:1.06);
@@ -1553,8 +1551,8 @@ function startBattle(){
   for(let i=0;i<en;i++){
     const mon=st.mons[i%st.mons.length];
     const u=makeMonster('red',(i*2)%3,mid+100+i*46+Math.random()*10,mon,st.msz||1);
-    u.hp=u.maxHp=Math.round(u.maxHp*emul*hpScale*(st.boss&&i===0?1.15:1));
-    u.dmgMul=emulD*dmgScale; u.slot=i; u.laneStick=.35+Math.random()*.5;
+    u.hp=u.maxHp=Math.round(u.maxHp*emul*hpScale*(st.boss&&i===0?1.4:1));
+    u.dmgMul=emul*dmgScale; u.slot=i; u.laneStick=.35+Math.random()*.5;
     G.units.push(u);
   }
   /* frame the whole battle */
