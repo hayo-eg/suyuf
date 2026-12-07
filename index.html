@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=113"></script>
-<script src="env-assets.js?v=113"></script>
+<script src="assets.js?v=114"></script>
+<script src="env-assets.js?v=114"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -683,12 +683,17 @@ function lookFrame(key,img,fi,fs){
         }
       }
     }
+    /* fresh alpha mask: the crest was just erased, so the old mask would anchor
+       horns and hood to the plume tip instead of the head */
+    const d2=g.getImageData(0,0,fs,fs), px2=d2.data;
+    const sol2=(x,y)=>(x>=0&&y>=0&&x<fs&&y<fs&&px2[(y*fs+x)*4+3]>40);
+    const put2=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!sol2(x,y)){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
     if(LOOK.helm===3){
       /* horns: two bone spikes growing straight out of the helmet surface */
       for(const dir of [1,-1]){
         const xb=cx+dir*Math.round(half*0.62);
         let ty=-1;
-        for(let y=y0;y<=y1;y++){ if(xb>=0&&xb<fs&&solid[y*fs+xb]){ ty=y; break; } }
+        for(let y=y0;y<=y1;y++){ if(sol2(xb,y)){ ty=y; break; } }
         if(ty<0) continue;
         for(let n=1;n<=5;n++){
           const wide=n<=2?2:1;
@@ -706,11 +711,11 @@ function lookFrame(key,img,fi,fs){
       const ty=crownTop();
       for(let x=x0;x<=x1;x++){
         if(Math.abs(x-cx)>half*1.06) continue;
-        let t=-1; for(let y=y0;y<=y1;y++){ if(solid[y*fs+x]){ t=y; break; } }
+        let t=-1; for(let y=y0;y<=y1;y++){ if(sol2(x,y)){ t=y; break; } }
         if(t<0) continue;
-        for(let n=1;n<=3;n++) put(x,t-n);
+        for(let n=1;n<=3;n++) put2(x,t-n);
       }
-      for(let y=ty-5;y<ty;y++) for(let x=cx-1;x<=cx+1;x++) put(x,y);
+      for(let y=ty-5;y<ty;y++) for(let x=cx-1;x<=cx+1;x++) put2(x,y);
     }
     if(LOOK.beard>0){
       let by=-1; const cols=[];
