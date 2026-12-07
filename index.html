@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=123"></script>
-<script src="env-assets.js?v=123"></script>
+<script src="assets.js?v=124"></script>
+<script src="env-assets.js?v=124"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1121,7 +1121,7 @@ const STAGES=[
   {name:'السور',    mons:['haunted_sword','mimic','scorpion','haunted_sword'], n:5, gold:165, xp:165, msz:1.10, tint:'rgba(110,122,146,.21)'},
   {name:'القلعة',   mons:['cyclops','haunted_sword','sandworm','mimic','cyclops'], n:5, gold:205, xp:205, msz:1.15, tint:'rgba(88,40,120,.26)', boss:true}
 ];
-const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0, diff:0, ranks:[],
+const DEF_SAVE={stage:1, gold:0, lvl:1, xp:0, army:3, dmg:0, hp:0, stam:0, diff:0, ranks:[], wins:[],
   unlocked:['warrior','pawnKnife']};
 /* promotion: rank 0 مجند, 1 محارب, 2 فارس */
 const RANK_NAME=['مجند','محارب','فارس'];
@@ -1131,6 +1131,13 @@ let SAVE=(function(){
   return Object.assign({},DEF_SAVE);
 })();
 function persist(){ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE)); }catch(e){} }
+/* which lands are actually taken. SAVE.stage alone cannot say it: after the castle falls
+   stage stays at the last land, so the empire bar and the castle star would never fill. */
+function migrateWins(){
+  if(!Array.isArray(SAVE.wins)){ SAVE.wins=[]; for(let i=1;i<SAVE.stage;i++) SAVE.wins.push(i); }
+  SAVE.wins=SAVE.wins.filter(n=>n>=1&&n<=STAGES.length);
+}
+function isHeld(n){ return SAVE.wins.indexOf(n)>=0; }
 try{ if(SAVE.look) Object.assign(LOOK,SAVE.look); }catch(e){}
 function normRanks(){
   if(!Array.isArray(SAVE.ranks)) SAVE.ranks=[];
@@ -1160,11 +1167,13 @@ function openMap(){
     'المستوى <b>'+toArabic(SAVE.lvl)+'</b>'+
     ' · الذهب <b>'+toArabic(SAVE.gold)+'</b>'+
     ' · الجيش <b>'+toArabic(SAVE.army)+'</b>';
-  const held=Math.max(0,Math.min(STAGES.length,SAVE.stage-1));
+  migrateWins();
+  const held=Math.max(0,Math.min(STAGES.length,SAVE.wins.length));
   document.getElementById('empFill').style.width=(held/STAGES.length*100)+'%';
   document.getElementById('empCap').textContent=
     'إمبراطوريتك · '+toArabic(held)+' من '+toArabic(STAGES.length)+' أراضي'+
     (held>=STAGES.length?' — إمبراطور!':'');
+
   const pips=document.getElementById('armyRow'); pips.innerHTML='';
   for(let i=0;i<8;i++){
     const d=document.createElement('div'); d.className='pip'+(i<SAVE.army?'':' off'); pips.appendChild(d);
@@ -1374,9 +1383,9 @@ function drawCampaignMap(){
   /* nodes */
   wrap.querySelectorAll('.mnode').forEach(e=>e.remove());
   STAGES.forEach((st,i)=>{
-    const n=i+1, unlocked=n<=SAVE.stage, done=n<SAVE.stage;
+    const n=i+1, unlocked=n<=SAVE.stage, done=isHeld(n);
     const el=document.createElement('div');
-    el.className='mnode'+(done?' held':'')+(n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
+    el.className='mnode'+(done?' held':'')+(!done&&n===SAVE.stage?' next':'')+(!unlocked?' fog':'');
     el.style.left=MNODE[i][0]+'%'; el.style.top=MNODE[i][1]+'%';
     const ico=done?'★':(unlocked?'▶':'🔒');
     if(i===STAGES.length-1){ el.classList.add('castle'); el.style.left='80%'; el.style.top='34.5%'; }
@@ -1391,13 +1400,13 @@ function drawCampaignMap(){
     };
     wrap.appendChild(el);
   });
-  if(!mapSel||mapSel<1||mapSel>SAVE.stage) mapSel=SAVE.stage;
+  if(!mapSel||mapSel<1||mapSel>STAGES.length) mapSel=SAVE.stage;
   placeChampMark();
   const st=STAGES[mapSel-1];
   document.getElementById('mapHint').textContent=st.name+' · '+toArabic(st.n)+' أعداء'+
-    (mapSel<SAVE.stage?' · أرضك':'');
+    (isHeld(mapSel)?' · أرضك':'');
   const go=document.getElementById('mapGo');
-  go.textContent=mapSel<SAVE.stage?'أعد المعركة':'اهجم';
+  go.textContent=isHeld(mapSel)?'أعد المعركة':'اهجم';
   go.disabled=false;
   go.onclick=()=>startStage(mapSel);
 }
@@ -2050,13 +2059,15 @@ function endBattle(win){
   const t=document.getElementById('endTitle'), s=document.getElementById('endStats'), b=document.getElementById('endBtn');
   if(win){
     const gold=st.gold+Math.round(G.kills*4);
-    const firstClear=((G.stage||1)===SAVE.stage);
+    migrateWins();
+    const firstClear=!isHeld(G.stage||1);
     SAVE.gold+=gold; SAVE.xp+=st.xp;
     let ups=0;
     while(SAVE.xp>=xpNeed()){ SAVE.xp-=xpNeed(); SAVE.lvl++; ups++; }
     const gained=[];
     if(firstClear){
-      SAVE.stage=Math.min(STAGES.length,SAVE.stage+1);
+      SAVE.wins.push(G.stage||1);
+      if(SAVE.stage<STAGES.length) SAVE.stage=Math.min(STAGES.length,SAVE.stage+1);
       mapSel=0; /* the map reopens on the new land, not on the one just taken */
       if(SAVE.army<8){ SAVE.army++; gained.push('انضم مقاتل جديد للجيش'); }
       const unlocks={2:'pawnAxe',4:'lancer',5:'warrior2'};
@@ -2067,7 +2078,7 @@ function endBattle(win){
     }
     persist();
     t.textContent='ضممت '+st.name+'!'; t.style.color='#e9c96b';
-    s.innerHTML='<span class="crown">'+toArabic(SAVE.stage-1)+' من '+toArabic(STAGES.length)+' أراضي تحت رايتك</span>'+
+    s.innerHTML='<span class="crown">'+toArabic(SAVE.wins.length)+' من '+toArabic(STAGES.length)+' أراضي تحت رايتك</span>'+
       '<div class="erow">بطل الحملة: «'+(LOOK.name||'سيوف')+'»</div>'+
       '<div class="erow">+'+toArabic(gold)+' ذهب · +'+toArabic(st.xp)+' خبرة</div>'+
       (ups?'<div class="erow up">مستوى '+toArabic(SAVE.lvl)+' — ضرر البطل وصحته +'+toArabic(6*ups)+'٪</div>':'')+
