@@ -363,8 +363,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=127"></script>
-<script src="env-assets.js?v=127"></script>
+<script src="assets.js?v=128"></script>
+<script src="env-assets.js?v=128"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1098,7 +1098,7 @@ const MON={
   owl:          {hp:44, dmg:10, reach:54, size:.56, kb:50, bh:.5, flyer:true, px:2},
   haunted_sword:{hp:52, dmg:13, reach:56, size:.60, kb:60, bh:.625, flyer:true, px:2},
   sandworm:     {hp:96, dmg:13, reach:50, size:.86, kb:70, bh:.438, px:3},
-  cyclops:      {hp:230,dmg:18, reach:66, size:1.25,kb:120,bh:.688, boss:true, px:4}
+  cyclops:      {hp:230,dmg:15, reach:66, size:1.25,kb:120,bh:.688, boss:true, px:4}
 };
 const MON_ANIM={idle:'idle', run:'move', atk:'attack', guard:'idle'};
 function makeMonster(team,lane,x,mon,mul){
@@ -1550,7 +1550,7 @@ function startBattle(){
   for(let i=0;i<en;i++){
     const mon=st.mons[i%st.mons.length];
     const u=makeMonster('red',(i*2)%3,mid+100+i*46+Math.random()*10,mon,st.msz||1);
-    u.hp=u.maxHp=Math.round(u.maxHp*emul*hpScale*(st.boss&&i===0?1.4:1));
+    u.hp=u.maxHp=Math.round(u.maxHp*emul*hpScale*(st.boss&&i===0?1.15:1));
     u.dmgMul=emul*dmgScale; u.slot=i; u.laneStick=.35+Math.random()*.5;
     G.units.push(u);
   }
