@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=114"></script>
-<script src="env-assets.js?v=114"></script>
+<script src="assets.js?v=115"></script>
+<script src="env-assets.js?v=115"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -599,7 +599,8 @@ function lookFrame(key,img,fi,fs){
         px[i2]=Math.min(255,skin[0]*l); px[i2+1]=Math.min(255,skin[1]*l); px[i2+2]=Math.min(255,skin[2]*l);
       }else if(y<band){
         const hair=r>=80&&r<=205&&r>gg+8&&gg>b+3&&(r-b)>=20&&(r-b)<=70&&b<145;
-        const crest=gg>r+30&&b>gg-18&&b>120;
+        /* the helmet plume is (72,88,132) with a (70,151,172) highlight: blue, low green */
+        const crest=(b>r+25&&b>gg+10&&b>110);
         if(LOOK.hair===3){
           if(crest) px[i2+3]=0;
           else if(hair){ const l=Math.min(1.15,lum);
@@ -646,7 +647,7 @@ function lookFrame(key,img,fi,fs){
       for(let y=y0;y<Math.round(band);y++)for(let x=x0;x<=x1;x++){
         const k=y*fs+x; if(!solid[k]) continue;
         const r=px[k*4], gg=px[k*4+1], b=px[k*4+2];
-        if(gg>r+30&&b>gg-18&&b>120&&y<ty){ ty=y; tx=x; }
+        if(b>r+25&&b>gg+10&&b>110&&y<ty){ ty=y; tx=x; }
       }
       if(tx>=0){ for(let n=1;n<=4;n++)for(let w=0;w<2;w++){
         const xx=tx+w, yy=ty-n;
