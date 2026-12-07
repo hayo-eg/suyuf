@@ -363,8 +363,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=126"></script>
-<script src="env-assets.js?v=126"></script>
+<script src="assets.js?v=127"></script>
+<script src="env-assets.js?v=127"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1418,7 +1418,7 @@ function armyHead(){
   const l=document.getElementById('armyList'), hd=document.getElementById('armyHd');
   if(!l||!hd) return;
   const more=l.scrollHeight>l.clientHeight+2;
-  hd.textContent='جيشك · '+toArabic(Math.max(0,SAVE.army-1))+' جنود'+(more?' · اسحب للأسفل ↓':'');
+  hd.textContent='أفراد جيشك: '+toArabic(Math.max(0,SAVE.army-1))+(more?' · اسحب للأسفل ↓':'');
 }
 function placeChampMark(){
   const m=document.getElementById('champMark');
