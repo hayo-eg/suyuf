@@ -51,6 +51,16 @@ Live: v108 — https://hayo-eg.github.io/suyuf/?v=108
   - Deploy reminder: bump VNUM in sw.js AND ?v= in index.html together; Pages lags 30-90 s (curl the served sw.js for the marker).
   - Cloud browser: set the phone viewport with `cloud_browser set-viewport --width 360 --height 740 --mobile` (it takes no --tab-id).
 
+- IMPORTANT, v130 aftermath: the ?v= query string does NOT pin a build. It is only a cache-buster on the script tags; Pages serves one index.html, so every versioned link opens whatever is live. Live was restored to the verified v127 build (index.html + sw.js from commit 48801d4) with a <meta name="suyuf-build"> tag so a build can be identified from outside. Tuning commits 017ae84 (v128), 846dbbf (v129), 188ea90 (v130) are parked in history, unverified, NOT shipped.
+  - NEXT: publish each release under its own immutable path (/suyuf/rNNN/) so a link provably serves one build; stop relying on ?v=.
+- Measured difficulty (realistic builds, bot6 guarding on windup):
+  - الكهوف lvl3 army5 dmg1 hp1: won 17 s, champion 69% hp, lost 1 soldier (too easy)
+  - السور lvl4 army6 dmg2 hp2: won 11 s, champion 70% hp, no losses (too easy)
+  - القلعة lvl5 army7 dmg2 hp2: LOST, champion fell with 2 soldiers alive and only the last cyclops left (a cliff)
+  - v130's per-stage table (hp 1.0/1.15/1.50/1.80/2.00, dm 1.0/1.06/1.18/1.26/1.20) is a guess from those numbers and needs a real pass.
+- Boss readability: at phone size the cyclops looks like one more monster; v130 only scaled him (size 1.25 -> 1.55) and that alone is not enough. Needs a real tell (size + something that marks him as the centrepiece).
+- Do not change the rule that a fallen champion ends the fight (user's call, pending).
+
 ## Deploy recipe
 - Edit files in /home/sandbox/suyuf, bump ?v=N in index.html + manifest.json and VNUM in sw.js.
 - Extract the last <script> block to /tmp/game.js and `node --check`.
