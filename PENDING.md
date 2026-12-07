@@ -38,6 +38,12 @@ Live: v108 — https://hayo-eg.github.io/suyuf/?v=108
   - Helmet plume is drawn with a dark navy outline: erase the outline (scan crest colour before zeroing alpha) or a dark curl stays beside the head.
   - Helm is anchored to the face mask (cx/half computed AFTER the pixel loop), never to the sprite bbox, or the shield drags the horns off the head.
 
+- v121-v123 (reported as v123): campaign loop verified end to end at 360x740 — title, map/army screen, stage, victory panel with level-up, back to map, next land.
+  - FIXED: updateUnit drained stamina on every unit every frame (-16/s) on top of the attack cost, so fighters ran dry and fights stalled for a minute with one monster left. Guard now drains, idle refills.
+  - Stage XP raised (60/95/130/165/205) and xpNeed lowered to 50+35*(lvl-1): one stage win = one champion level.
+  - mapSel resets after a win so the map reopens on the next land with «اهجم», not «أعد المعركة».
+  - Verified: two wins in a row (stage 1 then 2), level 1→2→3, gold 0→74→169, army 3→4→5, pawnAxe unlock, shop purchase (حامل الرمح 85), save survives reload.
+
 ## Deploy recipe
 - Edit files in /home/sandbox/suyuf, bump ?v=N in index.html + manifest.json and VNUM in sw.js.
 - Extract the last <script> block to /tmp/game.js and `node --check`.
