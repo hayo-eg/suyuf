@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=115"></script>
-<script src="env-assets.js?v=115"></script>
+<script src="assets.js?v=116"></script>
+<script src="env-assets.js?v=116"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -590,6 +590,15 @@ function lookFrame(key,img,fi,fs){
     }
     if(x1<0){ LOOK_CACHE.set(ck,c); return c; }
     const band=y0+(y1-y0)*0.50;
+    const cx=Math.round((x0+x1)/2), half=Math.max(1,(x1-x0+1)/2);
+    /* top of the helmet itself, ignoring the blue plume above it */
+    const crownTop=()=>{ let t=y1;
+      for(let x=x0;x<=x1;x++){ if(Math.abs(x-cx)>half*0.8) continue;
+        for(let y=y0;y<=y1;y++){ const k=y*fs+x;
+          if(!solid[k]) continue;
+          const r=px[k*4], gg=px[k*4+1], b=px[k*4+2];
+          if(!(b>r+25&&b>gg+10&&b>110)){ if(y<t) t=y; break; } } }
+      return t; };
     for(let y=0;y<fs;y++)for(let x=0;x<fs;x++){
       const k=y*fs+x; if(!solid[k]) continue;
       const i2=k*4, r=px[i2], gg=px[i2+1], b=px[i2+2];
@@ -609,6 +618,24 @@ function lookFrame(key,img,fi,fs){
           if(crest&&(LOOK.helm===0||LOOK.helm===3||LOOK.helm===4)){ px[i2+3]=0; }
           else{ const l=Math.min(1.2,lum);
             px[i2]=Math.min(255,hc[0]*l); px[i2+1]=Math.min(255,hc[1]*l); px[i2+2]=Math.min(255,hc[2]*l); }
+        }
+      }
+    }
+    /* the plume is outlined in dark navy: erase that outline too, or a ghost
+       of the crest stays behind and the horns look like they float */
+    if(LOOK.helm===0||LOOK.helm===3||LOOK.helm===4){
+      const ctop=crownTop();
+      let pmx0=fs,pmx1=-1,pmy0=fs,pmy1=-1,pn=0;
+      for(let y=y0;y<Math.round(band);y++)for(let x=x0;x<=x1;x++){
+        const k=y*fs+x; if(px[k*4+3]<41) continue;
+        const r=px[k*4], gg=px[k*4+1], b=px[k*4+2];
+        if(b>r+25&&b>gg+10&&b>110){ pn++;
+          if(x<pmx0)pmx0=x; if(x>pmx1)pmx1=x; if(y<pmy0)pmy0=y; if(y>pmy1)pmy1=y; }
+      }
+      if(pn){
+        for(let y=Math.max(0,pmy0-2);y<ctop;y++)for(let x=Math.max(0,pmx0-2);x<=Math.min(fs-1,pmx1+2);x++){
+          const k=y*fs+x; if(px[k*4+3]<41) continue;
+          if(px[k*4]<70&&px[k*4+1]<75&&px[k*4+2]<95) px[k*4+3]=0;
         }
       }
     }
@@ -690,33 +717,45 @@ function lookFrame(key,img,fi,fs){
     const sol2=(x,y)=>(x>=0&&y>=0&&x<fs&&y<fs&&px2[(y*fs+x)*4+3]>40);
     const put2=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!sol2(x,y)){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
     if(LOOK.helm===3){
-      /* horns: two bone spikes growing straight out of the helmet surface */
+      /* horns: two bone spikes growing out of the helmet dome, curving outward */
+      const bone=['#c8b994','#e2d7bb','#f5efdb'];
       for(const dir of [1,-1]){
-        const xb=cx+dir*Math.round(half*0.62);
+        const xb=cx+dir*Math.round(half*0.60);
         let ty=-1;
         for(let y=y0;y<=y1;y++){ if(sol2(xb,y)){ ty=y; break; } }
         if(ty<0) continue;
-        for(let n=1;n<=5;n++){
-          const wide=n<=2?2:1;
+        for(let n=1;n<=6;n++){
+          const out=(n>3)?dir:0;
+          const wide=(n<=2)?2:1;
           for(let w=0;w<wide;w++){
-            const xx=xb+dir*w, yy=ty-n;
+            const xx=xb+dir*w+out, yy=ty-n;
             if(xx<0||xx>=fs||yy<0) continue;
-            g.fillStyle=(n>=4)?'#f4eeda':(n>=2?'#e4d9bd':'#cdbf9c');
+            g.fillStyle=bone[Math.min(2,Math.floor((n-1)/2))];
             g.fillRect(xx,yy,1,1);
           }
         }
       }
     }
     if(LOOK.helm===4){
-      /* hood: a thick cloth band over the crown with a small peak */
+      /* hood: a cloth band over the crown, in the cape colour when one is worn */
+      const hc2=hex2rgb(LOOK.cape>0?CAPE[LOOK.cape]:'#6b4a2f');
+      const tone=(sh)=>'rgb('+Math.round(hc2[0]*sh)+','+Math.round(hc2[1]*sh)+','+Math.round(hc2[2]*sh)+')';
       const ty=crownTop();
       for(let x=x0;x<=x1;x++){
-        if(Math.abs(x-cx)>half*1.06) continue;
+        if(Math.abs(x-cx)>half*1.10) continue;
         let t=-1; for(let y=y0;y<=y1;y++){ if(sol2(x,y)){ t=y; break; } }
         if(t<0) continue;
-        for(let n=1;n<=3;n++) put2(x,t-n);
+        for(let n=1;n<=3;n++){
+          const yy=t-n;
+          if(yy<0||sol2(x,yy)) continue;
+          g.fillStyle=tone(n===3?1.18:(n===2?1.0:0.82));
+          g.fillRect(x,yy,1,1);
+        }
       }
-      for(let y=ty-5;y<ty;y++) for(let x=cx-1;x<=cx+1;x++) put2(x,y);
+      for(let y=ty-5;y<ty;y++)for(let x=cx-1;x<=cx+1;x++){
+        if(sol2(x,y)) continue;
+        g.fillStyle=tone(1.02); g.fillRect(x,y,1,1);
+      }
     }
     if(LOOK.beard>0){
       let by=-1; const cols=[];
