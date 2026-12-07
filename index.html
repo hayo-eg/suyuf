@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=122"></script>
-<script src="env-assets.js?v=122"></script>
+<script src="assets.js?v=123"></script>
+<script src="env-assets.js?v=123"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -2057,6 +2057,7 @@ function endBattle(win){
     const gained=[];
     if(firstClear){
       SAVE.stage=Math.min(STAGES.length,SAVE.stage+1);
+      mapSel=0; /* the map reopens on the new land, not on the one just taken */
       if(SAVE.army<8){ SAVE.army++; gained.push('انضم مقاتل جديد للجيش'); }
       const unlocks={2:'pawnAxe',4:'lancer',5:'warrior2'};
       const uk=unlocks[G.stage];
