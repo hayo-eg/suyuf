@@ -136,11 +136,11 @@
     background:linear-gradient(180deg,rgba(8,6,5,0) 0%,rgba(8,6,5,.30) 26%,rgba(8,6,5,.92) 52%)}
   #cwrap{width:min(560px,95vw)}
   #crows{max-height:42vh;overflow-y:auto;direction:rtl;padding:2px 0}
-  .crow{display:flex;align-items:center;gap:8px;padding:5px 10px;border-bottom:1px solid #3a2418}
+  .crow{display:flex;align-items:center;gap:8px;padding:3px 9px;border-bottom:1px solid #3a2418}
   .crow:last-child{border-bottom:none}
   .clabel{width:33%;text-align:right;color:#c3a374;font-size:clamp(12px,3.3vw,15px)}
   .cval{flex:1;text-align:center;color:#f4e6c4;font-weight:800;font-size:clamp(13px,3.5vw,16px)}
-  .carr{width:34px;height:28px;flex:none;border-radius:4px;border:1px solid var(--gold-d);
+  .carr{width:34px;height:26px;flex:none;border-radius:4px;border:1px solid var(--gold-d);
     background:linear-gradient(#3a2418,#1d110c);color:#f0dfb8;font-size:14px;font-weight:900;cursor:pointer}
   .carr:active{background:#5a3620}
   .cname{flex:1;background:#1b100c;border:1px solid var(--gold-d);color:#f4e6c4;font-weight:800;
@@ -254,9 +254,9 @@
     #crows{max-height:52vh}
   }
   @media (max-height:800px){
-    #preview{width:232px;height:202px}
-    #crows{max-height:46vh}
-    .crow{padding:4px 9px}
+    #preview{width:206px;height:180px}
+    #crows{max-height:56vh}
+    .crow{padding:3px 8px}
   }
 </style>
 </head>
@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=108"></script>
-<script src="env-assets.js?v=108"></script>
+<script src="assets.js?v=109"></script>
+<script src="env-assets.js?v=109"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -457,9 +457,11 @@ const FACTIONS=[
   {name:'ذهبي', letter:'y', cloth:'#c9a44a', dark:'#8a6a22'},
   {name:'أسود', letter:'k', cloth:'#3b3f47', dark:'#22252a'}
 ];
-const LOOK={name:'سيوف',height:100,skin:1,hair:0,hairColor:0,beard:1,faction:0,armor:0,helm:1};
+const LOOK={name:'سيوف',height:100,skin:1,hair:0,hairColor:0,beard:1,faction:0,armor:0,helm:1,cape:0};
 /* plate colours: 0 keeps the sprite's own steel, the rest tint armour pixels only */
 const ARMOR=['#000000','#3f6fa8','#a8322f','#3f7a45','#6b4a8f','#c9a44a','#4a4a52'];
+/* cape colours: painted only into empty pixels behind the body, never over it */
+const CAPE=['#000000','#8c2f22','#2f4a7a','#2f5c3a','#3a2a4a','#c9a44a'];
 
 /* ---------- weapons ---------- */
 const WEAPONS={
@@ -571,7 +573,7 @@ const LOOK_CACHE=new Map();
    crest colour, a hairline that follows the crown, and a beard on the chin.
    Nothing is drawn as a free rectangle, so nothing can land across the face. */
 function lookFrame(key,img,fi,fs){
-  const ck=key+'|'+fi+'|'+LOOK.skin+'|'+LOOK.hairColor+'|'+LOOK.hair+'|'+LOOK.beard+'|'+LOOK.armor+'|'+LOOK.helm;
+  const ck=key+'|'+fi+'|'+LOOK.skin+'|'+LOOK.hairColor+'|'+LOOK.hair+'|'+LOOK.beard+'|'+LOOK.armor+'|'+LOOK.helm+'|'+LOOK.cape;
   let c=LOOK_CACHE.get(ck); if(c) return c;
   c=document.createElement('canvas'); c.width=fs; c.height=fs;
   const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
@@ -650,6 +652,29 @@ function lookFrame(key,img,fi,fs){
         const xx=tx+w, yy=ty-n;
         if(xx>=0&&xx<fs&&yy>=0&&yy<fs){ g.fillStyle=col; g.fillRect(xx,yy,1,1); } } }
     }
+    /* cape: cloth hanging behind the shoulders, painted only into empty pixels
+       behind the body so it can never cover the armour or the face */
+    if(LOOK.cape>0){
+      const cc=hex2rgb(CAPE[LOOK.cape]);
+      const bw=Math.max(4,x1-x0+1);
+      const yT=Math.round(y0+(y1-y0)*0.30), yB=Math.round(y0+(y1-y0)*0.95);
+      for(let y=yT;y<=yB;y++){
+        let lx=-1;
+        for(let x=x0;x<=x1;x++){ if(solid[y*fs+x]){ lx=x; break; } }
+        if(lx<0) continue;
+        const p=(y-yT)/Math.max(1,yB-yT);
+        const w=Math.round(bw*(0.06+0.20*Math.sin(Math.PI*Math.min(1,p*1.08))));
+        for(let n=1;n<=w;n++){
+          const xx=lx-n; if(xx<0) continue;
+          if(solid[y*fs+xx]) continue;
+          const sh=0.62+0.38*(1-p);
+          g.fillStyle='rgb('+Math.round(cc[0]*sh)+','+Math.round(cc[1]*sh)+','+Math.round(cc[2]*sh)+')';
+          g.fillRect(xx,y,1,1);
+        }
+        const ex=lx-w;
+        if(w>0&&ex>=0&&!solid[y*fs+ex]){ g.fillStyle='rgba(0,0,0,.38)'; g.fillRect(ex,y,1,1); }
+      }
+    }
     const put=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!solid[y*fs+x]){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
     const crownTop=()=>{ let t=fs; for(let x=x0;x<=x1;x++){ let r=-1;
       for(let y=y0;y<=y1;y++){ if(solid[y*fs+x]){ r=y; break; } } if(r>=0&&r<t)t=r; } return t; };
@@ -668,6 +693,27 @@ function lookFrame(key,img,fi,fs){
         for(let y=y0+2;y<yEnd;y++){ let x=x0; while(x<=x1&&!solid[y*fs+x]) x++; put(x-1,y); } }
       if(LOOK.hair===5){ const ty=crownTop();
         for(let y=ty-3;y<ty;y++) for(let x=cx-2;x<=cx+2;x++) put(x,y); }
+    }
+    if(LOOK.helm===3){
+      /* horns: two pale spikes rising from the crown */
+      const ty=crownTop();
+      for(const dir of [1,-1]){
+        for(let n=1;n<=5;n++){
+          const xx=cx+dir*Math.round(half*0.8)-Math.round(dir*n*0.2), yy=ty-n;
+          if(xx>=0&&xx<fs&&yy>=0){ g.fillStyle=n<=2?'#f2ead2':'#ded2b4'; g.fillRect(xx,yy,1,1); }
+        }
+      }
+    }
+    if(LOOK.helm===4){
+      /* hood: a thick cloth band over the crown with a small peak */
+      const ty=crownTop();
+      for(let x=x0;x<=x1;x++){
+        if(Math.abs(x-cx)>half*1.06) continue;
+        let t=-1; for(let y=y0;y<=y1;y++){ if(solid[y*fs+x]){ t=y; break; } }
+        if(t<0) continue;
+        for(let n=1;n<=3;n++) put(x,t-n);
+      }
+      for(let y=ty-5;y<ty;y++) for(let x=cx-1;x<=cx+1;x++) put(x,y);
     }
     if(LOOK.beard>0){
       let by=-1; const cols=[];
@@ -1879,7 +1925,8 @@ function frame(now){
 /* ---------- creator ---------- */
 const SKIN_AR=['فاتح','قمحي','ذهبي','زيتوني','بني','داكن'];
 const HAIRC_AR=['أسود','بني غامق','بني','بني فاتح','أشقر','أحمر'];
-const HELM_AR=['بدون','عادية','برِيشة كبيرة'];
+const HELM_AR=['بدون','عادية','برِيشة كبيرة','بقرون','قلنسوة'];
+const CAPE_AR=['بدون','أحمر','أزرق','أخضر','بنفسجي','ذهبي'];
 const ARMOR_AR=['أصلي','أزرق','قرمزي','أخضر','بنفسجي','ذهبي','أسود'];
 const HEIGHTS=[85,90,95,100,105,110,115];
 const ROWS=[
@@ -1889,7 +1936,8 @@ const ROWS=[
   {key:'hair',label:'الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hair,set:v=>LOOK.hair=v,show:v=>HAIRS[v]},
   {key:'hairColor',label:'لون الشعر',vals:[0,1,2,3,4,5],get:()=>LOOK.hairColor,set:v=>LOOK.hairColor=v,show:v=>HAIRC_AR[v]},
   {key:'beard',label:'شعر الوجه',vals:[0,1,2,3],get:()=>LOOK.beard,set:v=>LOOK.beard=v,show:v=>BEARDS[v]},
-  {key:'helm',label:'الخوذة',vals:[0,1,2],get:()=>LOOK.helm,set:v=>LOOK.helm=v,show:v=>HELM_AR[v]},
+  {key:'helm',label:'الخوذة',vals:[0,1,2,3,4],get:()=>LOOK.helm,set:v=>LOOK.helm=v,show:v=>HELM_AR[v]},
+  {key:'cape',label:'الرداء',vals:[0,1,2,3,4,5],get:()=>LOOK.cape,set:v=>LOOK.cape=v,show:v=>CAPE_AR[v]},
   {key:'armor',label:'لون الدروع',vals:[0,1,2,3,4,5,6],get:()=>LOOK.armor,set:v=>LOOK.armor=v,show:v=>ARMOR_AR[v]},
   {key:'faction',label:'الفصيل',vals:[0,1,2,3],get:()=>LOOK.faction,set:v=>LOOK.faction=v,show:v=>FACTIONS[v].name}
 ];
