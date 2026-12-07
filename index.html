@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=118"></script>
-<script src="env-assets.js?v=118"></script>
+<script src="assets.js?v=119"></script>
+<script src="env-assets.js?v=119"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -590,7 +590,11 @@ function lookFrame(key,img,fi,fs){
     }
     if(x1<0){ LOOK_CACHE.set(ck,c); return c; }
     const band=y0+(y1-y0)*0.50;
-    const cx=Math.round((x0+x1)/2), half=Math.max(1,(x1-x0+1)/2);
+    let fx0=fs,fx1=-1,fxs=0,fn=0;
+    for(let k=0;k<N;k++) if(face[k]){ const x=k%fs; if(x<fx0)fx0=x; if(x>fx1)fx1=x; fxs+=x; fn++; }
+    /* head anchor: the face, so a shield or a sword at the edge cannot drag the helm off the head */
+    const cx=fn?Math.round(fxs/fn):Math.round((x0+x1)/2);
+    const half=fn?Math.max(3,(fx1-fx0+1)/2):Math.max(1,(x1-x0+1)/2);
     /* top of the helmet itself, ignoring the blue plume above it */
     const crownTop=()=>{ let t=y1;
       for(let x=x0;x<=x1;x++){ if(Math.abs(x-cx)>half*0.8) continue;
@@ -636,7 +640,7 @@ function lookFrame(key,img,fi,fs){
           if(x<pmx0)pmx0=x; if(x>pmx1)pmx1=x; if(y<pmy0)pmy0=y; if(y>pmy1)pmy1=y; }
       }
       if(pn){
-        for(let y=Math.max(0,pmy0-2);y<ctop;y++)for(let x=Math.max(0,pmx0-2);x<=Math.min(fs-1,pmx1+2);x++){
+        for(let y=Math.max(0,pmy0-2);y<=Math.min(fs-1,pmy1+3);y++)for(let x=Math.max(0,pmx0-2);x<=Math.min(fs-1,pmx1+2);x++){
           const k=y*fs+x; if(px[k*4+3]<41) continue;
           if(px[k*4]<70&&px[k*4+1]<75&&px[k*4+2]<95) px[k*4+3]=0;
         }
@@ -720,21 +724,20 @@ function lookFrame(key,img,fi,fs){
     const sol2=(x,y)=>(x>=0&&y>=0&&x<fs&&y<fs&&px2[(y*fs+x)*4+3]>40);
     const put2=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!sol2(x,y)){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
     if(LOOK.helm===3){
-      /* horns: two bone spikes growing out of the helmet dome, curving outward */
-      const bone=['#c8b994','#e2d7bb','#f5efdb'];
+      /* horns: two tapered bone horns rising from the crown and curving outward */
+      const ty0=crownTop();
       for(const dir of [1,-1]){
-        const xb=cx+dir*Math.round(half*0.58);
-        let ty=-1;
-        for(let y=y0;y<=y1;y++){ if(sol2(xb,y)){ ty=y; break; } }
-        if(ty<0) continue;
-        for(let n=1;n<=9;n++){
-          const out=(n>4)?dir*(1+Math.floor((n-5)/3)):0;
-          const wide=(n<=3)?3:(n<=6?2:1);
-          for(let w=0;w<wide;w++){
-            const xx=xb+dir*w+out, yy=ty-n;
-            if(xx<0||xx>=fs||yy<0) continue;
-            g.fillStyle=bone[Math.min(2,Math.floor((n-1)/2))];
-            g.fillRect(xx,yy,1,1);
+        const xb=cx+dir*Math.round(half*0.52);
+        for(let n=0;n<=10;n++){
+          const out=Math.floor(n*n/36);
+          const w=(n<=3)?1:0;
+          const yy=ty0-n+1, xx=xb+dir*out;
+          if(yy<0) continue;
+          g.fillStyle='#1b2233'; g.fillRect(xx+dir*(w+1),yy,1,1);
+          for(let k=0;k<=w;k++){
+            if(xx+dir*k<0||xx+dir*k>=fs) continue;
+            g.fillStyle=(n<=2?'#c8b994':(n<=5?'#e2d7bb':'#f5efdb'));
+            g.fillRect(xx+dir*k,yy,1,1);
           }
         }
       }
