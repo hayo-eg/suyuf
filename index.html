@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=119"></script>
-<script src="env-assets.js?v=119"></script>
+<script src="assets.js?v=120"></script>
+<script src="env-assets.js?v=120"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -590,11 +590,8 @@ function lookFrame(key,img,fi,fs){
     }
     if(x1<0){ LOOK_CACHE.set(ck,c); return c; }
     const band=y0+(y1-y0)*0.50;
-    let fx0=fs,fx1=-1,fxs=0,fn=0;
-    for(let k=0;k<N;k++) if(face[k]){ const x=k%fs; if(x<fx0)fx0=x; if(x>fx1)fx1=x; fxs+=x; fn++; }
-    /* head anchor: the face, so a shield or a sword at the edge cannot drag the helm off the head */
-    const cx=fn?Math.round(fxs/fn):Math.round((x0+x1)/2);
-    const half=fn?Math.max(3,(fx1-fx0+1)/2):Math.max(1,(x1-x0+1)/2);
+    /* head anchor: refined from the face below, once the face mask exists */
+    let cx=Math.round((x0+x1)/2), half=Math.max(1,(x1-x0+1)/2);
     /* top of the helmet itself, ignoring the blue plume above it */
     const crownTop=()=>{ let t=y1;
       for(let x=x0;x<=x1;x++){ if(Math.abs(x-cx)>half*0.8) continue;
@@ -674,6 +671,11 @@ function lookFrame(key,img,fi,fs){
       }
     }
     g.putImageData(d,0,0);
+    { /* the face is the head anchor, so a shield or sword at the sprite edge cannot drag the helm off it */
+      let fx0=fs,fx1=-1,fxs=0,fn=0;
+      for(let k=0;k<N;k++) if(face[k]){ const x=k%fs; if(x<fx0)fx0=x; if(x>fx1)fx1=x; fxs+=x; fn++; }
+      if(fn){ cx=Math.round(fxs/fn); half=Math.max(3,(fx1-fx0+1)/2); }
+    }
     const col=HAIRC[LOOK.hairColor];
     /* taller plume: grow the helmet crest up from its own top pixel */
     if(LOOK.helm===2){
