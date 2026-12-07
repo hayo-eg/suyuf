@@ -44,6 +44,13 @@ Live: v108 — https://hayo-eg.github.io/suyuf/?v=108
   - mapSel resets after a win so the map reopens on the next land with «اهجم», not «أعد المعركة».
   - Verified: two wins in a row (stage 1 then 2), level 1→2→3, gold 0→74→169, army 3→4→5, pawnAxe unlock, shop purchase (حامل الرمح 85), save survives reload.
 
+- v124-v127 (reported as v127): campaign played to the end.
+  - FIXED: the castle could never be taken. Progress was read from SAVE.stage, so the last win left it at 4/5, the castle got no star and the empire bar stuck at 80%. Added SAVE.wins (with migration from stage) and isHeld(); the empire line now reaches «إمبراطور!».
+  - FIXED: with 7-8 soldiers the army list squeezed the campaign map to a sliver. The list scrolls (max-height min(126px,19vh)), #mapWrap is flex:0 0 auto, and a line above reads «أفراد جيشك: N · اسحب للأسفل ↓».
+  - Balance note: القلعة is beatable only with careful guard-on-windup play; the champion dies fast to the cyclops, and champion death ends the battle with 7 soldiers alive. Open question for the parent: keep champion death = defeat, or let the army fight on.
+  - Deploy reminder: bump VNUM in sw.js AND ?v= in index.html together; Pages lags 30-90 s (curl the served sw.js for the marker).
+  - Cloud browser: set the phone viewport with `cloud_browser set-viewport --width 360 --height 740 --mobile` (it takes no --tab-id).
+
 ## Deploy recipe
 - Edit files in /home/sandbox/suyuf, bump ?v=N in index.html + manifest.json and VNUM in sw.js.
 - Extract the last <script> block to /tmp/game.js and `node --check`.
