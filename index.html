@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=117"></script>
-<script src="env-assets.js?v=117"></script>
+<script src="assets.js?v=118"></script>
+<script src="env-assets.js?v=118"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -629,7 +629,8 @@ function lookFrame(key,img,fi,fs){
       const ctop=crownTop();
       let pmx0=fs,pmx1=-1,pmy0=fs,pmy1=-1,pn=0;
       for(let y=y0;y<Math.round(band);y++)for(let x=x0;x<=x1;x++){
-        const k=y*fs+x; if(px[k*4+3]<41) continue;
+        /* the crest pixels were just made transparent, so test colour, not alpha */
+        const k=y*fs+x;
         const r=px[k*4], gg=px[k*4+1], b=px[k*4+2];
         if(b>r+25&&b>gg+10&&b>110){ pn++;
           if(x<pmx0)pmx0=x; if(x>pmx1)pmx1=x; if(y<pmy0)pmy0=y; if(y>pmy1)pmy1=y; }
