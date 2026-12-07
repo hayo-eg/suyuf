@@ -32,6 +32,12 @@ Live: v108 — https://hayo-eg.github.io/suyuf/?v=108
 2. More helmet shapes (a horned helm and a hood) on top of the existing crest logic.
 3. Then: map screen check at phone width, since it was last captured before the numeral sweep.
 
+- v109-v120 (reported as v120): character creator now has 10 rows — الاسم، الطول، لون البشرة، الشعر، لون الشعر، شعر الوجه، الخوذة، الرداء، لون الدروع، الفصيل — and fits 360x740 with no scroll.
+  - Cape row (6 cloth colours) painted only into empty pixels behind the shoulder.
+  - Helmet row now 5 values: عادية، ريشة، ريشة أطول، بقرون، قلنسوة.
+  - Helmet plume is drawn with a dark navy outline: erase the outline (scan crest colour before zeroing alpha) or a dark curl stays beside the head.
+  - Helm is anchored to the face mask (cx/half computed AFTER the pixel loop), never to the sprite bbox, or the shield drags the horns off the head.
+
 ## Deploy recipe
 - Edit files in /home/sandbox/suyuf, bump ?v=N in index.html + manifest.json and VNUM in sw.js.
 - Extract the last <script> block to /tmp/game.js and `node --check`.
