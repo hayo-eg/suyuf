@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=109"></script>
-<script src="env-assets.js?v=109"></script>
+<script src="assets.js?v=110"></script>
+<script src="env-assets.js?v=110"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -605,7 +605,7 @@ function lookFrame(key,img,fi,fs){
           else if(hair){ const l=Math.min(1.15,lum);
             px[i2]=Math.min(255,skin[0]*l); px[i2+1]=Math.min(255,skin[1]*l); px[i2+2]=Math.min(255,skin[2]*l); }
         }else if(hair||crest){
-          if(crest&&LOOK.helm===0){ px[i2+3]=0; }
+          if(crest&&(LOOK.helm===0||LOOK.helm===3||LOOK.helm===4)){ px[i2+3]=0; }
           else{ const l=Math.min(1.2,lum);
             px[i2]=Math.min(255,hc[0]*l); px[i2+1]=Math.min(255,hc[1]*l); px[i2+2]=Math.min(255,hc[2]*l); }
         }
@@ -656,23 +656,27 @@ function lookFrame(key,img,fi,fs){
        behind the body so it can never cover the armour or the face */
     if(LOOK.cape>0){
       const cc=hex2rgb(CAPE[LOOK.cape]);
-      const bw=Math.max(4,x1-x0+1);
-      const yT=Math.round(y0+(y1-y0)*0.30), yB=Math.round(y0+(y1-y0)*0.95);
-      for(let y=yT;y<=yB;y++){
-        let lx=-1;
-        for(let x=x0;x<=x1;x++){ if(solid[y*fs+x]){ lx=x; break; } }
-        if(lx<0) continue;
-        const p=(y-yT)/Math.max(1,yB-yT);
-        const w=Math.round(bw*(0.06+0.20*Math.sin(Math.PI*Math.min(1,p*1.08))));
-        for(let n=1;n<=w;n++){
-          const xx=lx-n; if(xx<0) continue;
-          if(solid[y*fs+xx]) continue;
-          const sh=0.62+0.38*(1-p);
-          g.fillStyle='rgb('+Math.round(cc[0]*sh)+','+Math.round(cc[1]*sh)+','+Math.round(cc[2]*sh)+')';
-          g.fillRect(xx,y,1,1);
+      const bw=Math.max(6,x1-x0+1);
+      const yS=Math.round(y0+(y1-y0)*0.34), yB=Math.round(y0+(y1-y0)*0.98);
+      /* anchor on the back of the shoulder, so the shield edge cannot shape the cloth */
+      let xa=-1; for(let x=x0;x<=x1;x++){ if(solid[yS*fs+x]){ xa=x; break; } }
+      if(xa>1){
+        const maxW=Math.max(3,Math.round(bw*0.30));
+        for(let y=yS;y<=yB;y++){
+          const p=(y-yS)/Math.max(1,yB-yS);
+          const w=Math.max(1,Math.round(maxW*(p<0.18?p/0.18:1-0.16*(p-0.18)/0.82)));
+          for(let n=1;n<=w;n++){
+            const xx=xa-n; if(xx<0) continue;
+            if(solid[y*fs+xx]) continue;
+            const sh=0.58+0.42*(1-p*0.85);
+            g.fillStyle='rgb('+Math.round(cc[0]*sh)+','+Math.round(cc[1]*sh)+','+Math.round(cc[2]*sh)+')';
+            g.fillRect(xx,y,1,1);
+          }
+          /* darker trailing edge keeps the cloth from reading as a blob */
+          const ex=xa-w;
+          if(w>0&&ex>=0&&!solid[y*fs+ex]){ g.fillStyle='rgba(0,0,0,.42)'; g.fillRect(ex,y,1,1); }
+          if(y===yB){ for(let n=0;n<=w;n++){ const xx=xa-n; if(xx>=0&&!solid[y*fs+xx]){ g.fillStyle='rgba(0,0,0,.34)'; g.fillRect(xx,y,1,1); } } }
         }
-        const ex=lx-w;
-        if(w>0&&ex>=0&&!solid[y*fs+ex]){ g.fillStyle='rgba(0,0,0,.38)'; g.fillRect(ex,y,1,1); }
       }
     }
     const put=(x,y)=>{ if(x>=0&&y>=0&&x<fs&&y<fs&&!solid[y*fs+x]){ g.fillStyle=col; g.fillRect(x,y,1,1); } };
@@ -695,12 +699,20 @@ function lookFrame(key,img,fi,fs){
         for(let y=ty-3;y<ty;y++) for(let x=cx-2;x<=cx+2;x++) put(x,y); }
     }
     if(LOOK.helm===3){
-      /* horns: two pale spikes rising from the crown */
-      const ty=crownTop();
+      /* horns: two bone spikes growing straight out of the helmet surface */
       for(const dir of [1,-1]){
+        const xb=cx+dir*Math.round(half*0.62);
+        let ty=-1;
+        for(let y=y0;y<=y1;y++){ if(xb>=0&&xb<fs&&solid[y*fs+xb]){ ty=y; break; } }
+        if(ty<0) continue;
         for(let n=1;n<=5;n++){
-          const xx=cx+dir*Math.round(half*0.8)-Math.round(dir*n*0.2), yy=ty-n;
-          if(xx>=0&&xx<fs&&yy>=0){ g.fillStyle=n<=2?'#f2ead2':'#ded2b4'; g.fillRect(xx,yy,1,1); }
+          const wide=n<=2?2:1;
+          for(let w=0;w<wide;w++){
+            const xx=xb+dir*w, yy=ty-n;
+            if(xx<0||xx>=fs||yy<0) continue;
+            g.fillStyle=(n>=4)?'#f4eeda':(n>=2?'#e4d9bd':'#cdbf9c');
+            g.fillRect(xx,yy,1,1);
+          }
         }
       }
     }
