@@ -360,8 +360,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=121"></script>
-<script src="env-assets.js?v=121"></script>
+<script src="assets.js?v=122"></script>
+<script src="env-assets.js?v=122"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1058,11 +1058,13 @@ function updateUnit(u,dt){
     if(!u.hitDone&&u.t>=u.w.windup) hitCheck(u);
     if(u.t>=tot){ u.state='idle'; u.t=0; }
   }
-    u.st=Math.max(0,u.st-16*dt);
-    if(u.st<=0){ u.state='idle'; }else if(u.state==='guard'){
-    u.st-=dt*10; if(u.st<=0){ u.st=0; u.state='idle'; }
+  /* guard burns stamina and idling refills it. The old block also drained every unit
+     every frame on top of the attack cost, so fighters ran dry mid-fight and stopped
+     swinging: a 3v3 stage could stall for a minute with one crab left. */
+  if(u.state==='guard'){
+    u.st=Math.max(0,u.st-10*dt);
+    if(u.st<=0) u.state='idle';
   }
-  u.st=Math.min(u.maxSt,u.st+dt*10);
   if(G.mode==='fight'){
     let push=0;
     for(const o of G.units){
