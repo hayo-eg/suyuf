@@ -171,7 +171,8 @@
   .empire .bar{height:9px;border:1px solid #5a4a32;border-radius:5px;background:#1c1712;overflow:hidden}
   .empire .bar i{display:block;height:100%;background:linear-gradient(90deg,#8e2028,#c9a44a)}
   .empire .cap{font-size:12px;color:#a89e8c;text-align:center;margin-top:5px}
-  .armylist{display:flex;flex-direction:column;gap:4px;margin:0 auto 8px;width:min(88vw,420px)}
+  .armylist{display:flex;flex-direction:column;gap:4px;margin:0 auto 8px;width:min(88vw,420px);
+    max-height:min(126px,19vh);overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
   .arow{display:flex;align-items:center;gap:8px;background:rgba(26,18,12,.72);border:1px solid #4a4034;
     border-radius:6px;padding:4px 8px;font-size:13px;color:#e2d2ac}
   .arow .an{flex:1;text-align:right}
@@ -184,7 +185,7 @@
   .pip{width:16px;height:16px;border-radius:3px;background:#8e2028;border:1px solid #c9a44a}
   .pip.off{background:#2a2420;border-color:#4a4034}
   /* ---- top-down campaign map ---- */
-  #mapWrap{position:relative;width:min(560px,94vw);aspect-ratio:4/3;margin:2px auto 6px;
+  #mapWrap{position:relative;flex:0 0 auto;width:min(560px,94vw);aspect-ratio:4/3;margin:2px auto 6px;
     border-radius:14px;overflow:hidden;border:1px solid #4a3a26;
     background:
       radial-gradient(60% 40% at 78% 18%,rgba(120,140,86,.55),rgba(0,0,0,0) 70%),
@@ -360,8 +361,8 @@
   <button class="btn small" id="endHome" style="margin-top:11px">الرئيسية</button>
 </div>
 
-<script src="assets.js?v=124"></script>
-<script src="env-assets.js?v=124"></script>
+<script src="assets.js?v=125"></script>
+<script src="env-assets.js?v=125"></script>
 <script>
 "use strict";
 /* =====================================================================
